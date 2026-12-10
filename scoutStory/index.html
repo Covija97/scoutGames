@@ -37,7 +37,7 @@ dialog label{display:grid;gap:4px;margin-bottom:10px}input{width:100%;min-height
 @media(max-width:420px){.passport div{padding:5px 4px}.passport strong{font-size:12px}}
 
 .friendship{margin-top:12px;padding:12px 14px}.friendship h2{margin:0 0 7px;font:800 16px var(--pixel)}.friends{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.friend{padding:7px;background:#293a2f;border:1px solid var(--line);border-left:3px solid var(--friend);min-width:0}.friend strong,.friend small{display:block;overflow-wrap:anywhere}.friend small{color:var(--muted);font-size:12px}.friend meter{display:block;width:100%;height:10px;accent-color:var(--friend)}
-.memory p{margin:5px 0}.memory label{display:grid;gap:4px;margin:8px 0;color:var(--muted);font-size:13px}.memory textarea{font:inherit;color:var(--paper);min-height:44px;width:100%;padding:6px 8px;resize:vertical;border:1px solid var(--line);background:#15241c;border-radius:3px}.memory textarea:focus-visible{outline:2px solid #ffcc78;outline-offset:2px}.story-actions{display:flex;flex-wrap:wrap;gap:8px}.friend-update{color:var(--accent);font:700 13px var(--pixel)}
+.memory p{margin:5px 0}.memory .personal-note{border-left:2px solid var(--line);padding-left:8px;white-space:pre-wrap;overflow-wrap:anywhere}.story-actions{display:flex;flex-wrap:wrap;gap:8px}.friend-update{color:var(--accent);font:700 13px var(--pixel)}
 @media(max-width:750px){.friendship{grid-row:4;margin-top:0}}
 header .brand{color:inherit;text-decoration:none;letter-spacing:0}
 @media(max-width:440px){header{flex-wrap:wrap;gap:8px;padding-block:9px}}
@@ -444,6 +444,7 @@ function render(focus=false){
  const event=recent?.event||getEvent(state.chapter,state.turn);
  const finalChoice=isResponsible&&state.phase==='end'?state.history.at(-1):null;
  const scene=recent||finalChoice?event.backdrops[(recent||finalChoice).index]||event.scene:event.scene;
+ const holdsPennant=Boolean(recent)&&timeline[state.turn]===0;
  if(state.phase==='choose'&&!state.order.length){
   const previous=timeline[state.turn]==='progress'&&state.chapter<4?state.history.find(record=>record.chapter===state.chapter&&timeline[record.turn]===2):null;
   state.order=shuffle(event.choices.map((_,i)=>i).filter(i=>i!==previous?.index));save();
@@ -456,7 +457,7 @@ function render(focus=false){
   return li;
  }));
  el('place').textContent=sceneNames[scene];
- el('art').setAttribute('aria-label',sceneNames[scene]+' en pixel art, '+(isResponsible?'durante tu primer día en el kraal':'con tu scout vestido de '+branch.name));
+ el('art').setAttribute('aria-label',sceneNames[scene]+' en pixel art, '+(isResponsible?'durante tu primer día en el kraal':'con tu scout vestido de '+branch.name+(holdsPennant?' sosteniendo el banderín triangular de la rama':'')));
  el('chapter').textContent=isResponsible?'PASO A RESPONSABLE':branch.name.toUpperCase()+' · '+(isTransfer?'PASO DE RAMA':'AÑO '+year+' DE 3');
  el('yearMeter').replaceChildren(...[1,2,3].map(value=>make('span','',value<=year?'filled':'')));
  const role=state.history.map(entry).findLast(record=>record.chapter===state.chapter&&record.year===year&&isCargoTurn(record.turn));
@@ -493,7 +494,7 @@ function render(focus=false){
   else if(timeline[following]==='transition')label='Ir al paso de rama';
   else if(years[following]>year)label='Empezar el año '+(year+1);
   const actions=make('div','','story-actions');
-  actions.append(button(label,'primary',advance),button('Escribir en mi diario','secondary',openJournal));
+  actions.append(button(label,'primary',advance),button('Leer mi diario','secondary',openJournal));
   options.append(box,actions);
  }else{
   const counts={cuidado:0,iniciativa:0,equipo:0};
@@ -515,7 +516,7 @@ function render(focus=false){
   const meter=document.createElement('meter');meter.max=7;meter.value=Math.min(points[index],7);meter.setAttribute('aria-label','Progreso de amistad con '+name);
   card.append(make('strong',name),make('small',friendshipLevel(points[index])),meter);return card;
  }));
- draw(branch,scene,year,isResponsible);
+ draw(branch,scene,year,isResponsible,holdsPennant);
  if(focus)el('heading').focus();
 }
 function openJournal(){
@@ -528,15 +529,11 @@ function openJournal(){
    make('p',selected.outcome));
   const symbol=symbolFor(event,selected);
   if(symbol)item.append(make('small','Anoté en mi colección: '+symbol+'.'));
-  const label=make('label','Lo que quiero recordar');
-  const note=document.createElement('textarea');
-  const noteKey=record.chapter+'-'+record.turn;
-  note.rows=2;note.maxLength=400;note.value=state.notes[noteKey]||'';
-  note.placeholder='¿Cómo me sentí? ¿Qué me gustaría recordar?';
-  note.oninput=()=>{state.notes[noteKey]=note.value;save()};
-  label.append(note);item.append(label);return item;
+  const note=state.notes[record.chapter+'-'+record.turn];
+  if(note?.trim())item.append(make('p',note,'personal-note'));
+  return item;
  });
- el('memories').replaceChildren(...(records.length?records:[make('p','Aquí podrás escribir sobre lo que vivas en cada escena.')]));
+ el('memories').replaceChildren(...(records.length?records:[make('p','Aquí aparecerán los recuerdos de tu aventura.')]));
  el('diary').showModal();
 }
 el('journalButton').onclick=openJournal;
@@ -571,12 +568,19 @@ const badgePatterns={
  fishing:['000000000','111110000','000101100','011111110','001101000','000011111','000000000'],
  sheet:['000000000','111011100','001101101','001011011','000111001','000100000','000110000']
 };
+const pennantEmblems=['beaver','wolf','compass','lighthouse','crossroads'];
 const badgeColors={
  'Paleta amarilla':'#dca829','Paleta roja':'#b94b50','Paleta verde':'#528259','Paleta azul':'#4575ad','Paleta blanca':'#ded9c8',
  'Huella de Hathi':'#ded9c8','Huella de Bagheera':'#252a27','Huella de Raksha':'#863a52','Huella de Baloo':'#765235',
  'Huella de Hermano Gris':'#797f83','Huella de Kaa':'#9477aa','Pelaje Marrón':'#805637','Pelaje Gris':'#8c9295',
  'Chapa morada de Glaux':'#855cac','Flor de Lis Mundial':'#7552a2'
 };
+function paintEmblem(context,form,x,y){
+ const pattern=badgePatterns[form];
+ pattern.forEach((row,dy)=>[...row].forEach((pixel,dx)=>{
+  if(pixel==='1')context.fillRect(x+dx,y+dy,1,1);
+ }));
+}
 function badgeArt(label,branchColor){
  const canvas=document.createElement('canvas');canvas.width=20;canvas.height=20;canvas.className='badge-art';
  canvas.setAttribute('aria-hidden','true');
@@ -591,10 +595,7 @@ function badgeArt(label,branchColor){
  c.fillStyle='#132119';c.fillRect(4,1,12,18);c.fillRect(1,4,18,12);c.fillRect(2,2,16,16);
  c.fillStyle=color;c.fillRect(4,2,12,16);c.fillRect(2,4,16,12);c.fillRect(3,3,14,14);
  c.fillStyle=light?'#3b3e37':'#fff1d2';
- const pattern=badgePatterns[form];
- pattern.forEach((row,y)=>[...row].forEach((pixel,x)=>{
-  if(pixel==='1')c.fillRect(x+5,y+Math.floor((20-pattern.length)/2),1,1);
- }));
+ paintEmblem(c,form,5,Math.floor((20-badgePatterns[form].length)/2));
  if(form==='compass'){
   const points={Norte:[9,3],Sur:[9,15],Este:[15,9],Oeste:[3,9],Nordeste:[14,4],Noroeste:[4,4],Sureste:[14,14],Suroeste:[4,14]};
   const point=points[label.replace('Rumbo ','')]||(label.includes('Sur')?[9,15]:null);
@@ -628,9 +629,23 @@ function fir(x,y,size){
   rect(x-w,top,w,2,'#47765c');
  }
 }
-function sprite(x,y,shirt,skin,hair,scale,hero=false){
+function drawPennant(color,emblem){
+ const left=12,top=-20,height=19;
+ rect(left-1,top-2,1,37,'#513b2d');
+ rect(left-2,top-2,2,2,'#e1b779');
+ for(let row=0;row<height;row++){
+  const width=24-Math.floor(Math.abs(row-9)*2.5);
+  rect(left,top+row,width,1,'#263f35');
+  if(width>3)rect(left,top+row,width-2,1,color);
+ }
+ rect(left,top,1,height,'#ffecab');
+ ctx.fillStyle=emblem==='wolf'?'#573e30':'#fff0d3';
+ paintEmblem(ctx,emblem,left+3,top+Math.floor((height-badgePatterns[emblem].length)/2));
+}
+function sprite(x,y,shirt,skin,hair,scale,hero=false,pennant=null){
  ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);x=0;y=0;const size=8;
  rect(x-5,y+size+11,15,2,'#496853');
+ if(pennant)drawPennant(shirt,pennant);
  rect(x-2,y,9,7,hair);rect(x-1,y+2,7,5,skin);rect(x+4,y+3,1,1,'#3c322e');
  rect(x-4,y+7,13,size,'#263f35');rect(x-3,y+7,11,size-1,shirt);
  for(let row=0;row<4;row++){
@@ -639,6 +654,11 @@ function sprite(x,y,shirt,skin,hair,scale,hero=false){
   if(width>2)rect(left+1,top,width-2,1,state.profile.scarf);
  }
  rect(x-1,y+7+size,2,4,'#423934');rect(x+4,y+7+size,2,4,'#423934');
+ if(pennant){
+  rect(x+7,y+8,2,3,shirt);
+  rect(x+9,y+9,3,2,skin);
+  rect(x+11,y+8,2,3,skin);
+ }
  if(hero){
   const worn=state.history.map(entry).filter(({chapter,event,selected})=>{
    const label=symbolFor(event,selected);
@@ -649,7 +669,7 @@ function sprite(x,y,shirt,skin,hair,scale,hero=false){
  }
  ctx.restore();
 }
-function draw(branch,scene,year,isResponsible){
+function draw(branch,scene,year,isResponsible,holdsPennant){
  const [sky,far,hill,ground,water]=palettes[scene];
  let seed=93+state.chapter*139;
  const roll=n=>{seed=(1664525*seed+1013904223)>>>0;return (seed>>>12)%n};
@@ -732,7 +752,7 @@ function draw(branch,scene,year,isResponsible){
  const adult=state.history.find(record=>record.turn===responsibilityTurn);
  const uniform=isResponsible?'#b18c66':branch.shirt;
  const children=isResponsible?(adult?.index===1?chapters[1].shirt:chapters[0].shirt):branch.shirt;
- sprite(147+step*2,128,uniform,'#e8b283','#584436',size,true);
+ sprite(147+step*2,128,uniform,'#e8b283','#584436',size,true,holdsPennant?pennantEmblems[state.chapter]:null);
  [[85+step*2,119],[116,147],[193,140]].forEach(([x,y],index)=>{
   const friend=friends[index];
   if(scene!=='coast'||index<2)sprite(x,y,children,friend.skin,friend.hair,isResponsible?.86:size+(index-1)*.05);
