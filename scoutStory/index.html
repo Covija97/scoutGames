@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Historias de Pañoleta</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#131f1b;--panel:#1c2b24;--line:#3a5143;--paper:#f5ebd2;--muted:#b3c2ab;--accent:#f4ae6e;--pixel:ui-monospace,Consolas,monospace}
+body{margin:0;background:var(--ink);color:var(--paper);font:16px/1.5 system-ui,sans-serif}
+button,input{font:inherit}button{cursor:pointer;color:inherit}button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #ffcc78;outline-offset:3px}
+header,.shell{width:min(1120px,calc(100% - 32px));margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:17px 0;border-bottom:1px solid var(--line)}
+.brand{font:800 15px var(--pixel);letter-spacing:.1em;display:flex;align-items:center;gap:11px}
+.brand-icon{display:inline-grid;place-items:center;background:var(--accent);color:var(--ink);width:29px;height:29px;box-shadow:3px 3px #8e633e}
+.controls{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.secondary,.primary{border:1px solid var(--line);border-radius:3px;background:#25382d;padding:8px 11px}
+.secondary:hover{background:#324a3b}.primary{background:var(--accent);color:#221a15;font-weight:800;border:0;box-shadow:0 3px #875d45}
+.intro{margin:22px 0 16px}.intro h1{font:900 clamp(28px,5vw,47px)/1.07 var(--pixel);margin:0;letter-spacing:-.07em}.intro p{color:var(--muted);margin:7px 0}
+.route{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:0 0 14px;padding:0;list-style:none}
+.route li{min-width:0;border:1px solid var(--line);border-top:3px solid var(--shirt);background:#19251f;padding:8px 10px;color:var(--muted);font:700 14px var(--pixel)}
+.route li[aria-current=step]{background:#2c3d31;color:var(--paper)}.route small{display:block;font:12px system-ui;margin-top:3px}
+.spread{display:grid;grid-template-columns:minmax(0,1.48fr) minmax(0,1fr);gap:14px;align-items:start}
+.scene,.story,.souvenirs{border:1px solid var(--line);border-radius:4px;background:var(--panel);overflow:hidden}
+.image{position:relative;background:#293f34}
+canvas{display:block;width:100%;image-rendering:pixelated}
+.scene-tag{position:absolute;top:11px;left:11px;padding:6px 9px;border:1px solid #f5ebd255;background:#14241ce8;font:700 13px var(--pixel)}
+.souvenirs{margin-top:12px;padding:12px 14px}.souvenirs h2{margin:0 0 8px;font:800 16px var(--pixel)}
+.tokens{display:flex;gap:7px;flex-wrap:wrap;margin:0;padding:0;list-style:none}.tokens li{background:#293a2f;border:1px solid var(--line);padding:4px 8px;font-size:13px;border-left:3px solid var(--token)}
+.story{padding:16px;min-height:320px}.chapter{color:var(--accent);font:700 13px var(--pixel);margin-bottom:8px}.story h2{font:900 clamp(22px,3vw,30px)/1.13 var(--pixel);letter-spacing:-.045em;margin:0}.story p{margin:9px 0 13px;color:#d7deca}
+.choices{display:grid;gap:8px}.choice{text-align:left;background:#293d31;border:1px solid #4a6651;border-left:3px solid var(--accent);border-radius:3px;padding:9px 10px}.choice:hover{background:#385140}.choice small{display:block;color:#cad3b8;font:13px var(--pixel);margin-top:3px}
+.result{padding:11px;background:#293d31;border-left:3px solid var(--accent);margin-bottom:11px}.result p{margin:3px 0}.muted{color:var(--muted)}
+footer{color:var(--muted);font-size:13px;padding:14px 0 22px}a{color:#f3be80}
+dialog{background:var(--panel);color:var(--paper);border:1px solid var(--line);border-radius:4px;width:min(560px,calc(100% - 28px));max-height:85dvh;padding:18px}dialog::backdrop{background:#0b1410c9}dialog h2{font:850 23px var(--pixel);margin:0 0 10px}
+dialog label{display:grid;gap:4px;margin-bottom:10px}input{width:100%;min-height:36px;color:inherit;background:#15241c;border:1px solid var(--line);padding:5px 8px}.colors{display:grid;grid-template-columns:1fr 1fr;gap:10px}.legend{margin-bottom:13px}.memory{border-top:1px solid var(--line);padding:8px 0}.memory small{display:block;color:var(--muted)}
+@media(max-width:750px){.spread{grid-template-columns:1fr}.story{min-height:0}.spread .left{display:contents}.scene{grid-row:1}.story{grid-row:2}.souvenirs{grid-row:3;margin-top:0}.route li{padding:5px 4px;font-size:11px;overflow-wrap:anywhere}.route small{font-size:10px}.brand{font-size:12px;letter-spacing:.05em}}
+
+.passport{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:9px 0 12px}.passport div{min-width:0;background:#23342b;padding:6px 8px;border-top:2px solid #536a54}.passport small{display:block;color:var(--muted);font-size:12px}.passport strong{display:block;font:800 13px/1.35 var(--pixel);overflow-wrap:anywhere}
+.tokens li{display:flex;align-items:center;gap:6px;padding:4px 8px 4px 5px}.badge-art{width:32px;height:32px;flex:none;image-rendering:pixelated}.result-badge{display:flex;align-items:center;gap:8px}.result-badge .badge-art{width:41px;height:41px}.year-meter{display:flex;gap:5px;margin:0 0 8px}.year-meter span{height:4px;flex:1;background:#394f40}.year-meter span.filled{background:var(--accent)}
+@media(max-width:420px){.passport div{padding:5px 4px}.passport strong{font-size:12px}}
+</style></head>
+<body>
+<header><div class="brand"><span class="brand-icon" aria-hidden="true">◆</span> HISTORIAS DE PAÑOLETA</div><div class="controls"><button id="journalButton" class="secondary">Diario</button><button id="profileButton" class="secondary">Mi scout</button></div></header>
+<main class="shell">
+<div class="intro"><h1>Tu camino scout</h1><p>De tu primera reunión en Castores al proyecto que eliges en Rutas.</p></div>
+<ol class="route" id="route" aria-label="Ramas del juego"></ol>
+<div class="spread">
+ <div class="left"><section class="scene" aria-label="Escenario"><div class="image"><canvas id="art" width="320" height="180" role="img"></canvas><div class="scene-tag" id="place"></div></div></section>
+ <section class="souvenirs"><h2>Insignias y compromisos</h2><ul class="tokens" id="tokens"></ul></section></div>
+ <section class="story" aria-labelledby="heading"><div class="chapter" id="chapter"></div><div class="year-meter" id="yearMeter" aria-hidden="true"></div><div class="passport"><div><small>Edad</small><strong id="age"></strong></div><div><small>Personaje</small><strong id="player"></strong></div><div><small>Cargo</small><strong id="role"></strong></div></div><h2 id="heading" tabindex="-1"></h2><p id="prompt"></p><div id="options" class="choices"></div></section>
+</div>
+<footer>Juego narrativo inspirado en el <a href="https://scouts.es/publicaciones/programa-jovenes/" target="_blank" rel="noopener">Programa de Jóvenes de Scouts MSC</a>. Los cargos se asignan en la historia. En este juego cada rama dura tres años. El programa MSC contempla una etapa de Rutas más larga. <a href="https://scouts.es/wp-content/uploads/2021/11/documento-explicativo-simbolizacion-insigniasy-progreso_insignias_20.pdf" target="_blank" rel="noopener">Guía de insignias y simbología</a></footer>
+</main>
+<dialog id="profile"><form id="profileForm"><h2>Mi scout</h2><label>Nombre del personaje<input id="name" maxlength="24" required></label><div class="colors"><label>Pañoleta principal<input id="scarf" type="color"></label><label>Pañoleta secundaria<input id="trim" type="color"></label></div><div class="controls"><button class="secondary" type="button" id="reset">Nueva historia</button><button class="secondary" type="button" id="cancel">Cancelar</button><button class="primary">Guardar</button></div></form></dialog>
+<dialog id="diary"><h2>Diario de ruta</h2><div id="memories"></div><form method="dialog"><button class="secondary">Cerrar</button></form></dialog>
+<script>
+const traits={cuidado:'Cuidado',iniciativa:'Iniciativa',equipo:'Equipo'};
+const moment=(title,prompt,symbol,meaning,choices)=>({title,prompt,symbol,meaning,choices});
+const choice=(label,trait,outcome,symbol,meaning)=>({label,trait,outcome,symbol,meaning});
+const chapters=[
+ {name:'Castores',shirt:'#f2a061',place:'El estanque de la Colonia',scene:'pond',moments:[
+  moment('Un hueco en la madriguera','La Colonia está construyendo un dique de juguete junto al estanque. Ada te invita a unirte, pero aún no conoces a nadie.','Arat','Pertenencia a la Colonia.',[
+   choice('Preguntar dónde hace falta ayuda','equipo','Colocas las ramas junto a Ada y entre los dos encontráis un hueco para una tercera persona.'),
+   choice('Proponer un canal para devolver el agua','iniciativa','Tu idea atrae a quienes estaban mirando y pronto tenéis un dique con dos salidas.')]),
+  moment('Un compromiso junto al agua','Cuando la Colonia se reúne, escoges un pequeño compromiso con los consejos de Glaux. ¿Por dónde te gustaría empezar?','Glaux y chapa naranja','Compromiso con la Colonia.',[
+   choice('Hacer sitio a quien llegue nuevo','cuidado','Decides invitar a la siguiente persona nueva a construir contigo.'),
+   choice('Ayudar a cuidar el material','equipo','Propones que cada madriguera revise una caja antes de volver a casa.')]),
+  moment('Las primeras paletas','Tu madriguera quiere trabajar un consejo de Glaux. Puedes elegir cómo dar el primer paso.',null,null,[
+   choice('Hacer un plano del estanque en equipo','iniciativa','Empezáis a descubrir y crear juntos dibujando los refugios y los senderos.','Paleta amarilla','Inicio del desarrollo intelectual.'),
+   choice('Preparar un rato para escuchar a los demás','cuidado','Propones una ronda en la que cada persona cuenta qué le hizo ilusión.','Paleta roja','Inicio del desarrollo emocional.')]),
+  moment('Una mano antes de cruzar','En la actividad con la Manada, un castor pequeño se queda atrás cuando todos corren al otro lado.','Chapa morada de Glaux','Inicio del trabajo sobre la personalidad.',[
+   choice('Volver a caminar con él','cuidado','Llegáis juntos y la Manada os deja un consejo para vuestro siguiente paso.'),
+   choice('Organizar parejas para cruzar','equipo','Tu madriguera se organiza de dos en dos y nadie se queda solo.')])
+ ]},
+ {name:'Lobatos',shirt:'#f4d45f',place:'El claro de la Manada',scene:'forest',moments:[
+  moment('La primera Caza','Tu seisena busca señales para recuperar una historia que Akela ha repartido por el claro.','Cara de Lobo','Pertenencia a la Manada.',[
+   choice('Seguir una pista con tu seisena','equipo','Descubrís que las piezas solo tienen sentido cuando juntáis todas las pistas.'),
+   choice('Invitar a una persona que mira desde lejos','cuidado','Encontráis la última pista gracias a quien aún no se había animado a participar.')]),
+  moment('La cinta marrón','La Manada se reúne para hablar del compromiso. Piensas en algo que puedas poner en práctica durante las próximas reuniones.','Pelaje Marrón','Compromiso simbolizado en la pañoleta.',[
+   choice('Compartir el turno de guía','equipo','Tu seisena acuerda que el mapa cambie de manos en cada salida.'),
+   choice('Aprender a decir qué necesito','cuidado','Acuerdas pedir ayuda antes de abandonar un juego que te cuesta.')]),
+  moment('Territorios de la Selva','Tienes la oportunidad de iniciar un Territorio. ¿Qué quieres explorar?',null,null,[
+   choice('Observar huellas y comparar dibujos','iniciativa','Abres una libreta de observación y empiezas a fijarte en detalles que antes pasabas por alto.','Huella de Hathi','Inicio del Territorio de desarrollo intelectual.'),
+   choice('Cuidar el sendero de la Manada','equipo','Inicias el Territorio preparando con tu seisena una salida de cuidado del entorno.','Huella de Bagheera','Inicio del Territorio de desarrollo físico.')]),
+  moment('La última tarde en la Manada','Pronto conocerás a la Tropa. En la despedida tienes ocasión de dejarle algo de tu paso a la nueva seisena.','Pelaje Gris','Paso a la última etapa de Lobatos.',[
+   choice('Dejar la libreta de pistas','iniciativa','La nueva seisena abre la libreta y promete añadir sus propios descubrimientos.'),
+   choice('Enseñar el juego a quienes acaban de llegar','cuidado','Les acompañas en su primera vuelta y por un momento recuerdas tu primera Caza.')])
+ ]},
+ {name:'Rangers',official:'Exploradores',shirt:'#82bbec',place:'El collado de la Tropa',scene:'mountain',moments:[
+  moment('La primera acampada de patrulla','Tu patrulla prepara una pequeña Aventura. Queda decidir cómo vais a conoceros y a orientaros en este lugar.','Rosa de los Vientos y Rumbo Sur','Integración en la Tropa y la Patrulla.',[
+   choice('Levantar un croquis entre todos','equipo','Combináis lo que ve cada persona y aparece un itinerario que podéis explicar juntos.'),
+   choice('Pedir que te enseñen la brújula','iniciativa','Ensayas con la brújula y propones un punto de encuentro que toda la patrulla reconoce.')]),
+  moment('Lo que prometes a tu patrulla','Cuando firmáis la Carta de Exploración, la Tropa habla de cómo quiere vivir la aventura. Elige un compromiso para tu patrulla.','Flor de Lis de la Rosa','Compromiso en Exploradores.',[
+   choice('Avisar cuando el ritmo deje a alguien atrás','cuidado','Desde entonces revisáis juntos cómo va el grupo antes de cada cambio de tramo.'),
+   choice('Hacerte cargo de una misión compartida','equipo','Tu patrulla te ayuda a repartir la misión y deja por escrito lo que aporta cada persona.')]),
+  moment('Elige tu rumbo','La Aventura te deja margen para escoger un rumbo lateral. ¿En qué te gustaría crecer?',null,null,[
+   choice('Diseñar un paseo accesible para otros grupos','cuidado','Anotáis caminos fáciles de seguir y compartís la propuesta con dos patrullas.','Rumbo Este','Rumbo lateral relacionado con los demás.'),
+   choice('Organizar una actividad con la gente del refugio','equipo','Escucháis a las personas del refugio y acordáis una actividad que podéis sacar adelante juntos.','Rumbo Oeste','Rumbo lateral relacionado con los demás.')]),
+  moment('El mirador del norte','Te toca poner en práctica lo aprendido y mostrar el camino a la patrulla nueva.','Rumbo Norte','Etapa de orientación y preparación del paso a Pioneros.',[
+   choice('Darles el mapa y acompañar desde atrás','cuidado','La patrulla nueva toma sus decisiones y tú intervienes cuando te pide ayuda.'),
+   choice('Preparar un recorrido de orientación','iniciativa','El recorrido acaba en el mismo mirador donde aprendiste a usar la brújula.')])
+ ]},
+ {name:'Pioneros',shirt:'#ed8071',place:'El faro de la Avanzada',scene:'coast',moments:[
+  moment('Una Descubierta junto al faro','Tu Equipo quiere hacer una Descubierta antes de elegir su próximo desafío. En el pueblo hay muchas historias que escuchar.','Faro','Adhesión al Equipo de Pioneros.',[
+   choice('Entrevistar a quienes cuidan la costa','equipo','Descubrís qué problemas preocupan a quienes viven allí y anotáis propuestas concretas.'),
+   choice('Recorrer el paseo y dibujar lo que observas','iniciativa','Tu croquis ayuda al Equipo a localizar los lugares que necesitan atención.')]),
+  moment('La Promesa','Tras hablar con tu Equipo y repasar lo que significa para ti la Promesa Scout, eliges el compromiso que quieres expresar.','Flor de Lis Mundial','Símbolo de la Promesa Scout.',[
+   choice('Comprometerte a escuchar antes de actuar','cuidado','En la ceremonia cuentas cómo quieres aplicar ese compromiso cuando haya desacuerdos.'),
+   choice('Comprometerte a servir con constancia','equipo','En la ceremonia compartes una forma de sostener ese compromiso con el tiempo.')]),
+  moment('Un nudo para empezar','La Avanzada va a iniciar un proyecto vocacional. Elige el ámbito que te gustaría explorar.',null,null,[
+   choice('Recuperar un espacio común con el barrio','equipo','Acordáis con la asociación vecinal qué partes del proyecto podéis hacer juntos.','Nudo vuelta de escota','Inicio de un proyecto del ámbito de ciudadanía.'),
+   choice('Aprender un oficio reparando bancos','iniciativa','Una artesana os enseña a preparar un plan de trabajo y a revisarlo al final de cada jornada.','Nudo plano','Inicio de un proyecto del ámbito profesional.')]),
+  moment('Un desafío que cambia','Una tormenta cancela vuestra jornada de cierre. Quien os esperaba pregunta si puede ayudar a encontrar otra forma de compartir el proyecto.',null,null,[
+   choice('Hacer una muestra en el local','iniciativa','Transformáis los materiales que ya teníais en una exposición y el proyecto cobra una segunda vida.'),
+   choice('Escuchar al barrio y acordar otra fecha','cuidado','La gente del barrio propone una jornada más pequeña que pueden preparar con vosotros.')])
+ ]},
+ {name:'Rutas',shirt:'#83c487',place:'El valle de la encrucijada',scene:'valley',moments:[
+  moment('La encrucijada','Llegas al Clan. Sus miembros te preguntan qué buscas en esta nueva etapa.','Encrucijada de Caminos','Adhesión al Clan.',[
+   choice('Buscar un servicio que puedas mantener','equipo','El Clan te pone en contacto con un proyecto local y reserva tiempo para acompañarte.'),
+   choice('Explorar qué quieres aprender fuera del grupo','iniciativa','Sales de la reunión con dos ideas y una compañera que se ofrece a ayudarte a concretarlas.')]),
+  moment('El acuerdo con el Clan','Prepara un compromiso que tú y el Clan podáis revisar con el tiempo.','Compromiso con el Clan','Acuerdo de Rutas que no se representa en el uniforme.',[
+   choice('Compartir un seguimiento mensual','equipo','El Clan acuerda escuchar avances y repartir tareas sin sustituir el trabajo de cada persona.'),
+   choice('Reservar tiempo para revisar tu papel','cuidado','Dejas por escrito cuándo pedir ayuda y cómo comprobar si el compromiso sigue siendo realista.')]),
+  moment('Tu Proyecto Personal de Vida','Piensa en un paso que tenga sentido para ti y pueda mejorar algo a tu alrededor.','Proyecto Personal de Vida','Proceso que se revisa durante la etapa de Rutas.',[
+   choice('Acompañar una iniciativa de apoyo escolar','cuidado','Decides conocer a sus responsables, acordar un horario y escuchar primero qué hace falta.'),
+   choice('Impulsar un itinerario accesible por el valle','iniciativa','Preparas un primer recorrido con el Clan y pides a quienes lo usarán que lo prueben contigo.')]),
+  moment('Lo que queda del camino','Antes de cerrar tu etapa, vuelves al estanque y te encuentras con una madriguera que está preparando su primer dique. ¿Qué quieres dejarles?',null,null,[
+   choice('Compartir una historia de cuando empezaste','equipo','Se ríen al enterarse de que la primera vez tampoco conocías a nadie. Ahora te toca escuchar sus planes.'),
+   choice('Preguntar qué necesitan y pasarles las ramas','cuidado','Al ver cómo empiezan a construir juntos, reconoces la forma de aprender que has llevado contigo todo este tiempo.')])
+ ]}
+];
+
+const timeline=[0,'cargo1',1,'cargo2',2,'progress','cargo3',3,'transition'];
+const years=[1,1,1,2,2,2,3,3,3];
+const groupNames=['madriguera','seisena','patrulla','equipo','clan'];
+const roles=[
+ [['Material de la madriguera','Bienvenida de la madriguera'],['Cuidado del estanque','Diario de la Colonia'],['Material del Dique','Acogida de nuevos castores']],
+ [['Material de la seisena','Cronista de la seisena'],['Subseisenero','Material de la Manada'],['Seisenero','Subseisenero']],
+ [['Reportero de patrulla','Intendente de patrulla'],['Subguía de patrulla','Secretario de patrulla'],['Guía de patrulla','Subguía de patrulla']],
+ [['Material del equipo','Secretaría del equipo'],['Subguía del equipo','Tesorería del equipo'],['Guía del equipo','Subguía del equipo']],
+ [['Diario del clan','Material del clan'],['Seguimiento del proyecto','Enlace con el barrio'],['Coordinación del servicio','Memoria del proyecto']]
+];
+const roleEncounters=[
+ {title:'Repartir las responsabilidades',lead:'Antes de la próxima salida hay que repartir el trabajo.',scenes:['camp','workshop']},
+ {title:'Un cambio de planes',lead:'El lugar está ocupado. En la reunión para preparar otra salida también quedan dos tareas por cubrir.',scenes:['village','camp']},
+ {title:'Preparativos de última hora',lead:'Queda poco para empezar y dos personas se ofrecen a ayudarte con el cargo que elijas.',scenes:['workshop','night']}
+];
+const transitions=[
+ ['De la Colonia a la Manada','La Manada vuelve al estanque para recibir a quienes pasan de rama. Te ofrece un legado de la seisena.','Un cuaderno para anotar pistas','Una huella de madera para recordar a la Colonia','forest','pond'],
+ ['De la Manada a la Tropa','La Tropa ha preparado una pequeña bienvenida al terminar vuestra última Caza.','Cruzar con la seisena y presentaros juntos','Llevar una pista para que la nueva patrulla la resuelva','mountain','forest'],
+ ['De la Tropa a la Avanzada','Tu patrulla te acompaña a conocer a los equipos de Pioneros.','Compartir el mapa que habéis usado','Escuchar primero qué desafío prepara el Equipo','mountain','coast'],
+ ['De la Avanzada al Clan','El Equipo y el Clan se reúnen para despedir una etapa y abrir la siguiente.','Llevar una idea de servicio al Clan','Preparar una conversación sobre lo que quieres aprender','village','valley'],
+ ['La despedida del Clan','Antes de despedirte, el Clan te pregunta cómo quieres seguir revisando tu Proyecto Personal de Vida.','Acordar un encuentro para revisar el proyecto','Dejar una carta a tu yo del futuro','valley','night']
+];
+const scenesByMoment=[
+ [['pond','camp','pond'],['pond','forest','camp'],['workshop','pond','forest','camp','night','village'],['forest','pond','camp']],
+ [['forest','camp','forest'],['camp','forest','night'],['forest','forest','valley','camp','village','night','workshop'],['forest','workshop','camp']],
+ [['mountain','camp','mountain'],['camp','mountain','workshop'],['mountain','valley','village','mountain','camp','night','forest'],['mountain','valley','camp']],
+ [['coast','village','coast'],['night','camp','night'],['village','village','workshop','camp','night'],['coast','workshop','village']],
+ [['valley','village','mountain'],['camp','workshop','night'],['workshop','village','valley'],['pond','night','pond']]
+];
+const sceneNames={pond:'Estanque de la Colonia',forest:'Claro de la Manada',mountain:'Sendero de montaña',coast:'Faro de la costa',valley:'Valle de los caminos',camp:'Campamento',night:'Velada bajo las estrellas',workshop:'Local scout',village:'Plaza del barrio'};
+const extraProgress=[
+ [
+  choice('Ordenar el equipo antes de salir','equipo','La madriguera empieza a preparar su propio material.','Paleta verde','Inicio del desarrollo físico.'),
+  choice('Cuidar la bienvenida de la Colonia','cuidado','Preparas con otra persona un juego para presentar a quienes acaban de llegar.','Paleta azul','Inicio del desarrollo social.'),
+  choice('Preparar un momento de oración','cuidado','Buscas un lugar tranquilo y preparas una intención para dedicar a tu Colonia.','Paleta blanca','Inicio del desarrollo espiritual.')
+ ],[
+  choice('Preparar una ronda para hablar de lo que sentimos','cuidado','Tu seisena busca palabras para contar cómo se siente durante la Caza.','Huella de Raksha','Inicio del Territorio de desarrollo emocional.'),
+  choice('Acordar las normas de un juego para toda la Manada','equipo','Probáis las reglas juntos para que todo el mundo pueda jugar.','Huella de Baloo','Inicio del Territorio de desarrollo social.'),
+  choice('Preparar una reflexión para la Manada','cuidado','Eliges una historia sobre acompañar a alguien y la compartes en la velada.','Huella de Hermano Gris','Inicio del Territorio de desarrollo espiritual.'),
+  choice('Ayudar a la nueva seisena con su material','equipo','Te organizas para que las otras personas aprendan a preparar su equipo.','Huella de Kaa','Inicio del Territorio de la personalidad.')
+ ],[
+  choice('Preparar tu propio recorrido de práctica','iniciativa','Eliges algo que te cuesta y lo practicas con el apoyo de la patrulla.','Rumbo Sureste','Rumbo lateral relacionado con uno mismo.'),
+  choice('Revisar tu preparación para una salida','iniciativa','Anotas qué quieres aprender y cómo sabrás que has avanzado.','Rumbo Noroeste','Rumbo lateral relacionado con uno mismo.'),
+  choice('Preparar una reflexión para la velada','cuidado','Buscas una forma de compartir lo que te inspira y dar espacio a los demás.','Rumbo Nordeste','Rumbo lateral relacionado con Dios.'),
+  choice('Hacer un rato de silencio en el bosque','cuidado','Tras el paseo anotáis qué queréis llevaros de ese momento.','Rumbo Suroeste','Rumbo lateral relacionado con Dios.')
+ ],[
+  choice('Preparar una red de apoyo para el equipo','equipo','Acordáis cómo acompañar a quien tenga dificultades para participar.','Nudo ocho','Inicio de un proyecto del ámbito de la comunidad.'),
+  choice('Preparar una velada de reflexión y servicio','cuidado','Tu Equipo prepara una velada y propone un pequeño servicio para llevar lo hablado a la práctica.','Nudo pescador','Inicio de un proyecto del ámbito de la espiritualidad.')
+ ],[]
+];
+extraProgress.forEach((options,index)=>chapters[index].moments[2].choices.push(...options));
+const key='scout-story-1';
+const el=id=>document.getElementById(id);
+
+function shuffle(items){
+ const copy=items.slice();
+ for(let i=copy.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));[copy[i],copy[j]]=[copy[j],copy[i]];
+ }
+ return copy;
+}
+function fresh(){
+ return {version:2,profile:{name:'Alex',scarf:'#785ca0',trim:'#f5d276'},chapter:0,turn:0,history:[],phase:'choose',
+  encounters:chapters.map(()=>shuffle([0,1,2])),order:[]};
+}
+function load(){
+ const base=fresh();
+ try{
+  const saved=JSON.parse(localStorage.getItem(key));
+  if(!saved||!chapters[saved.chapter]||!Array.isArray(saved.history)||!['choose','result','end'].includes(saved.phase))return base;
+  const profile={...base.profile,...saved.profile};
+  if(saved.version===2&&timeline[saved.turn]!==undefined&&Array.isArray(saved.encounters)&&Array.isArray(saved.order))return {...saved,profile};
+  if(chapters[saved.chapter].moments[saved.step]){
+   return {...base,chapter:saved.chapter,phase:saved.phase,turn:timeline.indexOf(saved.step),profile,
+    history:saved.history.filter(item=>chapters[item.chapter]?.moments[item.step]?.choices[item.index])
+     .map(item=>({chapter:item.chapter,turn:timeline.indexOf(item.step),index:item.index}))};
+  }
+ }catch{}
+ return base;
+}
+let state=load();
+function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{}}
+function button(label,style,activate){
+ const b=document.createElement('button');b.type='button';b.textContent=label;b.className=style;b.onclick=activate;return b;
+}
+function make(tag,text,className){
+ const node=document.createElement(tag);node.textContent=text;if(className)node.className=className;return node;
+}
+function getEvent(chapter,turn){
+ const slot=timeline[turn];
+ if(Number.isInteger(slot)){
+  const event=chapters[chapter].moments[slot];
+  const [scene,...backdrops]=scenesByMoment[chapter][slot];
+  return {...event,scene,backdrops};
+ }
+ if(slot==='progress'){
+  if(chapter===4)return {title:'Revisar el Proyecto Personal de Vida',prompt:'El Clan te ayuda a pensar cómo sabrás si tu proyecto está funcionando.',scene:'workshop',backdrops:['village','valley'],choices:[
+   choice('Preguntar a quienes participan','cuidado','Decides reservar tiempo para escuchar la experiencia de las personas implicadas.'),
+   choice('Fijar un objetivo para el próximo mes','iniciativa','Anotas qué quieres conseguir y cuándo volverás a revisar tu proyecto.')
+  ]};
+  const progress=getEvent(chapter,timeline.indexOf(2));
+  return {...progress,title:['Otro consejo de Glaux','Otro Territorio','Un nuevo rumbo lateral','Otro proyecto vocacional'][chapter],
+   prompt:'Puedes iniciar otro paso de tu progreso. Elige uno distinto al que ya has comenzado.'};
+ }
+ if(slot==='transition'){
+  const [title,prompt,first,second,scene,alt]=transitions[chapter];
+  return {title,prompt,scene,backdrops:[alt,scene],...(chapter===0?{symbol:'Legado de la Manada',meaning:'Recuerdo acordado para acompañar el paso a Lobatos.'}:{}),choices:[
+   choice(first,'equipo',chapter===0?'Guardas el cuaderno que la Manada ofrece para vuestra primera Caza.':'La despedida recoge lo que compartiste con tu grupo y abre un sitio para lo que viene.'),
+   choice(second,'cuidado',chapter===0?'La Manada te entrega la huella y te cuenta qué recuerda de su paso por la Colonia.':'Te llevas un compromiso concreto para el siguiente tramo del camino.')
+  ]};
+ }
+ const year=years[turn],encounter=roleEncounters[state.encounters[chapter][year-1]];
+ return {title:encounter.title,prompt:encounter.lead+' Elige tu cargo '+(chapter>=3?'en el ':'en la ')+groupNames[chapter]+'.',scene:encounter.scenes[0],
+  backdrops:[encounter.scenes[1],encounter.scenes[0]],choices:roles[chapter][year-1].map((role,i)=>({
+   ...choice(role,i?'cuidado':'equipo',i?'Acordáis quién te ayudará y guardáis una nota para recuperar lo hablado al final del año.':'Te repartes las primeras tareas con el grupo y fijáis un momento para revisarlas.'),role
+  }))};
+}
+function entry({chapter,turn,index}){
+ const event=getEvent(chapter,turn);
+ return {branch:chapters[chapter],chapter,year:years[turn],event,selected:event.choices[index],index};
+}
+function decide(index){
+ if(state.phase!=='choose'||!state.order.includes(index))return;
+ state.history.push({chapter:state.chapter,turn:state.turn,index});
+ state.phase='result';save();render(true);
+}
+function advance(){
+ if(state.phase!=='result')return;
+ if(state.turn+1<timeline.length)state.turn++;
+ else if(state.chapter+1<chapters.length){state.chapter++;state.turn=0}
+ else{state.phase='end';save();render(true);return}
+ state.phase='choose';state.order=[];render(true);
+}
+function symbolFor(event,selected){return selected.symbol||event.symbol}
+function render(focus=false){
+ const branch=chapters[state.chapter],event=getEvent(state.chapter,state.turn),year=years[state.turn];
+ const isTransfer=timeline[state.turn]==='transition';
+ const recent=state.phase==='result'?entry(state.history.at(-1)):null;
+ const scene=recent?event.backdrops[recent.index]||event.scene:event.scene;
+ if(state.phase==='choose'&&!state.order.length){
+  const previous=timeline[state.turn]==='progress'&&state.chapter<4?state.history.find(record=>record.chapter===state.chapter&&timeline[record.turn]===2):null;
+  state.order=shuffle(event.choices.map((_,i)=>i).filter(i=>i!==previous?.index));save();
+ }
+ document.documentElement.style.setProperty('--accent',branch.shirt);
+ el('route').replaceChildren(...chapters.map((item,index)=>{
+  const li=make('li',item.name);li.style.setProperty('--shirt',item.shirt);
+  if(index===state.chapter)li.setAttribute('aria-current','step');
+  li.append(make('small',index<state.chapter||state.phase==='end'?'3 / 3 años':index===state.chapter?'Año '+year+' / 3':'3 años'));
+  return li;
+ }));
+ el('place').textContent=sceneNames[scene];
+ el('art').setAttribute('aria-label',sceneNames[scene]+' en pixel art, con tu scout vestido de '+branch.name);
+ el('chapter').textContent=branch.name.toUpperCase()+' · '+(isTransfer?'PASO DE RAMA':'AÑO '+year+' DE 3');
+ el('yearMeter').replaceChildren(...[1,2,3].map(value=>make('span','',value<=year?'filled':'')));
+ const role=state.history.map(entry).findLast(record=>record.chapter===state.chapter&&record.year===year&&record.selected.role);
+ el('role').textContent=role?.selected.role||'Por asignar';
+ el('age').textContent=(5+state.chapter*3+year)+' años';
+ el('player').textContent=state.profile.name;
+ el('heading').textContent=event.title;
+ el('prompt').textContent=event.prompt;
+ const options=el('options');options.replaceChildren();
+ if(state.phase==='choose'){
+  state.order.forEach(index=>{
+   const option=event.choices[index];
+   const control=button(option.label,'choice',()=>decide(index));
+   control.append(make('small',traits[option.trait]));options.append(control);
+  });
+ }else if(recent){
+  const symbol=symbolFor(event,recent.selected);
+  const box=make('div','','result');box.append(make('p',recent.selected.outcome));
+  if(symbol){
+   const badge=make('div','','result-badge');badge.append(badgeArt(symbol,branch.shirt),make('strong',symbol));
+   box.append(badge,make('p',recent.selected.meaning||event.meaning));
+  }
+  const next=state.turn+1<timeline.length?timeline[state.turn+1]==='transition'?'Ir al paso de rama':years[state.turn+1]>year?'Empezar el año '+(year+1):'Continuar':state.chapter+1<chapters.length?'Entrar en '+chapters[state.chapter+1].name:'Cerrar el diario';
+  options.append(box,button(next,'primary',advance));
+ }else{
+  const counts={cuidado:0,iniciativa:0,equipo:0};
+  state.history.forEach(record=>counts[entry(record).selected.trait]++);
+  const themes=Object.keys(counts).filter(t=>counts[t]===Math.max(...Object.values(counts))).map(t=>traits[t].toLowerCase());
+  el('heading').textContent='La historia de '+state.profile.name;
+  el('prompt').textContent='Has recorrido las cinco ramas. En tus decisiones destacó '+themes.join(' y ')+'. Tu proyecto de Rutas y los momentos que te trajeron hasta aquí quedan en el diario.';
+  options.append(button('Leer el diario','primary',openJournal));
+ }
+ const mementos=state.history.map(entry).filter(({event,selected})=>symbolFor(event,selected)).map(({event,selected,branch})=>{
+  const label=symbolFor(event,selected),li=make('li','');li.style.setProperty('--token',branch.shirt);
+  li.append(badgeArt(label,branch.shirt),make('span',label));return li;
+ });
+ el('tokens').replaceChildren(...(mementos.length?mementos:[make('li','Tu historia acaba de empezar.')]));
+ draw(branch,scene,year);
+ if(focus)el('heading').focus();
+}
+function openJournal(){
+ const records=state.history.map(entry).reverse().map(({branch,year,event,selected})=>{
+  const item=make('article','','memory');
+  item.append(make('small',branch.name+' · Año '+year+(selected.role?' · '+selected.role:'')),make('strong',event.title),make('p',selected.outcome));return item;
+ });
+ el('memories').replaceChildren(...(records.length?records:[make('p','Aquí aparecerán las decisiones de tu historia.')]));
+ el('diary').showModal();
+}
+el('journalButton').onclick=openJournal;
+el('profileButton').onclick=()=>{
+ el('name').value=state.profile.name;el('scarf').value=state.profile.scarf;el('trim').value=state.profile.trim;
+ el('profile').showModal();
+};
+el('cancel').onclick=()=>el('profile').close();
+el('profileForm').onsubmit=event=>{
+ event.preventDefault();
+ state.profile={name:el('name').value.trim()||'Alex',scarf:el('scarf').value,trim:el('trim').value};
+ save();el('profile').close();render();
+};
+el('reset').onclick=()=>{
+ if(!confirm('¿Borrar tu progreso y empezar otra historia?'))return;
+ state=fresh();save();el('profile').close();render(true);
+};
+
+const badgePatterns={
+ beaver:['011000110','111111111','111111111','110111011','111111111','011111110','001101100'],
+ owl:['110000011','111111111','110111011','110111011','111101111','011111110','010000010'],
+ wolf:['110000011','111000111','101111101','110111011','011111110','001101100','000111000'],
+ paw:['011000110','011010110','000000000','100111001','101111101','001111100','000101000'],
+ compass:['000010000','000111000','101010101','011111110','111111111','011111110','101010101','000111000','000010000'],
+ flower:['000010000','000111000','010111010','111111111','110111011','000111000','001111100','000010000'],
+ ribbon:['001111100','001111100','001111100','001111100','001111100','001101100','001000100'],
+ lighthouse:['001111100','101000101','001111100','000111000','000101000','000111000','001111100'],
+ crossroads:['110000011','011000110','001101100','000111000','000111000','001101100','011000110','110000011'],
+ book:['111101111','100111001','101101101','100101001','101101101','100101001','111111111'],
+ flat:['000000000','111100000','000110110','000101101','101101000','011011000','000011111'],
+ eight:['000111000','001000100','000101000','000010000','000101000','001000100','000111000'],
+ fishing:['000000000','111110000','000101100','011111110','001101000','000011111','000000000'],
+ sheet:['000000000','111011100','001101101','001011011','000111001','000100000','000110000']
+};
+const badgeColors={
+ 'Paleta amarilla':'#dca829','Paleta roja':'#b94b50','Paleta verde':'#528259','Paleta azul':'#4575ad','Paleta blanca':'#ded9c8',
+ 'Huella de Hathi':'#ded9c8','Huella de Bagheera':'#252a27','Huella de Raksha':'#863a52','Huella de Baloo':'#765235',
+ 'Huella de Hermano Gris':'#797f83','Huella de Kaa':'#9477aa','Pelaje Marrón':'#805637','Pelaje Gris':'#8c9295',
+ 'Chapa morada de Glaux':'#855cac','Flor de Lis Mundial':'#7552a2'
+};
+function badgeArt(label,branchColor){
+ const canvas=document.createElement('canvas');canvas.width=20;canvas.height=20;canvas.className='badge-art';
+ canvas.setAttribute('aria-hidden','true');
+ const c=canvas.getContext('2d');
+ const form=label==='Arat'?'beaver':label.includes('Glaux')?'owl':label==='Cara de Lobo'?'wolf':
+  label.startsWith('Huella')?'paw':label.startsWith('Rumbo')||label.startsWith('Rosa')?'compass':
+  label.startsWith('Flor')?'flower':label.startsWith('Paleta')||label.startsWith('Pelaje')?'ribbon':
+  label==='Faro'?'lighthouse':label.startsWith('Encrucijada')?'crossroads':
+  ({'Nudo plano':'flat','Nudo ocho':'eight','Nudo pescador':'fishing','Nudo vuelta de escota':'sheet'}[label]||'book');
+ const color=badgeColors[label]||branchColor;
+ const light=['Paleta blanca','Huella de Hathi','Paleta amarilla'].includes(label);
+ c.fillStyle='#132119';c.fillRect(4,1,12,18);c.fillRect(1,4,18,12);c.fillRect(2,2,16,16);
+ c.fillStyle=color;c.fillRect(4,2,12,16);c.fillRect(2,4,16,12);c.fillRect(3,3,14,14);
+ c.fillStyle=light?'#3b3e37':'#fff1d2';
+ const pattern=badgePatterns[form];
+ pattern.forEach((row,y)=>[...row].forEach((pixel,x)=>{
+  if(pixel==='1')c.fillRect(x+5,y+Math.floor((20-pattern.length)/2),1,1);
+ }));
+ if(form==='compass'){
+  const points={Norte:[9,3],Sur:[9,15],Este:[15,9],Oeste:[3,9],Nordeste:[14,4],Noroeste:[4,4],Sureste:[14,14],Suroeste:[4,14]};
+  const point=points[label.replace('Rumbo ','')]||(label.includes('Sur')?[9,15]:null);
+  if(point){c.fillStyle='#2d506a';c.fillRect(point[0],point[1],3,3);c.fillStyle='#fff4c9';c.fillRect(point[0]+1,point[1]+1,1,1)}
+ }
+ return canvas;
+}
+const ctx=el('art').getContext('2d');
+const rect=(x,y,w,h,color)=>{ctx.fillStyle=color;ctx.fillRect(x,y,w,h)};
+function shape(points,color){
+ ctx.fillStyle=color;ctx.beginPath();
+ points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
+ ctx.closePath();ctx.fill();
+}
+const palettes={
+ pond:['#edc486','#bb8f72','#647f70','#789359','#4f7c74'],
+ forest:['#e8c38b','#a39a74','#476858','#6d8753','#5b8176'],
+ mountain:['#b8d5d4','#8ca7a9','#526f72','#74865e','#6093a0'],
+ coast:['#e8aa84','#cb8172','#715c64','#8a9066','#4e8496'],
+ valley:['#b6d2a4','#97aa89','#537e72','#78995e','#5b9691'],
+ camp:['#e8c494','#b29a7a','#54786b','#7b965e','#63998c'],
+ night:['#354466','#55516b','#38465b','#465f53','#496477'],
+ workshop:['#c68b66','#a57355','#725545','#7a674c','#619289'],
+ village:['#e8bf9c','#bc997d','#886e62','#8b8b66','#63838b']
+};
+function fir(x,y,size){
+ rect(x-1,y-size,3,size+3,'#574d40');
+ for(let layer=0;layer<5;layer++){
+  const w=Math.round(size*(layer+1)/7),top=y-size*2+layer*Math.ceil(size/3);
+  rect(x-w,top,w*2+1,Math.ceil(size/3)+1,'#30574c');
+  rect(x-w,top,w,2,'#47765c');
+ }
+}
+function sprite(x,y,shirt,skin,hair,scale,hero=false){
+ ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);x=0;y=0;const size=8;
+ rect(x-5,y+size+11,15,2,'#496853');
+ rect(x-2,y,9,7,hair);rect(x-1,y+2,7,5,skin);rect(x+4,y+3,1,1,'#3c322e');
+ rect(x-4,y+7,13,size,'#263f35');rect(x-3,y+7,11,size-1,shirt);
+ rect(x-1,y+7,7,1,state.profile.scarf);rect(x,y+8,5,1,state.profile.scarf);
+ rect(x+1,y+9,3,2,state.profile.trim);rect(x-1,y+7+size,2,4,'#423934');rect(x+4,y+7+size,2,4,'#423934');
+ if(hero){
+  const worn=state.history.map(entry).filter(({chapter,event,selected})=>{
+   const label=symbolFor(event,selected);
+   return chapter===state.chapter&&label&&!['Compromiso con el Clan','Proyecto Personal de Vida','Legado de la Manada'].includes(label);
+  }).slice(-3);
+  worn.forEach(({event,selected},i)=>rect(4-i*2,11,1,1,badgeColors[symbolFor(event,selected)]||'#f8e3ae'));
+  rect(x-2,y-9,8,2,'#ffecab');rect(x,y-7,4,2,'#ffecab');rect(x+1,y-5,2,1,'#ffecab');
+ }
+ ctx.restore();
+}
+function draw(branch,scene,year){
+ const [sky,far,hill,ground,water]=palettes[scene];
+ let seed=93+state.chapter*139;
+ const roll=n=>{seed=(1664525*seed+1013904223)>>>0;return (seed>>>12)%n};
+ rect(0,0,320,180,sky);
+ const disc=scene==='night'?'#ebdfb5':'#ffe7a7';
+ rect(243,16,24,24,disc);rect(249,12,12,32,disc);rect(239,22,32,12,disc);
+ if(scene==='night'){
+  rect(253,12,18,20,sky);
+  for(let i=0;i<38;i++)rect(roll(320),12+roll(53),1,1,'#e1d5bb');
+ }else{
+  for(const [x,y] of [[37,30],[99,18],[174,28]]){
+   rect(x,y+3,26,3,'#f8e5ba');rect(x+5,y,13,3,'#f8e5ba');
+  }
+ }
+ shape([[0,79],[34,56],[57,64],[96,32],[130,61],[154,53],[194,72],[229,45],[275,58],[320,45],[320,114],[0,114]],far);
+ if(scene==='mountain')shape([[76,48],[96,32],[116,50],[100,45],[94,51],[89,43]],'#e9e9cf');
+ shape([[0,87],[47,73],[73,83],[108,71],[156,92],[196,75],[231,84],[282,70],[320,88],[320,133],[0,133]],hill);
+ for(let x=0;x<320;x+=2){
+  const y=95+Math.round(Math.sin(x/35)*6);
+  rect(x,y,2,180-y,ground);
+ }
+ for(let i=0;i<330;i++){
+  const x=roll(320),y=100+roll(80);
+  rect(x,y,1+roll(5),1,i%3?'#8aa267':'#647d55');
+ }
+ if(scene==='pond'||scene==='valley'){
+  for(let y=103;y<180;y+=2){
+   const center=(scene==='pond'?223:262)+Math.round(Math.sin(y/17)*13),w=15+Math.floor((y-103)*.55);
+   rect(center-5,y,w+9,2,'#b0a574');rect(center,y,w,2,water);
+   if(y%6===1)rect(center+roll(w-4),y,4+roll(7),1,'#9cc8a6');
+  }
+  if(scene==='pond')for(let x=239;x<274;x+=4)rect(x,151,3,8,x%8===7?'#8e6147':'#aa8051');
+ }
+ if(scene==='coast'){
+  for(let y=92;y<180;y+=2){
+   const bank=209+Math.round(Math.sin(y/19)*10);
+   rect(bank-5,y,320-bank+5,2,'#c7ae81');rect(bank,y,320-bank,2,water);
+   if(y%8===0)rect(bank+roll(320-bank-13),y,12+roll(8),1,'#94bfbc');
+  }
+  rect(245,71,16,45,'#ead3ae');rect(245,83,16,7,'#b66156');rect(245,100,16,6,'#b66156');
+  rect(242,66,22,7,'#684d50');rect(248,67,10,4,'#ffd678');rect(250,109,6,7,'#664c46');
+ }
+ for(let i=0;i<58;i++){
+  const x=roll(320),y=102+roll(72);
+  if(x<70||y<115&&x<195||x>285&&scene!=='coast')fir(x,y,5+roll(8));
+ }
+ for(let y=112;y<180;y+=2){
+  const center=112+Math.round(Math.sin(y/21)*15);
+  rect(center-8,y,17,2,'#b2a072');
+ }
+ if(['mountain','valley','camp','night'].includes(scene)){
+  shape([[163,131],[176,110],[193,109],[208,131]],'#bc7959');
+  shape([[163,131],[176,110],[187,131]],'#e5b171');shape([[171,131],[176,119],[182,131]],'#55493c');
+ }
+ if(scene==='forest'){
+  rect(173,130,17,5,'#694f41');rect(174,130,5,4,'#ba9363');rect(195,120,2,13,'#6d5643');rect(197,121,13,7,'#e4be6c');
+ }
+
+ if(scene==='camp'||scene==='night'){
+  rect(219,135,22,4,'#42362e');rect(224,132,13,5,'#c4744d');
+  rect(228,127,7,9,'#fbad69');rect(230,125,3,10,'#ffe6a5');
+ }
+ if(scene==='village'){
+  for(const [x,w,c] of [[85,48,'#d7ad90'],[139,58,'#d3bf91'],[204,57,'#d3a386']]){
+   rect(x,77,w,47,c);shape([[x-4,78],[x+10,62],[x+w-7,62],[x+w+4,78]],'#935b55');
+   rect(x+7,85,10,9,'#547773');rect(x+w-18,85,10,9,'#547773');rect(x+Math.floor(w/2)-5,104,11,20,'#74534b');
+  }
+ }
+ if(scene==='workshop'){
+  rect(0,0,320,180,'#a06f56');rect(0,106,320,74,'#765941');
+  for(let x=0;x<320;x+=24)rect(x,105,1,75,'#664c3d');
+  for(let y=18;y<106;y+=15)rect(0,y,320,1,'#865a4a');
+  rect(39,44,74,52,'#63513f');rect(44,48,64,43,'#a3c4a0');rect(74,49,3,42,'#e0c698');rect(44,67,64,3,'#e0c698');
+  rect(192,104,97,8,'#c0925e');rect(195,112,8,25,'#4e4738');rect(275,112,8,25,'#4e4738');
+  rect(203,97,21,6,'#edc77f');rect(233,98,19,5,'#899673');rect(258,96,10,7,'#b56350');
+  rect(154,55,47,24,'#6a5441');rect(157,58,41,18,'#d1a878');rect(169,65,21,2,'#805e47');
+ }
+ const step=state.turn;
+ const size=.82+state.chapter*.15+(year-1)*.045;
+ sprite(147+step*2,128,branch.shirt,'#e8b283','#584436',size,true);
+ sprite(85+step*3,119,branch.shirt,'#a97854','#4b3b32',size+.04);
+ sprite(116,147,branch.shirt,'#cb965f','#493a37',size-.06);
+ if(scene!=='coast')sprite(193,140,branch.shirt,'#edc099','#774f3c',size+.08);
+}
+render();
+</script>
+</body></html>
