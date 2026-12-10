@@ -41,9 +41,12 @@ dialog label{display:grid;gap:4px;margin-bottom:10px}input{width:100%;min-height
 @media(max-width:750px){.friendship{grid-row:4;margin-top:0}}
 header .brand{color:inherit;text-decoration:none;letter-spacing:0}
 @media(max-width:440px){header{flex-wrap:wrap;gap:8px;padding-block:9px}}
+.back-button{display:inline-flex;align-items:center;color:inherit;text-decoration:none;background:#293d31;border:1px solid #4a6651;border-radius:3px;padding:8px 11px}
+.back-button:hover{background:#385140}
+@media(max-width:600px){header,header .shell{flex-wrap:wrap}header .controls{flex-wrap:wrap;justify-content:flex-start;gap:7px}}
 </style></head>
 <body>
-<header><a class="brand" href="../index.html"><span class="brand-icon" aria-hidden="true">◆</span> Volver a ScoutGames</a><div class="controls"><button id="journalButton" class="secondary">Diario</button><button id="profileButton" class="secondary">Mi scout</button></div></header>
+<header><div class="brand"><span class="brand-icon" aria-hidden="true">◆</span> Historias de Pañoleta</div><div class="controls"><a class="back-button" href="../index.html">Volver a ScoutGames</a><button id="journalButton" class="secondary">Diario</button><button id="profileButton" class="secondary">Mi scout</button></div></header>
 <main class="shell">
 <div class="intro"><h1>Tu camino scout</h1><p>De tu primera reunión en Castores al proyecto que eliges en Rutas.</p></div>
 <ol class="route" id="route" aria-label="Ramas del juego"></ol>
