@@ -78,7 +78,25 @@ header .controls{grid-column:3;grid-row:1}
 .scarf-preview span{position:relative;width:96px;height:71px;background:var(--trim);clip-path:polygon(0 0,100% 0,50% 100%)}
 .scarf-preview span::after{content:"";position:absolute;inset:0;background:var(--cloth);clip-path:polygon(6% 0,94% 0,50% 88%)}
 .color-controls{display:grid;gap:6px}.color-controls label{margin:0}.color-controls input{height:36px;padding:4px;cursor:pointer}
-@media(max-width:375px){.design-panel{grid-template-columns:86px minmax(0,1fr);gap:8px}.scarf-preview span{width:76px;height:58px}}
+.design-panel{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.scarf-preview{display:flex;align-items:center;justify-content:center;gap:8px;min-height:84px}
+.scarf-preview canvas{width:55px;height:auto;flex:none}
+.scarf-preview span{width:72px;height:52px;flex:none}
+.scarf-presets{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 7px}
+.scarf-presets button{display:inline-flex;align-items:center;gap:6px;padding:4px 7px;font-size:12px}
+.scarf-presets button[aria-pressed=true]{border-color:#f5ce85;color:#ffdf9a;background:#34483a}
+.scarf-swatch{display:block;width:13px;height:13px;border:3px solid var(--swatch-edge);background:var(--swatch-main)}
+@media(max-width:400px){.design-panel{grid-template-columns:minmax(0,1fr);gap:6px}.scarf-preview{min-height:64px}.color-controls{grid-template-columns:1fr 1fr}}
+.intro .save-status{display:flex;align-items:center;gap:6px;margin:6px 0 0;font-size:12px;color:#c1d9bf}
+.save-status::before{content:"";width:6px;height:6px;flex:none;background:#8fc38d}
+.intro .save-status[data-state=unavailable]{color:#ffdc91}.save-status[data-state=unavailable]::before{background:#ffbf69}
+.camp-calendar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:0 0 9px;padding:0;list-style:none}
+.camp-calendar li{min-width:0;background:#23342b;border-bottom:2px solid #4a6651;padding:4px 6px;line-height:1.28}
+.camp-calendar li[aria-current=true]{border-color:var(--accent);background:#30483a}
+.camp-calendar strong,.camp-calendar small{display:block;overflow-wrap:anywhere}.camp-calendar strong{font-size:13px}.camp-calendar small{color:var(--muted);font-size:11px}
+.current-progress{margin-top:11px;padding-top:7px;border-top:1px solid var(--line);font-size:13px;overflow-wrap:anywhere}
+.current-progress summary{cursor:pointer;color:var(--accent);font-weight:750}.current-progress ul{margin:4px 0;padding-left:17px;color:var(--muted)}
+.current-progress li+li{margin-top:3px}
 </style></head>
 <body>
 <header><div class="brand"><span class="brand-icon" aria-hidden="true">◆</span> Historias de Pañoleta</div>
@@ -90,18 +108,21 @@ header .controls{grid-column:3;grid-row:1}
  <details class="play-guide">
   <summary>Cómo se juega</summary>
   <ul>
-   <li><strong>Elige qué hacer.</strong> Tus decisiones desarrollan Cuidado, Equipo e Iniciativa. Al subir una estadística aparecen opciones nuevas.</li>
-   <li><strong>Practica un objetivo.</strong> En segundo y tercero puedes iniciar progresos y completarlos con tus acciones. Las insignias se entregan en los campamentos.</li>
-   <li><strong>Haz amistades.</strong> Puedes conocer a varias personas en un año. Una amistad cercana puede echarte una mano en otras actividades.</li>
-   <li><strong>Vuelve cuando quieras.</strong> El diario guarda tus recuerdos y la partida se conserva en este navegador.</li>
+   <li><strong>Encuentra a tu personaje.</strong> Es quien lleva el triángulo dorado. Elige cómo actuar para desarrollar Cuidado, Equipo e Iniciativa y abrir nuevas respuestas.</li>
+   <li><strong>Sigue la ronda solar.</strong> Cada año hay campamentos de Navidad, primavera y verano, con una velada y una entrega de insignias. Tras el tercer verano pasas de rama.</li>
+   <li><strong>Practica un progreso.</strong> En segundo y tercero eliges algunos objetivos. Para completar cada uno necesitas dos acciones relacionadas, con al menos una después de empezar el objetivo. Recibes la insignia en el campamento.</li>
+   <li><strong>Haz amistades y guarda recuerdos.</strong> Puedes conocer a varias personas al año. Tu mejor amistad puede ayudarte si está en tu rama. El diario y la partida se guardan en este navegador.</li>
   </ul>
  </details>
+ <p id="saveStatus" class="save-status" role="status">Cargando partida…</p>
 </div>
 <ol class="route" id="route" aria-label="Ramas del juego"></ol>
 <div class="spread">
  <div class="left"><section class="scene" aria-label="Escenario"><div class="image"><canvas id="art" width="320" height="180" role="img"></canvas><div class="scene-tag"><span id="place"></span><small id="welcome" hidden></small><small id="campVisitors" hidden></small></div></div></section>
  <section class="souvenirs stats-panel"><h2>Mis estadísticas</h2><div class="stats-layout"><canvas id="statsChart" width="154" height="112" role="img"></canvas><ul id="statValues"></ul></div></section><section class="souvenirs achievement-panel"><h2>Insignias y logros</h2><div id="tokens"></div></section><section class="souvenirs friendship"><h2>Amistades</h2><p id="friendChanges" class="friend-changes" hidden></p><div class="friends" id="friends"></div></section></div>
- <section class="story" aria-labelledby="heading"><div class="chapter" id="chapter"></div><div class="year-meter" id="yearMeter" aria-hidden="true"></div><div class="passport"><div><small>Edad</small><strong id="age"></strong></div><div><small>Personaje</small><strong id="player"></strong></div><div><small>Cargo</small><strong id="role"></strong></div></div><h2 id="heading" tabindex="-1"></h2><p id="prompt"></p><div id="options" class="choices"></div></section>
+ <section class="story" aria-labelledby="heading"><div class="chapter" id="chapter"></div><div class="year-meter" id="yearMeter" aria-hidden="true"></div><ol id="campCalendar" class="camp-calendar" aria-label="Campamentos de este año"></ol><div class="passport"><div><small>Edad</small><strong id="age"></strong></div><div><small>Personaje</small><strong id="player"></strong></div><div><small>Cargo</small><strong id="role"></strong></div></div><h2 id="heading" tabindex="-1"></h2><p id="prompt"></p><div id="options" class="choices"></div>
+  <details id="currentProgress" class="current-progress" hidden><summary id="progressSummary">Progresos de la rama</summary><ul id="progressTasks"></ul></details>
+ </section>
 </div>
 <footer>Juego narrativo inspirado en el <a href="https://scouts.es/publicaciones/programa-jovenes/" target="_blank" rel="noopener">Programa de Jóvenes de Scouts MSC</a>. Los cargos se asignan en la historia. En este juego cada rama dura tres años. El programa MSC contempla una etapa de Rutas más larga. <a href="https://scouts.es/wp-content/uploads/2021/11/documento-explicativo-simbolizacion-insigniasy-progreso_insignias_20.pdf" target="_blank" rel="noopener">Guía de insignias y simbología</a> · <a href="https://scouts.es/wp-content/uploads/2021/11/15_10_06-Documento-de-bases-del-Programa-de-Jovenes-ramas-GS.pdf" target="_blank" rel="noopener">Cargos por rama</a> · <a href="https://scouts.es/wp-content/uploads/2021/11/17_04_04-documento-de-bases-del-programa-de-jovenes-ruta.pdf" target="_blank" rel="noopener">Organización del Clan</a></footer>
 </main>
@@ -111,13 +132,17 @@ header .controls{grid-column:3;grid-row:1}
   <p id="profileIntro" class="profile-intro"></p>
   <label>Nombre del personaje<input id="name" maxlength="24" placeholder="Alex" autocomplete="off" required></label>
   <div class="design-panel">
-   <div id="scarfPreview" class="scarf-preview" role="img" aria-label="Vista previa de la pañoleta"><span></span></div>
+   <div id="scarfPreview" class="scarf-preview">
+    <canvas id="avatarPreview" width="22" height="25" role="img" aria-label="Vista previa de tu scout con la pañoleta"></canvas>
+    <span aria-hidden="true"></span>
+   </div>
    <div class="color-controls">
     <label>Color principal<input id="scarf" type="color"></label>
     <label>Color del borde en V<input id="trim" type="color"></label>
    </div>
   </div>
-  <p class="locked-hint">La pañoleta es la del grupo. Tu personaje se la pone al hacer la promesa o compromiso de su rama.</p>
+  <div id="scarfPresets" class="scarf-presets" role="group" aria-label="Combinaciones de colores"></div>
+  <p class="locked-hint">Así se verá la pañoleta del grupo cuando la recibas en la promesa o compromiso de tu rama.</p>
   <div class="controls"><button class="secondary" type="button" id="reset">Nueva historia</button><button class="secondary" type="button" id="cancel">Cancelar</button><button id="profileSubmit" class="primary">Guardar</button></div>
  </form>
 </dialog>
@@ -716,7 +741,14 @@ function migrateProgress(record){
  return {...record,legacyScene:true,legacyGrant:true,...(isCargoTurn(record.turn)?{legacyTerm:true}:{}),...(option?.symbol?{legacyProgress:true,goal:{name:option.symbol,trait:option.trait}}:{})};
 }
 let state=load();
-function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{}}
+function save(){
+ const status=el('saveStatus');
+ let statusKey='saved',message='Partida guardada en este navegador.';
+ try{localStorage.setItem(key,JSON.stringify(state))}catch{
+  statusKey='unavailable';message='El navegador no ha podido guardar la partida. Si cierras la página, puedes perder el progreso.';
+ }
+ if(status.dataset.state!==statusKey){status.dataset.state=statusKey;status.textContent=message}
+}
 function button(label,style,activate){
  const b=document.createElement('button');b.type='button';b.textContent=label;b.className=style;b.onclick=activate;return b;
 }
@@ -1384,6 +1416,39 @@ function renderAchievements(){
  }));
  viewedChapter=state.chapter;
 }
+function renderCampCalendar(chapter,year,turn){
+ const calendar=el('campCalendar');
+ calendar.hidden=turn===responsibilityTurn;
+ if(calendar.hidden)return;
+ const visited=new Set(state.history.filter(record=>record.chapter===chapter).map(record=>record.turn));
+ calendar.replaceChildren(...seasons.map((name,index)=>{
+  const [day,ceremony,night]=campPair(year,index);
+  const active=turn===day||turn===night||turn===ceremony||
+   (index===0&&turn===branchPromiseTurn)||(index===2&&(turn===definitivePromiseTurn||turn===8));
+  const phase=visited.has(ceremony)?'Completado':active||visited.has(day)?'En marcha':'Pendiente';
+  const item=make('li','');
+  if(active)item.setAttribute('aria-current','true');
+  item.append(make('strong',name[0].toUpperCase()+name.slice(1)),make('small',phase));return item;
+ }));
+}
+function renderCurrentProgress(chapter,year,isResponsible){
+ const panel=el('currentProgress');
+ panel.hidden=isResponsible;
+ if(panel.hidden)return;
+ const {totals,goals}=progressLedger(chapter);
+ const active=[...goals].filter(([,goal])=>goal.earnedAt===null&&goal.year===year);
+ const ready=pendingAwards(chapter);
+ panel.hidden=active.length===0&&ready.length===0;
+ if(panel.hidden)return;
+ const pieces=[];
+ if(active.length)pieces.push(active.length+(active.length===1?' activo':' activos'));
+ if(ready.length)pieces.push(ready.length+' por entregar');
+ el('progressSummary').textContent='Progresos de la rama · '+pieces.join(' · ');
+ el('progressTasks').replaceChildren(...active.map(([label,goal])=>{
+  const missing=Math.max(1,2-totals[goal.trait]);
+  return make('li',label+' · '+missing+(missing===1?' acción de ':' acciones de ')+traits[goal.trait].toLowerCase());
+ }),...ready.map(label=>make('li',label+' · Listo para la próxima entrega')));
+}
 function render(focus=false){
  if(state.phase==='choose'&&isExtraProgress(state.turn)&&!trainingPlan(state.chapter,yearAt(state.turn)).available.length){
   state.turn=nextTurn();state.order=[];
@@ -1436,6 +1501,8 @@ function render(focus=false){
  el('art').setAttribute('aria-label',sceneName+(camp?(camp.privateCeremony?' durante la ceremonia de '+unitCeremonies[state.chapter].unit:' con las cinco ramas scout'):'')+' en pixel art. Un triángulo dorado señala a tu personaje. '+(isResponsible?'durante tu primer día en el kraal':'con tu scout vestido de '+(welcome?(chapters[state.chapter+1]?.name||'responsable'):branch.name)+(showPennant?' junto al banderín triangular de la rama':companionPennant?', con un compañero que lleva el banderín':'')+(welcome?', con '+welcome.name.toLowerCase()+' esperando para recibirle'+(state.chapter===chapters.length-1?' sin banderín':' con los banderines de las dos ramas'):'')));
  el('chapter').textContent=isResponsible?'PASO A RESPONSABLE':branch.name.toUpperCase()+' · '+(isTransfer?'PASO DE RAMA':'AÑO '+year+' DE 3');
  el('yearMeter').replaceChildren(...[1,2,3].map(value=>make('span','',value<=year?'filled':'')));
+ renderCampCalendar(state.chapter,year,state.turn);
+ renderCurrentProgress(state.chapter,year,isResponsible);
  el('role').textContent=isResponsible?(recent?.selected.role||(finalChoice?entry(finalChoice).selected.role:'En transición al kraal')):role?role.selected.role||'Sin cargo':'Por acordar';
  el('age').textContent=(isResponsible?21:5+state.chapter*3+year)+' años';
  el('player').textContent=state.profile.name;
@@ -1611,10 +1678,36 @@ function openJournal(){
  el('diary').showModal();
 }
 el('journalButton').onclick=openJournal;
+const scarfPresets=[
+ ['Morado y oro','#785ca0','#f5d276'],
+ ['Verde y crema','#3f7657','#f4e3ba'],
+ ['Azul y coral','#4c7fb2','#ee9a87']
+];
+const presetButtons=scarfPresets.map(([label,scarf,trim])=>{
+ const control=button(label,'secondary',()=>{el('scarf').value=scarf;el('trim').value=trim;previewScarf()});
+ const swatch=make('span','','scarf-swatch');
+ swatch.setAttribute('aria-hidden','true');swatch.style.setProperty('--swatch-main',scarf);swatch.style.setProperty('--swatch-edge',trim);
+ control.prepend(swatch);return control;
+});
+el('scarfPresets').replaceChildren(...presetButtons);
+function playerShirt(chapter,turn){
+ if(turn===responsibilityTurn)return responsibleShirt;
+ if(timeline[turn]==='transition')return chapters[chapter+1]?.shirt||responsibleShirt;
+ return chapters[chapter].shirt;
+}
 function previewScarf(){
+ const scarf=el('scarf').value,trim=el('trim').value;
  const preview=el('scarfPreview');
- preview.style.setProperty('--cloth',el('scarf').value);
- preview.style.setProperty('--trim',el('trim').value);
+ preview.style.setProperty('--cloth',scarf);preview.style.setProperty('--trim',trim);
+ presetButtons.forEach((control,index)=>{
+  const [,main,edge]=scarfPresets[index];
+  control.setAttribute('aria-pressed',String(main===scarf&&edge===trim));
+ });
+ const avatar=el('avatarPreview'),context=avatar.getContext('2d');
+ if(!context)return;
+ context.clearRect(0,0,avatar.width,avatar.height);
+ const paint=(x,y,w,h,color)=>{context.fillStyle=color;context.fillRect(x,y,w,h)};
+ drawUniform(paint,9,3,playerShirt(state.chapter,state.turn),'#e8b283','#584436',{scarf,trim});
 }
 function openProfile(){
  const setup=!state.profileReady;
@@ -1632,8 +1725,10 @@ function openProfile(){
  el('name').focus();
 }
 function closeProfile(){
- if(!state.profileReady){state.profileReady=true;save()}
+ const setup=!state.profileReady;
+ if(setup){state.profileReady=true;save()}
  el('profile').close();
+ if(setup)el('heading').focus();
 }
 el('profileButton').onclick=openProfile;
 el('scarf').oninput=previewScarf;
@@ -1645,8 +1740,9 @@ el('profileForm').onsubmit=event=>{
  event.preventDefault();
  const name=el('name').value.trim();
  if(!name){el('name').setCustomValidity('Escribe un nombre para tu scout.');el('name').reportValidity();return}
+ const setup=!state.profileReady;
  state.profile={name,scarf:el('scarf').value,trim:el('trim').value};
- state.profileReady=true;save();el('profile').close();render();
+ state.profileReady=true;save();el('profile').close();render(setup);
 };
 el('reset').onclick=()=>{
  if(!confirm('¿Borrar tu progreso y empezar otra historia?'))return;
@@ -1755,17 +1851,21 @@ function drawHeldPennant(x,y,scale,shirt,emblem,skin){
  drawPennant(poleX,groundY,shirt,emblem);
  rect(poleX-1,Math.round(y+10*scale),2,2,skin);
 }
+function drawUniform(paint,x,y,shirt,skin,hair,scarf){
+ const size=8;
+ paint(x-2,y,9,7,hair);paint(x-1,y+2,7,5,skin);paint(x+4,y+3,1,1,'#3c322e');
+ paint(x-4,y+7,13,size,'#263f35');paint(x-3,y+7,11,size-1,shirt);
+ for(let row=0;scarf&&row<4;row++){
+  const left=x-1+row,width=8-2*row,top=y+7+row;
+  paint(left,top,width,1,scarf.trim);
+  if(width>2)paint(left+1,top,width-2,1,scarf.scarf);
+ }
+ paint(x-1,y+7+size,2,4,'#423934');paint(x+4,y+7+size,2,4,'#423934');
+}
 function sprite(x,y,shirt,skin,hair,scale,hero=false,scarf=false){
  ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);x=0;y=0;const size=8;
  rect(x-5,y+size+11,15,2,'#496853');
- rect(x-2,y,9,7,hair);rect(x-1,y+2,7,5,skin);rect(x+4,y+3,1,1,'#3c322e');
- rect(x-4,y+7,13,size,'#263f35');rect(x-3,y+7,11,size-1,shirt);
- for(let row=0;scarf&&row<4;row++){
-  const left=x-1+row,width=8-2*row,top=y+7+row;
-  rect(left,top,width,1,state.profile.trim);
-  if(width>2)rect(left+1,top,width-2,1,state.profile.scarf);
- }
- rect(x-1,y+7+size,2,4,'#423934');rect(x+4,y+7+size,2,4,'#423934');
+ drawUniform(rect,x,y,shirt,skin,hair,scarf?state.profile:null);
  if(hero){
   const worn=state.history.map(entry).filter(({chapter,event,selected})=>{
    const label=symbolFor(event,selected);
@@ -1994,7 +2094,7 @@ function draw(branch,scene,year,isResponsible,showPennant,companions,pathChoice=
  const step=state.turn;
  const size=isResponsible?1.64:.82+state.chapter*.15+(year-1)*.045;
  const adult=state.history.find(record=>record.turn===responsibilityTurn);
- const uniform=welcome?welcomeColor:isResponsible?responsibleShirt:branch.shirt;
+ const uniform=playerShirt(state.chapter,state.turn);
  const children=isResponsible?(adult?.index===1?chapters[1].shirt:chapters[0].shirt):branch.shirt;
  const scarf=!welcome&&branchPromiseMade(state.chapter);
  const [arrivalX,arrivalY]=welcome?.positions[0]||[172,125];
@@ -2029,6 +2129,7 @@ function draw(branch,scene,year,isResponsible,showPennant,companions,pathChoice=
  drawPlayerMarker(heroX,heroY,heroSize);
 }
 render();
+if(!el('saveStatus').dataset.state)save();
 if(!state.profileReady)openProfile();
 </script>
 </body></html>
