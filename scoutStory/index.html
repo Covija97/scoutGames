@@ -257,9 +257,12 @@ function friendshipLevel(points){
  return points>=7?'De toda la vida':points>=4?'De confianza':points>=2?'Amistad':points===1?'Primer encuentro':'Por conocer';
 }
 function scoutPosition(chapter,turn){return turn===responsibilityTurn?15:chapter*3+years[turn]-1}
+const branchAges=[[6,8],[9,11],[12,14],[15,17],[18,20]];
 function friendStage(index,position){
- const step=position+state.friendAges[index];
- return {age:6+step,chapter:Math.floor(step/3),year:step>=0?step%3+1:0};
+ const age=branchAges[0][0]+position+state.friendAges[index];
+ const branch=branchAges.findIndex(([first,last])=>age>=first&&age<=last);
+ const chapter=branch>=0?branch:age<branchAges[0][0]?-1:branchAges.length;
+ return {age,chapter,year:branch>=0?age-branchAges[branch][0]+1:0};
 }
 function activeFriends(chapter,turn){
  const position=scoutPosition(chapter,turn);
@@ -597,7 +600,7 @@ function render(focus=false){
  const role=state.history.map(entry).findLast(record=>record.chapter===state.chapter&&record.year===year&&isCargoTurn(record.turn));
  const pennantRoles=['Madera','Seisenero','Guía de patrulla','Guía de equipo','Coordinación del clan'];
  const showPennant=!isResponsible&&role?.selected.role===pennantRoles[state.chapter];
- if(state.phase==='choose'&&!state.order.length){
+ if(state.phase==='choose'&&(!state.order.length||event.social&&state.order.some(id=>!available.includes(id)))){
   const used=state.chapter<4&&(state.turn===secondProgressTurn||isExtraProgress(state.turn))?completedProgress(state.chapter,state.turn):new Set();
   state.order=event.social?friendsAtEncounter(state.chapter,state.turn):shuffle(event.choices.map((_,i)=>i).filter(i=>!used.has(i)));save();
  }
@@ -688,7 +691,7 @@ function render(focus=false){
   card.append(make('strong',name),make('small',stage.age+' años · '+where,'friend-age'),make('small',friendshipLevel(points[index])),meter);return card;
  }));
  if(!met.length)el('friends').append(make('p','Aquí aparecerán las personas que conozcas en las actividades.'));
- const companions=isResponsible?[0,1,2]:event.social?(recent?[recent.selected.friend]:state.order):available.sort((a,b)=>points[b]-points[a]).slice(0,3);
+ const companions=isResponsible?[0,1,2]:event.social?(recent?[recent.selected.friend]:state.order).filter(id=>available.includes(id)):available.sort((a,b)=>points[b]-points[a]).slice(0,3);
  draw(branch,scene,year,isResponsible,showPennant,companions);
  if(focus)el('heading').focus();
 }
@@ -816,8 +819,8 @@ function fir(x,y,size){
 function drawPennant(poleX,groundY,color,emblem){
  const left=poleX+2,top=groundY-35,height=19;
  rect(poleX-3,groundY-1,8,2,'#496853');
- rect(poleX,top-3,2,38,'#45362d');
- rect(poleX,top-3,2,2,'#f3d48f');
+ rect(poleX,top-3,1,38,'#45362d');
+ rect(poleX,top-3,1,2,'#f3d48f');
  for(let row=0;row<height;row++){
   const width=25-Math.floor(Math.abs(row-9)*2.5);
   rect(left,top+row,width,1,'#263f35');
@@ -904,7 +907,7 @@ function draw(branch,scene,year,isResponsible,showPennant,companions){
   shape([[163,131],[176,110],[187,131]],'#e5b171');shape([[171,131],[176,119],[182,131]],'#55493c');
  }
  if(scene==='forest'){
-  rect(173,130,17,5,'#694f41');rect(174,130,5,4,'#ba9363');rect(195,120,2,13,'#6d5643');rect(197,121,13,7,'#e4be6c');
+  rect(173,130,17,5,'#694f41');rect(174,130,5,4,'#ba9363');
  }
 
  if(scene==='camp'||scene==='night'){
@@ -932,8 +935,8 @@ function draw(branch,scene,year,isResponsible,showPennant,companions){
  const uniform=isResponsible?'#b18c66':branch.shirt;
  const children=isResponsible?(adult?.index===1?chapters[1].shirt:chapters[0].shirt):branch.shirt;
  const scarf=branchPromiseMade(state.chapter);
- const heroX=147+step*2,heroY=128;
- sprite(heroX,heroY,uniform,'#e8b283','#584436',size,true,scarf);
+ const heroX=147+step*2,heroY=128,heroSkin='#e8b283';
+ sprite(heroX,heroY,uniform,heroSkin,'#584436',size,true,scarf);
  const positions=showPennant?[[heroX-46,119],[heroX-24,147],[heroX-52,140]]:[[85+step*2,119],[116,147],[193,140]];
  companions.forEach((friendId,index)=>{
   const [x,y]=positions[index];
@@ -943,8 +946,9 @@ function draw(branch,scene,year,isResponsible,showPennant,companions){
   if(scene!=='coast'||index<2)sprite(x,y,children,friend.skin,friend.hair,friendSize,false,scarf&&!isResponsible);
  });
  if(showPennant){
-  const poleX=Math.ceil(heroX+9*size)+7,groundY=Math.round(heroY+19*size);
+  const poleX=Math.ceil(heroX+9*size)+1,groundY=Math.round(heroY+19*size);
   drawPennant(poleX,groundY,branch.shirt,pennantEmblems[state.chapter]);
+  rect(poleX-1,Math.round(heroY+10*size),2,2,heroSkin);
  }
 }
 render();
