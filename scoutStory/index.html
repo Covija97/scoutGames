@@ -74,7 +74,7 @@ header .controls{grid-column:3;grid-row:1}
 .play-guide summary{cursor:pointer;color:var(--paper);font-weight:750}.play-guide ul{margin:8px 0 2px;padding-left:22px;color:var(--muted);font-size:14px}.play-guide li+li{margin-top:5px}.play-guide strong{color:var(--paper)}
 .profile-intro{margin:0 0 13px;color:var(--muted)}
 .design-panel{display:grid;grid-template-columns:112px minmax(0,1fr);align-items:center;gap:12px;padding:8px;margin:12px 0;background:#203129;border:1px solid var(--line);border-radius:4px}
-.scarf-preview{position:relative;min-height:92px;display:grid;place-items:center;--cloth:#785ca0;--trim:#f5d276}
+.scarf-preview{position:relative;min-height:92px;display:grid;place-items:center;--cloth:#785ca0;--trim:#ffffff}
 .scarf-preview span{position:relative;width:96px;height:71px;background:var(--trim);clip-path:polygon(0 0,100% 0,50% 100%)}
 .scarf-preview span::after{content:"";position:absolute;inset:0;background:var(--cloth);clip-path:polygon(6% 0,94% 0,50% 88%)}
 .color-controls{display:grid;gap:6px}.color-controls label{margin:0}.color-controls input{height:36px;padding:4px;cursor:pointer}
@@ -678,7 +678,7 @@ function shuffle(items){
  return copy;
 }
 function fresh(){
- return {version:18,profileReady:false,sceneSeeds:makeSceneSeeds(),friendAges:shuffle([-2,-1,0,0,1,2]),friendNames:friendNameOptions.map(options=>options[Math.floor(Math.random()*options.length)]),friendDraws:chapters.map(()=>friendshipTurns.map(()=>shuffle(friends.map((_,i)=>i)))),notes:{},profile:{name:'Alex',scarf:'#785ca0',trim:'#f5d276'},chapter:0,turn:0,history:[],phase:'choose',
+ return {version:18,profileReady:false,sceneSeeds:makeSceneSeeds(),friendAges:shuffle([-2,-1,0,0,1,2]),friendNames:friendNameOptions.map(options=>options[Math.floor(Math.random()*options.length)]),friendDraws:chapters.map(()=>friendshipTurns.map(()=>shuffle(friends.map((_,i)=>i)))),notes:{},profile:{name:'Alex',scarf:'#785ca0',trim:'#ffffff'},chapter:0,turn:0,history:[],phase:'choose',
   encounters:chapters.map(()=>shuffle([0,1,2])),order:[]};
 }
 function load(){
@@ -1679,7 +1679,7 @@ function openJournal(){
 }
 el('journalButton').onclick=openJournal;
 const scarfPresets=[
- ['Morado y blanco','#785ca0','#000000'],
+ ['Morado y blanco','#785ca0','#ffffff'],
  ['Verde y crema','#3f7657','#f4e3ba'],
  ['Azul y coral','#4c7fb2','#ee9a87']
 ];
