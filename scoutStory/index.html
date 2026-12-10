@@ -223,13 +223,15 @@ const branchMoments={
 const friendshipTurns=[9,10,11,52,53,54,55,56,57];
 const meetYear={52:1,53:1,54:2,55:2,56:3,57:3};
 const isFriendMeeting=turn=>friendshipTurns.includes(turn);
-const sceneSlots=Math.max(...campCalendar.keys(),...Object.keys(branchMoments).map(Number),...friendshipTurns)+1;
-const yearAt=turn=>campCalendar.get(turn)?.year??branchMoments[turn]?.year??meetYear[turn]??years[turn];
+const thirdYearProgress=[58,59,60,61,62,63];
+const rutaReviewTurn=64;
+const sceneSlots=rutaReviewTurn+1;
+const yearAt=turn=>thirdYearProgress.includes(turn)||turn===rutaReviewTurn?3:campCalendar.get(turn)?.year??branchMoments[turn]?.year??meetYear[turn]??years[turn];
 const campOrder=(year,season)=>{const [day,ceremony,night]=campPair(year,season);return [day,night,ceremony]};
 const chapterTurns=[
  0,52,campPair(1,0)[0],2,...campOrder(1,0).slice(1),9,36,...campOrder(1,1),53,37,...campOrder(1,2),1,
  38,54,...campOrder(2,0),4,5,39,55,...campOrder(2,1),10,40,...campOrder(2,2),3,
- 41,56,...campOrder(3,0),11,...campOrder(3,1),57,7,42,...campOrder(3,2),6,8
+ 41,56,...campOrder(3,0),58,59,11,...campOrder(3,1),57,60,61,7,62,63,42,...campOrder(3,2),6,8
 ];
 const responsibilityTurn=12;
 const unitCeremonies=[
@@ -244,9 +246,13 @@ const branchPromiseTurn=timeline.indexOf(1);
 const extraTurns=[13,14,15,16];
 const progressTurn=timeline.indexOf(2);
 const secondProgressTurn=timeline.indexOf('progress');
-function isExtraProgress(turn){return extraTurns.includes(turn)}
+function isExtraProgress(turn){return extraTurns.includes(turn)||thirdYearProgress.includes(turn)}
 function turnsFor(chapter){
- if(chapter===chapters.length-1)return [...chapterTurns,responsibilityTurn];
+ if(chapter===chapters.length-1){
+  const turns=chapterTurns.filter(turn=>!thirdYearProgress.includes(turn));
+  turns.splice(turns.indexOf(42),0,rutaReviewTurn);
+  return [...turns,responsibilityTurn];
+ }
  const count=chapters[chapter].moments[2].choices.length-2;
  const split=chapterTurns.indexOf(secondProgressTurn)+1;
  const turns=[...chapterTurns.slice(0,split),...extraTurns.slice(0,count),...chapterTurns.slice(split)];
@@ -259,9 +265,16 @@ function branchPromiseMade(chapter){
 function scoutPromiseMade(){
  return state.history.some(record=>record.chapter===3&&(record.legacyPromise||record.turn===definitivePromiseTurn&&record.index<2));
 }
-function completedProgress(chapter,beforeTurn){
- return new Set(state.history.filter(record=>record.chapter===chapter&&record.turn!==beforeTurn&&
-  (record.turn===progressTurn||record.turn===secondProgressTurn||isExtraProgress(record.turn))).map(record=>record.index));
+function trainingPlan(chapter,year){
+ const choices=chapters[chapter].moments[2].choices;
+ const limit=year===2?Math.ceil(choices.length/2):Math.floor(choices.length/2);
+ const started=state.history.filter(record=>record.chapter===chapter&&record.goal&&yearAt(record.turn)===year).length;
+ const {goals}=progressLedger(chapter);
+ const available=started>=limit?[]:choices.flatMap(({symbol},index)=>{
+  const goal=goals.get(symbol);
+  return !goal||goal.earnedAt===null&&goal.year<year?[index]:[];
+ });
+ return {limit,started,available};
 }
 function isTraining(chapter,turn){
  return chapter<4&&(turn===progressTurn||turn===secondProgressTurn||isExtraProgress(turn));
@@ -271,11 +284,13 @@ function progressLedger(chapter){
  for(const record of state.history){
   if(record.chapter!==chapter)continue;
   if(record.goal){
-   goals.set(record.goal.name,{trait:record.goal.trait,earnedAt:record.legacyProgress?record.turn:null});
+   if(goals.get(record.goal.name)?.earnedAt!=null)continue;
+   goals.set(record.goal.name,{trait:record.goal.trait,year:yearAt(record.turn),earnedAt:record.legacyProgress?record.turn:null});
   }else if(record.evidence){
    totals[record.evidence]+=record.assistedBy===undefined?1:2;
    for(const goal of goals.values()){
-    if(goal.earnedAt===null&&goal.trait===record.evidence&&totals[record.evidence]>=2)goal.earnedAt=record.turn;
+    if(goal.earnedAt===null&&goal.trait===record.evidence&&totals[record.evidence]>=2&&
+     (goal.year===yearAt(record.turn)||record.legacyYearProgress))goal.earnedAt=record.turn;
    }
   }
  }
@@ -602,7 +617,7 @@ function shuffle(items){
  return copy;
 }
 function fresh(){
- return {version:15,sceneSeeds:makeSceneSeeds(),friendAges:shuffle([-2,-1,0,0,1,2]),friendNames:friendNameOptions.map(options=>options[Math.floor(Math.random()*options.length)]),friendDraws:chapters.map(()=>friendshipTurns.map(()=>shuffle(friends.map((_,i)=>i)))),notes:{},profile:{name:'Alex',scarf:'#785ca0',trim:'#f5d276'},chapter:0,turn:0,history:[],phase:'choose',
+ return {version:17,sceneSeeds:makeSceneSeeds(),friendAges:shuffle([-2,-1,0,0,1,2]),friendNames:friendNameOptions.map(options=>options[Math.floor(Math.random()*options.length)]),friendDraws:chapters.map(()=>friendshipTurns.map(()=>shuffle(friends.map((_,i)=>i)))),notes:{},profile:{name:'Alex',scarf:'#785ca0',trim:'#f5d276'},chapter:0,turn:0,history:[],phase:'choose',
   encounters:chapters.map(()=>shuffle([0,1,2])),order:[]};
 }
 function load(){
@@ -611,8 +626,8 @@ function load(){
   const saved=JSON.parse(localStorage.getItem(key));
   if(!saved||!chapters[saved.chapter]||!Array.isArray(saved.history)||!['choose','result','end'].includes(saved.phase))return base;
   const profile={...base.profile,...saved.profile};
-  if([2,3,4,5,6,7,8,9,10,11,12,13,14,15].includes(saved.version)&&turnsFor(saved.chapter).includes(saved.turn)&&Array.isArray(saved.encounters)&&Array.isArray(saved.order)){
-   const current={...base,...saved,version:15,profile};
+  if([2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17].includes(saved.version)&&turnsFor(saved.chapter).includes(saved.turn)&&Array.isArray(saved.encounters)&&Array.isArray(saved.order)){
+   const current={...base,...saved,version:17,profile};
    current.sceneSeeds=base.sceneSeeds.map((draws,index)=>{
     const previous=saved.sceneSeeds?.[index]||[];
     return [...previous,...draws.slice(previous.length)];
@@ -642,6 +657,10 @@ function load(){
    if(saved.version<15){
     current.history=current.history.map(record=>({...record,legacyAge:true}));
     if(saved.phase==='choose')current.order=[];
+   }
+   if(saved.version<17){
+    current.history=current.history.map(record=>({...record,legacyYearProgress:true}));
+    if(saved.phase==='choose'&&isTraining(saved.chapter,saved.turn))current.order=[];
    }
    return saved.phase==='end'&&saved.turn!==responsibilityTurn?
     {...current,chapter:chapters.length-1,turn:responsibilityTurn,phase:'choose',order:[]}:current;
@@ -1116,6 +1135,14 @@ function getEvent(chapter,turn,legacyCargo=false,legacyPeers=false,legacyPromise
   choices:event.choices.map(option=>({...option,label:rename(option.label),outcome:rename(option.outcome)}))};
 }
 function storyEvent(chapter,turn,legacyCargo,legacyTerm,cargoBadges){
+ if(turn===rutaReviewTurn)return {
+  title:'Revisar mi proyecto antes de dejar el Clan',scene:'valley',backdrops:['village','workshop','valley'],
+  prompt:'Estás en el tercer año de Rutas y pronto acaba tu etapa con el Clan. ¿Qué quieres revisar de tu Proyecto Personal de Vida antes del campamento de verano?',choices:[
+   choice('Preguntar a quienes participaron en mi proyecto','cuidado','Volví a escuchar a quienes participaron. Apunté qué ellos querían que continuara.'),
+   choice('Revisar el compromiso con mi Clan','equipo','Revisé el compromiso con mi Clan y hablamos de cómo seguir acompañando el proyecto.'),
+   choice('Elegir un siguiente paso que pueda comprobar','iniciativa','Puse fecha a un siguiente paso concreto y anoté cómo sabré si lo he cumplido.')
+  ]
+ };
  const moment=branchMoments[turn];
  if(moment)return {...moment,backdrops:moment.choices.map(()=>moment.scene)};
  const scheduled=campCalendar.get(turn);
@@ -1185,7 +1212,7 @@ function storyEvent(chapter,turn,legacyCargo,legacyTerm,cargoBadges){
   ]};
   const progress=storyEvent(chapter,timeline.indexOf(2));
   return {...progress,title:['Otro consejo de Glaux','Otro Territorio','Un nuevo rumbo lateral','Otro proyecto vocacional'][chapter],
-   prompt:'Puedes iniciar otro paso de tu progreso. Elige uno distinto al que ya has comenzado.'};
+   prompt:thirdYearProgress.includes(turn)?'Aún puedes empezar un progreso este tercer año. ¿Cuál quieres practicar antes de la próxima entrega de insignias?':'Puedes iniciar otro paso de tu progreso. Elige uno distinto al que ya has comenzado.'};
  }
  if(slot==='transition'){
   const [title,prompt,first,second,scene]=transitions[chapter];
@@ -1225,9 +1252,10 @@ function decide(index){
  state.history.push(record);
  state.phase='result';save();render(true);
 }
-function nextTurn(){
+function nextTurn(skipOptionalProgress=false){
  const itinerary=turnsFor(state.chapter).filter(turn=>turn!==definitivePromiseTurn||state.turn===definitivePromiseTurn||!scoutPromiseMade());
- return itinerary[itinerary.indexOf(state.turn)+1];
+ const upcoming=itinerary.slice(itinerary.indexOf(state.turn)+1);
+ return upcoming.find(turn=>!isExtraProgress(turn)||!skipOptionalProgress&&trainingPlan(state.chapter,yearAt(turn)).available.length>0);
 }
 function advance(){
  if(state.phase!=='result')return;
@@ -1309,7 +1337,8 @@ function renderAchievements(){
    const label=make('span',name,'achievement-name');
    if(!earned){
     const {goals,totals}=ledgers[index],goal=goals.get(name);
-    label.append(make('small',pending[index].has(name)?'Lista para la próxima entrega':goal?(totals[goal.trait]<2?traits[goal.trait]+' · '+totals[goal.trait]+'/2 acciones':'Falta una acción de '+traits[goal.trait].toLowerCase()):'Por conseguir'));
+    const earlierGoal=goal&&index===state.chapter&&goal.year<yearAt(state.turn);
+    label.append(make('small',pending[index].has(name)?'Lista para la próxima entrega':earlierGoal?'Puedes retomarlo este año':goal?(totals[goal.trait]<2?traits[goal.trait]+' · '+totals[goal.trait]+'/2 acciones':'Falta una acción de '+traits[goal.trait].toLowerCase()):'Por conseguir'));
    }
    item.style.setProperty('--token',branch.shirt);
    item.append(badgeArt(name,branch.shirt),label);list.append(item);
@@ -1319,6 +1348,9 @@ function renderAchievements(){
  viewedChapter=state.chapter;
 }
 function render(focus=false){
+ if(state.phase==='choose'&&isExtraProgress(state.turn)&&!trainingPlan(state.chapter,yearAt(state.turn)).available.length){
+  state.turn=nextTurn();state.order=[];
+ }
  const branch=chapters[state.chapter],year=yearAt(state.turn);
  const isTransfer=timeline[state.turn]==='transition';
  const welcome=isTransfer?welcomeGroups[state.chapter]:null;
@@ -1343,10 +1375,9 @@ function render(focus=false){
  const showPennant=!isResponsible&&!isTransfer&&role?.selected.role===pennantRoles[state.chapter];
  const companionPennant=!isResponsible&&!isTransfer&&!showPennant;
  if(state.phase==='choose'&&(!state.order.length||event.social&&state.order.some(id=>!available.includes(id)))){
-  const used=state.chapter<4&&(state.turn===secondProgressTurn||isExtraProgress(state.turn))?completedProgress(state.chapter,state.turn):new Set();
   const stats=playerStats();
-  state.order=event.social?friendsAtEncounter(state.chapter,state.turn):shuffle(event.choices.flatMap((option,i)=>
-   used.has(i)||option.requires&&stats[option.requires.trait]<option.requires.min?[]:[i]));
+  state.order=event.social?friendsAtEncounter(state.chapter,state.turn):event.training?shuffle(trainingPlan(state.chapter,year).available):
+   shuffle(event.choices.flatMap((option,i)=>option.requires&&stats[option.requires.trait]<option.requires.min?[]:[i]));
   save();
  }
  document.documentElement.style.setProperty('--accent',branch.shirt);
@@ -1373,7 +1404,8 @@ function render(focus=false){
  el('player').textContent=state.profile.name;
  el('heading').textContent=event.title;
  const ready=event.camp?.ceremony&&state.phase==='choose'?pendingAwards(state.chapter):[];
- el('prompt').textContent=event.prompt+(ready.length?' Tienes '+ready.length+(ready.length===1?' insignia lista para recibir.':' insignias listas para recibir.'):'');
+ const plan=event.training&&state.phase==='choose'?trainingPlan(state.chapter,year):null;
+ el('prompt').textContent=event.prompt+(ready.length?' Tienes '+ready.length+(ready.length===1?' insignia lista para recibir.':' insignias listas para recibir.'):'')+(plan?' Progresos de este año: '+plan.started+' de '+plan.limit+'.':'');
  const options=el('options');options.replaceChildren();
  if(state.phase==='choose'){
   state.order.forEach(index=>{
@@ -1385,8 +1417,8 @@ function render(focus=false){
    options.append(control);
   });
   if(isExtraProgress(state.turn)){
-   options.append(button('Continuar con el segundo año','secondary',()=>{
-    state.turn=39;state.order=[];render(true);
+   options.append(button('Seguir sin empezar otro progreso','secondary',()=>{
+    state.turn=nextTurn(true);state.order=[];render(true);
    }));
   }
  }else if(recent){
