@@ -829,11 +829,12 @@ const extraChoices={
  velada:['iniciativa','Hacer un ensayo breve y adaptar mi actuación antes de presentarla','Ensayé con una persona de otra rama y corregí la parte de la actuación que menos se entendía.']
 };
 const traitKeys=['cuidado','equipo','iniciativa'];
-// Equipo has the highest attainable score, so it sets the shared chart scale.
-const statLimit=172;
+const statLimitsByBranch=[30,60,90,120,150];
 function playerStats(){
  const scores={cuidado:0,equipo:0,iniciativa:0};
- for(const record of state.history)if(record.evidence)scores[record.evidence]++;
+ for(const {chapter,evidence} of state.history){
+  if(evidence)scores[evidence]=Math.min(statLimitsByBranch[chapter],scores[evidence]+1);
+ }
  return scores;
 }
 function questionFor(event,turn,training){
@@ -1043,6 +1044,7 @@ function pendingAwards(chapter){
 let viewedChapter=-1;
 function renderStats(color){
  const stats=playerStats(),values=traitKeys.map(key=>stats[key]);
+ const statLimit=statLimitsByBranch[state.chapter];
  el('statValues').replaceChildren(...traitKeys.map(key=>{
   const row=make('li',traits[key]);row.append(make('strong',stats[key]+' / '+statLimit));return row;
  }));
@@ -1051,8 +1053,7 @@ function renderStats(color){
  if(!chart)return;
  chart.clearRect(0,0,canvas.width,canvas.height);
  const center=[77,58],tips=[[77,8],[130,96],[24,96]];
- const growth=.68+state.chapter*.08;
- const at=(tip,ratio)=>[center[0]+(tip[0]-center[0])*ratio*growth,center[1]+(tip[1]-center[1])*ratio*growth];
+ const at=(tip,ratio)=>[center[0]+(tip[0]-center[0])*ratio,center[1]+(tip[1]-center[1])*ratio];
  const trace=points=>{
   chart.beginPath();points.forEach(([x,y],i)=>i?chart.lineTo(x,y):chart.moveTo(x,y));chart.closePath();
  };
