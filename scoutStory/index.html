@@ -819,7 +819,7 @@ function fir(x,y,size){
 function drawPennant(poleX,groundY,color,emblem){
  const left=poleX+2,top=groundY-35,height=19;
  rect(poleX-3,groundY-1,8,2,'#496853');
- rect(poleX,top-3,1,38,'#45362d');
+ rect(poleX,top-3,1,38,'#354f51');
  rect(poleX,top-3,1,2,'#f3d48f');
  for(let row=0;row<height;row++){
   const width=25-Math.floor(Math.abs(row-9)*2.5);
@@ -903,16 +903,16 @@ function draw(branch,scene,year,isResponsible,showPennant,companions){
   rect(center-8,y,17,2,'#b2a072');
  }
  if(['mountain','valley','camp','night'].includes(scene)){
-  shape([[163,131],[176,110],[193,109],[208,131]],'#bc7959');
-  shape([[163,131],[176,110],[187,131]],'#e5b171');shape([[171,131],[176,119],[182,131]],'#55493c');
+  shape([[216,131],[229,110],[246,109],[261,131]],'#bc7959');
+  shape([[216,131],[229,110],[240,131]],'#e5b171');shape([[224,131],[229,119],[235,131]],'#55493c');
  }
  if(scene==='forest'){
-  rect(173,130,17,5,'#694f41');rect(174,130,5,4,'#ba9363');
+  rect(248,130,18,6,'#694f41');rect(248,129,5,8,'#ba9363');rect(249,131,3,4,'#866748');
  }
 
  if(scene==='camp'||scene==='night'){
-  rect(219,135,22,4,'#42362e');rect(224,132,13,5,'#c4744d');
-  rect(228,127,7,9,'#fbad69');rect(230,125,3,10,'#ffe6a5');
+  rect(268,144,22,4,'#42362e');rect(273,141,13,5,'#c4744d');
+  rect(277,136,7,9,'#fbad69');rect(279,134,3,10,'#ffe6a5');
  }
  if(scene==='village'){
   for(const [x,w,c] of [[85,48,'#d7ad90'],[139,58,'#d3bf91'],[204,57,'#d3a386']]){
@@ -925,8 +925,8 @@ function draw(branch,scene,year,isResponsible,showPennant,companions){
   for(let x=0;x<320;x+=24)rect(x,105,1,75,'#664c3d');
   for(let y=18;y<106;y+=15)rect(0,y,320,1,'#865a4a');
   rect(39,44,74,52,'#63513f');rect(44,48,64,43,'#a3c4a0');rect(74,49,3,42,'#e0c698');rect(44,67,64,3,'#e0c698');
-  rect(192,104,97,8,'#c0925e');rect(195,112,8,25,'#4e4738');rect(275,112,8,25,'#4e4738');
-  rect(203,97,21,6,'#edc77f');rect(233,98,19,5,'#899673');rect(258,96,10,7,'#b56350');
+  rect(228,104,81,8,'#c0925e');rect(231,112,6,25,'#4e4738');rect(299,112,6,25,'#4e4738');
+  rect(236,97,18,6,'#edc77f');rect(260,98,16,5,'#899673');rect(284,96,10,7,'#b56350');
   rect(154,55,47,24,'#6a5441');rect(157,58,41,18,'#d1a878');rect(169,65,21,2,'#805e47');
  }
  const step=state.turn;
@@ -935,7 +935,7 @@ function draw(branch,scene,year,isResponsible,showPennant,companions){
  const uniform=isResponsible?'#b18c66':branch.shirt;
  const children=isResponsible?(adult?.index===1?chapters[1].shirt:chapters[0].shirt):branch.shirt;
  const scarf=branchPromiseMade(state.chapter);
- const heroX=147+step*2,heroY=128,heroSkin='#e8b283';
+ const heroX=150,heroY=128,heroSkin='#e8b283';
  sprite(heroX,heroY,uniform,heroSkin,'#584436',size,true,scarf);
  const positions=showPennant?[[heroX-46,119],[heroX-24,147],[heroX-52,140]]:[[85+step*2,119],[116,147],[193,140]];
  companions.forEach((friendId,index)=>{
