@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#131f1a">
+<meta name="description" content="Juega a Scout Manager y a Historias de Pañoleta, dos aventuras scout en pixel art.">
+<title>ScoutGames</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--background:#131f1a;--panel:#1b2b23;--line:#3a5142;--text:#f7ecd5;--muted:#c0ccbb;--amber:#f6bf73;--mono:ui-monospace,Consolas,monospace}
+body{margin:0;background:var(--background);color:var(--text);font:16px/1.5 system-ui,sans-serif}
+.wrap{width:min(1100px,calc(100% - 36px));margin-inline:auto}
+header{border-bottom:1px solid #33473a}
+header .wrap{min-height:64px;display:flex;align-items:center}
+.brand{font:800 17px var(--mono);letter-spacing:-.03em;display:inline-flex;align-items:center;gap:11px}
+.brand-icon{width:26px;height:26px;display:grid;place-items:center;background:var(--amber);color:#322417;box-shadow:3px 3px #8b623e}
+main{padding-block:26px 36px}
+.hero{min-height:291px;position:relative;isolation:isolate;display:grid;align-items:center;overflow:hidden;border:1px solid #57705a;background:#22382e}
+.hero canvas{position:absolute;height:100%;width:100%;object-fit:cover;object-position:center 55%;z-index:-2}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#17291ffb 0%,#17291ff0 28%,#17291fae 48%,#17291f10 77%)}
+.hero-copy{padding:clamp(22px,5vw,47px);max-width:520px}
+h1,h2,h3{font-family:var(--mono)}
+h1{font-size:clamp(43px,8vw,91px);line-height:1;margin:0;letter-spacing:-.09em}
+.hero p{margin:14px 0 0;color:#e3e5cd;max-width:320px;font-size:clamp(16px,2.4vw,19px)}
+.games-heading{font-size:22px;letter-spacing:-.045em;margin:22px 0 9px}
+.games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.game{display:flex;flex-direction:column;border:1px solid var(--line);background:var(--panel);overflow:hidden}
+.game canvas{width:100%;aspect-ratio:3/1;display:block;background:var(--panel);border-bottom:1px solid var(--line)}
+canvas{image-rendering:pixelated}
+.card-copy{display:flex;align-items:flex-start;flex-direction:column;flex:1;padding:13px 15px 16px}
+.game h3{margin:0;font-size:clamp(20px,3vw,26px);letter-spacing:-.055em;line-height:1.16}
+.game p{margin:7px 0 13px;color:var(--muted)}
+.play{display:inline-block;margin-top:auto;padding:7px 12px;border:1px solid var(--amber);box-shadow:0 3px #8d603b;color:#2c2317;background:var(--amber);font-weight:800;text-decoration:none}
+.game:nth-child(2) .play{color:#152b20;background:#b9da9e;border-color:#b9da9e;box-shadow:0 3px #627b57}
+.play:hover{filter:brightness(1.13)}
+.play:focus-visible{outline:2px solid #fff3cc;outline-offset:4px}
+@media(max-width:620px){
+ .wrap{width:calc(100% - 24px)}
+ main{padding-block:14px 24px}
+ header .wrap{min-height:54px}
+ .hero{min-height:225px}
+ .hero::before{background:linear-gradient(90deg,#17291ff5,#17291fc2 55%,#17291f34)}
+ .hero canvas{object-position:58% center}
+ .games{grid-template-columns:1fr;gap:12px}
+ .games-heading{margin-top:16px}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="brand"><span class="brand-icon" aria-hidden="true">◆</span> ScoutGames</div></div></header>
+<main class="wrap">
+ <section class="hero" aria-labelledby="title">
+  <canvas id="hero" width="520" height="172" aria-hidden="true"></canvas>
+  <div class="hero-copy"><h1 id="title">ScoutGames</h1><p>Dos maneras de vivir el escultismo en pixel art.</p></div>
+ </section>
+ <section aria-labelledby="games-title">
+  <h2 class="games-heading" id="games-title">Elige tu juego</h2>
+  <div class="games">
+   <article class="game">
+    <canvas id="manager" width="360" height="120" aria-hidden="true"></canvas>
+    <div class="card-copy"><h3>Scout Manager</h3><p>Dirige tu grupo, organiza las ramas y prepara los campamentos de la temporada.</p><a class="play" href="./scoutManager/index.html" aria-label="Jugar a Scout Manager">Jugar</a></div>
+   </article>
+   <article class="game">
+    <canvas id="story" width="360" height="120" aria-hidden="true"></canvas>
+    <div class="card-copy"><h3>Historias de Pañoleta</h3><p>Vive tu propia historia de Castores a Rutas y reúne tus insignias de progreso.</p><a class="play" href="./scoutStory/index.html" aria-label="Jugar a Historias de Pañoleta">Jugar</a></div>
+   </article>
+  </div>
+ </section>
+</main>
+<script>
+const colors={
+ hero:['#e4ad78','#e6bb86','#927f79','#637a71','#536c53','#71906a','#c3a26f'],
+ manager:['#c9dda5','#f4eab0','#829c8c','#547b6d','#618452','#7c9f61','#bdad78'],
+ story:['#e8b880','#f8d891','#9b8b7b','#647e72','#5a795d','#81a06c','#cdb080']
+};
+function landscape(id){
+ const canvas=document.getElementById(id);
+ const ctx=canvas.getContext('2d');
+ if(!ctx)return;
+ const {width:w,height:h}=canvas;
+ const [sky,sun,distant,ridge,ground,grass,path]=colors[id];
+ let seed=823+w;
+ const random=limit=>{seed=(seed*1664525+1013904223)>>>0;return (seed>>>10)%limit};
+ const rect=(x,y,width,height,color)=>{ctx.fillStyle=color;ctx.fillRect(Math.round(x),Math.round(y),width,height)};
+ const polygon=(points,color)=>{
+  ctx.fillStyle=color;ctx.beginPath();
+  points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
+  ctx.closePath();ctx.fill();
+ };
+ const tree=(x,y,size)=>{
+  rect(x-1,y-size,3,size+1,'#594e41');
+  for(let layer=0;layer<5;layer++){
+   const radius=Math.ceil(size*(layer+1)/7),top=y-size*2+layer*Math.ceil(size/3);
+   rect(x-radius,top,radius*2+1,Math.ceil(size/3)+1,'#274f43');
+   rect(x-radius,top,radius,2,'#456c52');
+  }
+ };
+ const tent=(x,y,front,side)=>{
+  polygon([[x-12,y],[x+21,y],[x+25,y+3],[x-11,y+4]],'#496849');
+  polygon([[x-11,y],[x,y-17],[x+17,y-18],[x+29,y-1],[x+11,y]],side);
+  polygon([[x-11,y],[x,y-17],[x+11,y]],front);
+  polygon([[x-4,y],[x,y-9],[x+5,y]],'#423e32');
+  rect(x+15,y-4,9,1,front);
+ };
+ const scout=(x,y,shirt,hair,size)=>{
+  rect(x-3,y+size+9,13,2,'#4e6a51');
+  rect(x-1,y,8,7,hair);rect(x,y+2,6,5,'#e0ad7f');
+  rect(x+4,y+3,1,1,'#41352d');
+  rect(x-2,y+7,10,size,'#35483a');rect(x-1,y+7,8,size-1,shirt);
+  rect(x,y+7,6,1,'#825e88');rect(x+1,y+8,4,1,'#825e88');rect(x+2,y+9,2,2,'#f1cc76');
+  rect(x,y+size+7,2,3,'#493e35');rect(x+4,y+size+7,2,3,'#493e35');
+ };
+ rect(0,0,w,h,sky);
+ const sx=w*.75,sy=h*.17,s=h*.16;
+ rect(sx-s/2,sy,s,s,sun);rect(sx-s/3,sy-3,s*.66,s+6,sun);
+ for(const [x,y,length] of [[w*.24,20,22],[w*.56,15,28],[w*.82,28,21]]){
+  rect(x,y,length,3,'#f8deb4');rect(x+4,y-2,length*.6,2,'#f8deb4');
+ }
+ polygon([[0,h*.53],[w*.14,h*.3],[w*.23,h*.4],[w*.39,h*.22],[w*.55,h*.48],[w*.64,h*.37],[w*.79,h*.45],[w*.91,h*.29],[w,h*.43],[w,h],[0,h]],distant);
+ polygon([[0,h*.63],[w*.14,h*.46],[w*.3,h*.55],[w*.45,h*.41],[w*.56,h*.56],[w*.73,h*.48],[w*.83,h*.59],[w*.94,h*.43],[w,h*.51],[w,h],[0,h]],ridge);
+ for(let x=0;x<w;x+=2){
+  const y=Math.round(h*.58+Math.sin(x/31)*4);
+  rect(x,y,2,h-y,ground);
+ }
+ for(let i=0;i<460;i++){
+  const x=random(w),y=Math.floor(h*.62)+random(Math.floor(h*.38));
+  rect(x,y,2+random(5),1,i%3?grass:'#547352');
+ }
+ for(let y=Math.floor(h*.63);y<h;y+=2){
+  const center=(id==='story'?w*.54:w*.72)+Math.sin(y/16)*w*.04;
+  const span=9+(y-h*.63)*.4;
+  rect(center-span/2,y,span,2,path);
+ }
+ for(let i=0;i<42;i++){
+  const x=random(w),y=Math.floor(h*.58)+random(Math.floor(h*.36));
+  if(x<w*.15||x>w*.9||y<h*.68)tree(x,y,4+random(id==='hero'?12:8));
+ }
+ if(id==='story'){
+  [[.39,'#e9a363'],[.46,'#ebcf68'],[.53,'#79aed9'],[.6,'#db8377'],[.67,'#8dc484']].forEach(([x,shirt],i)=>{
+   scout(w*x,h*.74-i,shirt,i%2?'#473c32':'#6a4b39',6+i);
+  });
+  rect(w*.73,h*.62,2,22,'#674c37');rect(w*.73+2,h*.64,14,6,'#dbb477');
+ }else{
+  const x=w*(id==='hero'?.67:.56),y=h*.81;
+  tent(x-27,y-5,'#edc16e','#ad784d');tent(x+23,y-13,'#e1a677','#a96955');
+  tent(x+60,y+5,'#e2cb87','#8b8b50');
+  rect(x+11,y+8,16,4,'#574c3c');rect(x+15,y+4,8,7,'#e8834d');rect(x+18,y+2,3,7,'#ffde81');
+  scout(x-9,y+2,'#82b2d8','#514037',7);scout(x+40,y+1,'#d48272','#64473b',7);
+  rect(x+49,y-29,2,23,'#634c42');rect(x+51,y-29,15,8,'#edbc73');rect(x+56,y-27,3,4,'#4b7053');
+ }
+}
+['hero','manager','story'].forEach(landscape);
+</script>
+</body>
+</html>
