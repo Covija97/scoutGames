@@ -50,6 +50,8 @@ header .controls{justify-self:end;flex-wrap:wrap;justify-content:flex-end;gap:7p
 @media(max-width:600px){header{grid-template-columns:auto minmax(0,1fr);gap:8px;padding-block:9px}header .controls{grid-column:1/-1}}
 
 .achievement-group{border-top:1px solid var(--line);padding:7px 0}.achievement-group summary{cursor:pointer;font:700 14px var(--pixel);color:var(--branch-color)}.achievement-group summary span{color:var(--muted);font:13px system-ui}.achievement-group .tokens{margin-top:7px}.tokens .locked{color:var(--muted);border-left-color:var(--line)}.tokens .locked canvas{opacity:.5;filter:saturate(.35)}.achievement-name small{display:block;color:var(--muted);font-size:11px}.locked-hint{margin:0 0 9px;color:var(--muted);font-size:13px}
+.memory-group{border-inline-start:4px solid var(--memory-color);padding:0 10px 0 12px;margin:12px 0 16px}
+.memory-group h3{margin:0 0 4px;color:var(--memory-color);font:800 16px var(--pixel)}
 </style></head>
 <body>
 <header><a class="back-button" href="../" aria-label="Volver a ScoutGames">Volver</a><div class="brand"><span class="brand-icon" aria-hidden="true">◆</span> Historias de Pañoleta</div><div class="controls"><button id="journalButton" class="secondary">Diario</button><button id="profileButton" class="secondary">Mi scout</button></div></header>
@@ -583,10 +585,18 @@ function render(focus=false){
 }
 function openJournal(){
  el('diaryTitle').textContent='Diario de '+state.profile.name;
- const records=state.history.slice().reverse().map(record=>{
+ const groups=new Map();
+ for(const record of state.history.slice().reverse()){
   const {branch,year,event,selected}=entry(record);
+  const isResponsible=record.turn===responsibilityTurn;
+  const title=isResponsible?'Paso a responsable':branch.name;
+  if(!groups.has(title)){
+   const group=make('section','','memory-group');
+   group.style.setProperty('--memory-color',isResponsible?'#b18c66':branch.shirt);
+   group.append(make('h3',title));groups.set(title,group);
+  }
   const item=make('article','','memory');
-  const stamp=record.turn===responsibilityTurn?'Paso a responsable':branch.name+' · Año '+year;
+  const stamp=isResponsible?'Mi primera reunión':'Año '+year;
   item.append(make('small',stamp+(selected.role?' · '+selected.role:'')),make('strong',event.title),
    make('p',selected.outcome));
   const symbol=symbolFor(event,selected);
@@ -594,9 +604,9 @@ function openJournal(){
   if(event.bonus)item.append(make('small','La Manada me entregó el Colmillo de Akela.'));
   const note=state.notes[record.chapter+'-'+record.turn];
   if(note?.trim())item.append(make('p',note,'personal-note'));
-  return item;
- });
- el('memories').replaceChildren(...(records.length?records:[make('p','Aquí aparecerán los recuerdos de tu aventura.')]));
+  groups.get(title).append(item);
+ }
+ el('memories').replaceChildren(...(groups.size?groups.values():[make('p','Aquí aparecerán los recuerdos de tu aventura.')]));
  el('diary').showModal();
 }
 el('journalButton').onclick=openJournal;
