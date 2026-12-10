@@ -202,8 +202,26 @@ function completedProgress(chapter,beforeTurn){
  return new Set(state.history.filter(record=>record.chapter===chapter&&record.turn!==beforeTurn&&
   (record.turn===progressTurn||record.turn===secondProgressTurn||isExtraProgress(record.turn))).map(record=>record.index));
 }
+function isTraining(chapter,turn){
+ return chapter<4&&(turn===progressTurn||turn===secondProgressTurn||isExtraProgress(turn));
+}
+function progressLedger(chapter){
+ const totals={cuidado:0,iniciativa:0,equipo:0},goals=new Map();
+ for(const record of state.history){
+  if(record.chapter!==chapter)continue;
+  if(record.goal){
+   goals.set(record.goal.name,{trait:record.goal.trait,earnedAt:record.legacyProgress?record.turn:null});
+  }else if(record.evidence){
+   totals[record.evidence]++;
+   for(const goal of goals.values()){
+    if(goal.earnedAt===null&&goal.trait===record.evidence&&totals[record.evidence]>=2)goal.earnedAt=record.turn;
+   }
+  }
+ }
+ return {totals,goals};
+}
 function receivedAkela(){
- return completedProgress(1).size===chapters[1].moments[2].choices.length;
+ return [...progressLedger(1).goals.values()].filter(goal=>goal.earnedAt!==null).length===chapters[1].moments[2].choices.length;
 }
 const friends=[
  {name:'Ada',color:'#e4b080',hair:'#75513e',skin:'#e0a474',
@@ -467,7 +485,7 @@ function shuffle(items){
  return copy;
 }
 function fresh(){
- return {version:9,friendAges:shuffle([-2,-1,0,0,1,2]),friendNames:friendNameOptions.map(options=>options[Math.floor(Math.random()*options.length)]),friendDraws:chapters.map(()=>friendshipMoments.map(()=>shuffle(friends.map((_,i)=>i)))),notes:{},profile:{name:'Alex',scarf:'#785ca0',trim:'#f5d276'},chapter:0,turn:0,history:[],phase:'choose',
+ return {version:10,sceneSeeds:makeSceneSeeds(),friendAges:shuffle([-2,-1,0,0,1,2]),friendNames:friendNameOptions.map(options=>options[Math.floor(Math.random()*options.length)]),friendDraws:chapters.map(()=>friendshipMoments.map(()=>shuffle(friends.map((_,i)=>i)))),notes:{},profile:{name:'Alex',scarf:'#785ca0',trim:'#f5d276'},chapter:0,turn:0,history:[],phase:'choose',
   encounters:chapters.map(()=>shuffle([0,1,2])),order:[]};
 }
 function load(){
@@ -476,8 +494,8 @@ function load(){
   const saved=JSON.parse(localStorage.getItem(key));
   if(!saved||!chapters[saved.chapter]||!Array.isArray(saved.history)||!['choose','result','end'].includes(saved.phase))return base;
   const profile={...base.profile,...saved.profile};
-  if([2,3,4,5,6,7,8,9].includes(saved.version)&&turnsFor(saved.chapter).includes(saved.turn)&&Array.isArray(saved.encounters)&&Array.isArray(saved.order)){
-   const current={...base,...saved,version:9,profile};
+  if([2,3,4,5,6,7,8,9,10].includes(saved.version)&&turnsFor(saved.chapter).includes(saved.turn)&&Array.isArray(saved.encounters)&&Array.isArray(saved.order)){
+   const current={...base,...saved,version:10,profile};
    if(!Array.isArray(saved.friendNames)||saved.friendNames.length!==friends.length){
     current.friendNames=saved.history.length?originalFriendNames.slice():base.friendNames;
    }
@@ -487,6 +505,7 @@ function load(){
     if(saved.phase==='choose'&&(saved.turn>=9&&saved.turn<=11||saved.version<4&&isCargoTurn(saved.turn)))current.order=[];
    }
    if(saved.version<9)current.history=current.history.map(record=>record.chapter===3&&record.turn===branchPromiseTurn?{...record,legacyPromise:true}:record);
+   if(saved.version<10)current.history=current.history.map(migrateProgress);
    return saved.phase==='end'&&saved.turn!==responsibilityTurn?
     {...current,chapter:chapters.length-1,turn:responsibilityTurn,phase:'choose',order:[]}:current;
   }
@@ -494,10 +513,14 @@ function load(){
    const ended=saved.phase==='end';
    return {...base,friendNames:saved.history.length?originalFriendNames.slice():base.friendNames,chapter:ended?chapters.length-1:saved.chapter,phase:ended?'choose':saved.phase,turn:ended?responsibilityTurn:timeline.indexOf(saved.step),profile,
     history:saved.history.filter(item=>chapters[item.chapter]?.moments[item.step]?.choices[item.index])
-     .map(item=>({chapter:item.chapter,turn:timeline.indexOf(item.step),index:item.index,legacyPeers:true,legacyPromise:item.chapter===3&&item.step===1}))};
+     .map(item=>migrateProgress({chapter:item.chapter,turn:timeline.indexOf(item.step),index:item.index,legacyPeers:true,legacyPromise:item.chapter===3&&item.step===1}))};
   }
  }catch{}
  return base;
+}
+function migrateProgress(record){
+ const option=isTraining(record.chapter,record.turn)?chapters[record.chapter].moments[2].choices[record.index]:null;
+ return {...record,legacyScene:true,...(option?.symbol?{legacyProgress:true,goal:{name:option.symbol,trait:option.trait}}:{})};
 }
 let state=load();
 function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{}}
@@ -508,8 +531,76 @@ function make(tag,text,className){
  const node=document.createElement(tag);node.textContent=text;if(className)node.className=className;return node;
 }
 function friendName(index){return state.friendNames[index]}
-function getEvent(chapter,turn,legacyCargo=false,legacyPeers=false,legacyPromise=false){
- const event=legacyPromise?{...definitivePromise,scene:'night',backdrops:['camp','night','workshop']}:storyEvent(chapter,turn,legacyCargo);
+const sceneSituations={
+ reunion:[
+  ['El local os queda pequeño para la actividad.','Proponer una versión al aire libre','iniciativa','Adapté el juego al espacio abierto. Sobró sitio para que se sumara otra patrulla.','village'],
+  ['Una persona nueva se queda observando desde lejos.','Invitarla a probar en pareja','cuidado','Le ofrecí probar conmigo. Al segundo turno ya quiso intentarlo por su cuenta.','forest'],
+  ['Hay menos material del que esperabais.','Repartir el equipo por turnos','equipo','Acordamos los turnos y apunté dónde quedaba cada cosa para la siguiente persona.','workshop'],
+  ['Vuestra primera idea no funciona al probarla.','Ensayar otra solución con lo que hay','iniciativa','Probé una versión más sencilla. Me costó soltar la idea anterior, pero la segunda funcionó.','valley'],
+  ['Dos personas quieren encargarse de la misma tarea.','Ayudar a repartir qué hace cada una','equipo','Senté a las dos personas juntas y repartimos las dos partes del trabajo.','camp'],
+  ['Alguien necesita un descanso antes de seguir.','Acompañar a quien pide parar','cuidado','Me quedé durante el descanso y volví con esa persona cuando se sintió preparada.','pond'],
+  ['Se acerca una racha de viento y hay que cambiar la organización.','Revisar el material y reorganizar el espacio','equipo','Revisé el material con el grupo y movimos el juego a una zona más resguardada.','mountain'],
+  ['Encontráis una parte del recorrido que nunca habéis usado.','Dibujar una alternativa en el mapa','iniciativa','Dibujé la alternativa y la probamos por turnos antes de compartirla.','mountain']
+ ],
+ camp:[
+  ['Al llegar, varias piquetas están dobladas.','Hacer un inventario con las otras ramas','equipo','Revisé el equipo con las ramas vecinas y repartimos las piquetas que quedaban.'],
+  ['La lluvia deja un tramo del camino impracticable.','Preparar un recorrido alternativo','iniciativa','Busqué un recorrido alternativo por el terreno firme y lo expliqué con un croquis.'],
+  ['Una rama llega con retraso y no conoce la zona.','Recibir al grupo y acompañarlo a su parcela','cuidado','Fui al encuentro de quienes llegaban y les acompañé hasta su sitio.'],
+  ['El agua para limpiar no alcanza para todos los turnos.','Acordar turnos y aprovechar mejor el agua','equipo','Acordé turnos con las otras ramas para que todas pudieran recoger.'],
+  ['El viento obliga a cambiar el lugar de los juegos.','Probar una actividad resguardada','iniciativa','Probé una actividad más corta detrás del refugio y la ajusté al espacio.'],
+  ['Una persona se ha quedado sin equipo para el juego.','Buscar una forma de incluirla','cuidado','Adapté la actividad para que esa persona pudiera participar con el material disponible.']
+ ],
+ velada:[
+  ['A una rama le da vergüenza empezar el turno.','Acompañar a quien abre la velada','cuidado','Me senté junto a quien abría la velada para que pudiera empezar con calma.'],
+  ['Se ha perdido el orden de las actuaciones.','Rehacer el programa con las ramas','equipo','Rehicimos el orden entre todos y avisamos a cada grupo de su turno.'],
+  ['Falla el altavoz justo antes de empezar.','Improvisar una velada sin sonido','iniciativa','Propuse pasar los juegos a voz y palmas. Se nos ocurrieron varias formas de seguir.'],
+  ['El grupo que llega último apenas habrá tenido tiempo de ensayar.','Dejar sitio para una participación breve','cuidado','Les ofrecí un espacio corto para participar sin tener que improvisar delante de todos.'],
+  ['Varias ramas han preparado el mismo juego.','Juntar las ideas en un único juego','equipo','Unimos las versiones y cada rama aportó una regla distinta.'],
+  ['El viento obliga a trasladar la velada.','Diseñar una versión para el porche','iniciativa','Adapté el espacio para hacer la velada en círculo bajo el porche.']
+ ],
+ amistad:[
+  'Os quedan unos minutos antes de que recoja el grupo.','Alguien propone aprovechar el paseo para charlar.',
+  'La actividad principal ha terminado antes de lo previsto.','Tenéis un rato libre mientras preparan la merienda.',
+  'Dos compañeros quieren compartir contigo lo que han aprendido.','El grupo va por parejas en este tramo.',
+  'El tiempo cambia y os quedáis un rato bajo techo.'
+ ],
+ cargos:[
+  'El Consejo repasa los acuerdos del curso anterior.','Antes del reparto, cada persona cuenta cuánto tiempo puede aportar.',
+  'Hay que apuntar quién dará el relevo a los cargos salientes.','El grupo revisa qué tareas quedaron sin cubrir en la última salida.',
+  'Una persona propone revisar el reparto dentro de un mes.','El kraal pregunta con qué apoyos puede contar cada cargo.'
+ ],
+ progreso:[
+  'Antes de empezar, el grupo se da un momento para pensar en lo que más le cuesta.',
+  'Puedes elegir un objetivo que luego practiques en las actividades del año.',
+  'Tu responsable te invita a recordar alguna actividad en la que tuviste que pedir ayuda.',
+  'El grupo comparte ejemplos de cómo llevar sus objetivos a la práctica.',
+  'Tienes ocasión de escoger algo que te anime a probar un papel distinto.',
+  'Puedes volver sobre lo aprendido y decidir qué quieres practicar más.'
+ ],
+ ceremonia:[
+  'Antes de la ceremonia, el grupo deja un momento para hablar de lo que significa el paso.',
+  'Os reúnen en círculo para escuchar a cada persona.','Alguien recuerda cómo fue vuestra primera reunión.',
+  'Antes de hacer el paso os preguntan qué queréis llevaros de la rama.',
+  'El grupo espera a que lleguéis todos antes de empezar.','Queda un rato tranquilo para preparar lo que quieres decir.'
+ ]
+};
+function makeSceneSeeds(){
+ return chapters.map(()=>shuffle(Array.from({length:36},(_,index)=>index)));
+}
+function variedEvent(event,chapter,turn){
+ const training=isTraining(chapter,turn);
+ const type=training?'progreso':event.social?'amistad':isCargoTurn(turn)?'cargos':
+  event.camp?(event.camp.night?'velada':'camp'):
+  [0,branchPromiseTurn,8,responsibilityTurn,definitivePromiseTurn].includes(turn)?'ceremonia':'reunion';
+ const variants=sceneSituations[type],variation=variants[state.sceneSeeds[chapter][turn]%variants.length];
+ const result={...event,training,prompt:event.prompt+' '+(Array.isArray(variation)?variation[0]:variation)};
+ if(!Array.isArray(variation))return result;
+ const [,label,trait,outcome,background]=variation;
+ return {...result,choices:[...event.choices,choice(label,trait,outcome)],backdrops:[...event.backdrops,background||event.scene]};
+}
+function getEvent(chapter,turn,legacyCargo=false,legacyPeers=false,legacyPromise=false,legacyScene=false){
+ const original=legacyPromise?{...definitivePromise,scene:'night',backdrops:['camp','night','workshop']}:storyEvent(chapter,turn,legacyCargo);
+ const event=legacyScene?{...original,training:isTraining(chapter,turn)}:variedEvent(original,chapter,turn);
  const active=event.social||legacyPeers||turn===responsibilityTurn?null:activeFriends(chapter,turn);
  const cast=[[0,2,3],[1,4],[5]];
  const rename=text=>text.replace(/\b(Ada|Leo|Inés|Nora|Hugo|Sam)\b/g,name=>{
@@ -541,9 +632,10 @@ function storyEvent(chapter,turn,legacyCargo){
   const [activity,memory]=activitiesBySeason[season];
   return {title:'Campamento de '+season+' · Año '+year,
    prompt:'Castores, Lobatos, Rangers, Pioneros y Rutas han montado juntos el campamento. Compartiréis actividades de día y una velada por la noche.',
-   scene:'camp',backdrops:['camp','camp'],camp:scheduled,choices:[
+   scene:'camp',backdrops:['camp','camp','camp'],camp:scheduled,choices:[
     choice(activity,'equipo',memory),
-    choice('Preparar el lugar donde nos reuniremos en la velada','cuidado','Me organicé con las otras ramas para preparar la velada. Dejamos un sitio donde pudiéramos sentarnos todos.')
+    choice('Preparar el lugar donde nos reuniremos en la velada','cuidado','Me organicé con las otras ramas para preparar la velada. Dejamos un sitio donde pudiéramos sentarnos todos.'),
+    choice('Probar una actividad nueva y ajustar el plan','iniciativa','Ensayé una actividad con un grupo pequeño. Cambié el planteamiento antes de proponérsela al resto del campamento.')
    ]
   };
  }
@@ -567,7 +659,6 @@ function storyEvent(chapter,turn,legacyCargo){
   const event=chapters[chapter].moments[slot];
   const [scene,...backdrops]=scenesByMoment[chapter][slot];
   if(chapter===1&&slot===0)return {...event,scene,backdrops,bonus:'Pelaje Marrón'};
-  if(chapter===1&&slot===3&&receivedAkela())return {...event,scene,backdrops,bonus:'Colmillo de Akela'};
   return {...event,scene,backdrops};
  }
  if(slot==='progress'){
@@ -581,7 +672,7 @@ function storyEvent(chapter,turn,legacyCargo){
  }
  if(slot==='transition'){
   const [title,prompt,first,second,scene]=transitions[chapter];
-  return {title,prompt,scene,backdrops:[scene,scene],...(chapter===1?{symbol:'Pelaje Gris',meaning:'El pelaje gris marca mi despedida de la Manada antes de pasar a Rangers.'}:{}),choices:[
+  return {title,prompt,scene,backdrops:[scene,scene],...(chapter===1?{symbol:'Pelaje Gris',meaning:'El pelaje gris marca mi despedida de la Manada antes de pasar a Rangers.',...(receivedAkela()?{bonus:'Colmillo de Akela'}:{})}:{}),choices:[
    choice(first,'equipo',chapter===0?'Crucé con mi madriguera hasta el otro lado. La seisena nos esperaba para presentarse.':'En la despedida hablé de lo que compartí con mi grupo y de las ganas que tengo de empezar la siguiente etapa.'),
    choice(second,'cuidado',chapter===0?'Saludé a la seisena desde la orilla. Antes de cruzar, me despedí de mi madriguera.':'Me llevé un compromiso concreto para la próxima etapa y lo apunté para no olvidarlo.')
   ]};
@@ -594,13 +685,19 @@ function storyEvent(chapter,turn,legacyCargo){
    ...choice(role,i?'cuidado':'equipo',i?'Acordé quién me ayudaría y guardé una nota para revisar lo hablado al final del año.':'Repartí las primeras tareas con mi grupo y acordamos cuándo revisarlas.'),role
   }))};
 }
-function entry({chapter,turn,index,legacyCargo,legacyPeers,legacyPromise}){
- const event=getEvent(chapter,turn,legacyCargo,legacyPeers,legacyPromise);
+function entry({chapter,turn,index,legacyCargo,legacyPeers,legacyPromise,legacyScene,legacyProgress}){
+ const event=getEvent(chapter,turn,legacyCargo,legacyPeers,legacyPromise,legacyScene);
+ if(legacyProgress)event.training=false;
  return {branch:chapters[chapter],chapter,turn,year:yearAt(turn),event,selected:event.choices[index],index};
 }
 function decide(index){
  if(state.phase!=='choose'||!state.order.includes(index))return;
- state.history.push({chapter:state.chapter,turn:state.turn,index});
+ const {chapter,turn}=state,event=getEvent(chapter,turn),selected=event.choices[index];
+ const record={chapter,turn,index};
+ if(event.training)record.goal={name:selected.symbol,trait:selected.trait};
+ else if(!isCargoTurn(turn)&&turn!==branchPromiseTurn&&turn!==0&&turn!==responsibilityTurn&&turn!==definitivePromiseTurn)
+  record.evidence=selected.trait;
+ state.history.push(record);
  state.phase='result';save();render(true);
 }
 function nextTurn(){
@@ -615,7 +712,7 @@ function advance(){
  else{state.phase='end';save();render(true);return}
  state.phase='choose';state.order=[];render(true);
 }
-function symbolFor(event,selected){return selected.symbol||event.symbol}
+function symbolFor(event,selected){return event.training?null:selected.symbol||event.symbol}
 let viewedChapter=-1;
 function renderAchievements(){
  const unlocked=chapters.map(()=>new Set());
@@ -626,6 +723,8 @@ function renderAchievements(){
   if(event.bonus)unlocked[chapter].add(event.bonus);
   if(record.legacyPromise)unlocked[chapter].add('Compromiso de Pioneros');
  }
+ const ledgers=chapters.map((_,index)=>progressLedger(index));
+ ledgers.forEach(({goals},index)=>goals.forEach((value,name)=>{if(value.earnedAt!==null)unlocked[index].add(name)}));
  const panel=el('tokens');
  const previousOpen=new Map(Array.from(panel.children,group=>[group.dataset.branch,group.open]));
  panel.replaceChildren(...chapters.map((branch,index)=>{
@@ -643,7 +742,10 @@ function renderAchievements(){
   for(const name of symbols){
    const earned=achieved.has(name),item=make('li','',earned?'':'locked');
    const label=make('span',name,'achievement-name');
-   if(!earned)label.append(make('small','Por conseguir'));
+   if(!earned){
+    const {goals,totals}=ledgers[index],goal=goals.get(name);
+    label.append(make('small',goal?(totals[goal.trait]<2?traits[goal.trait]+' · '+totals[goal.trait]+'/2 acciones':'Falta una acción de '+traits[goal.trait].toLowerCase()):'Por conseguir'));
+   }
    item.style.setProperty('--token',branch.shirt);
    item.append(badgeArt(name,branch.shirt),label);list.append(item);
   }
@@ -707,7 +809,7 @@ function render(focus=false){
   state.order.forEach(index=>{
    const option=event.choices[index];
    const control=button(option.label,'choice',()=>decide(index));
-   control.append(make('small',option.detail||(event.social?friendStage(option.friend,position).age+' años · '+friendshipLevel(points[option.friend]):traits[option.trait])));options.append(control);
+   control.append(make('small',event.training?'Objetivo de '+traits[option.trait].toLowerCase()+' · 2 acciones':option.detail||(event.social?friendStage(option.friend,position).age+' años · '+friendshipLevel(points[option.friend]):traits[option.trait])));options.append(control);
   });
   if(isExtraProgress(state.turn)){
    options.append(button('Continuar con el segundo año','secondary',()=>{
@@ -717,6 +819,13 @@ function render(focus=false){
  }else if(recent){
   const symbol=symbolFor(event,recent.selected);
   const box=make('div','','result');box.append(make('p',recent.selected.outcome));
+  const {goals}=progressLedger(state.chapter);
+  if(event.training)box.append(make('p','Empecé el objetivo '+recent.selected.symbol+'. Lo completaré al practicar '+traits[recent.selected.trait].toLowerCase()+' en mis próximas actividades.'));
+  if(!event.training){
+   for(const [name,goal] of goals)if(goal.earnedAt===state.turn){
+    const earned=make('div','','result-badge');earned.append(badgeArt(name,branch.shirt),make('strong','Conseguido: '+name));box.append(earned);
+   }
+  }
   if(isCargoTurn(state.turn)&&recent.selected.role)box.append(make('strong',recent.selected.role));
   if(symbol){
    const badge=make('div','','result-badge');badge.append(badgeArt(symbol,branch.shirt),make('strong',symbol));
@@ -783,7 +892,7 @@ function render(focus=false){
  const preferred=event.social?(recent?[recent.selected.friend]:state.order).filter(id=>available.includes(id)):available.slice().sort((a,b)=>points[b]-points[a]);
  const companions=isResponsible?[{id:0,scarf:true},{id:1,scarf:false},{id:2,scarf:false}]:
   [...new Set([leader,newcomer,...preferred])].slice(0,3).map(id=>({
-   id,scarf:id===leader||id!==newcomer&&friendStage(id,position).year>1
+   id,scarf:state.chapter===0?id!==newcomer&&friendStage(id,position).year>1:id===leader||id!==newcomer&&friendStage(id,position).year>1
   }));
  draw(branch,scene,year,isResponsible,showPennant,companions,isTransfer&&recent?recent.index:null,welcome,welcomeColor,camp,companionPennant);
  if(focus)el('heading').focus();
@@ -807,6 +916,9 @@ function openJournal(){
   const symbol=symbolFor(event,selected);
   if(symbol)item.append(make('small','Anoté en mi colección: '+symbol+'.'));
   if(event.bonus)item.append(make('small','La Manada me entregó '+(event.bonus==='Pelaje Marrón'?'el Pelaje Marrón.':'el Colmillo de Akela.')));
+  const {goals}=progressLedger(record.chapter);
+  if(record.goal&&!record.legacyProgress)item.append(make('small','Me propuse trabajar '+record.goal.name+'.'));
+  if(!record.goal)for(const [name,goal] of goals)if(goal.earnedAt===record.turn)item.append(make('small','Conseguí '+name+' con lo que puse en práctica.'));
   const note=state.notes[record.chapter+'-'+record.turn];
   if(note?.trim())item.append(make('p',note,'personal-note'));
   groups.get(title).append(item);
