@@ -67,18 +67,25 @@ header .controls{justify-self:end;flex-wrap:wrap;justify-content:flex-end;gap:7p
 </div>
 <footer>Juego narrativo inspirado en el <a href="https://scouts.es/publicaciones/programa-jovenes/" target="_blank" rel="noopener">Programa de Jóvenes de Scouts MSC</a>. Los cargos se asignan en la historia. En este juego cada rama dura tres años. El programa MSC contempla una etapa de Rutas más larga. <a href="https://scouts.es/wp-content/uploads/2021/11/documento-explicativo-simbolizacion-insigniasy-progreso_insignias_20.pdf" target="_blank" rel="noopener">Guía de insignias y simbología</a> · <a href="https://scouts.es/wp-content/uploads/2021/11/15_10_06-Documento-de-bases-del-Programa-de-Jovenes-ramas-GS.pdf" target="_blank" rel="noopener">Cargos por rama</a> · <a href="https://scouts.es/wp-content/uploads/2021/11/17_04_04-documento-de-bases-del-programa-de-jovenes-ruta.pdf" target="_blank" rel="noopener">Organización del Clan</a></footer>
 </main>
-<dialog id="profile"><form id="profileForm"><h2>Mi scout</h2><label>Nombre del personaje<input id="name" maxlength="24" required></label><p id="scarfHint" class="locked-hint">Podré llevar la pañoleta cuando haga la Promesa Scout.</p><div class="colors"><label>Pañoleta principal<input id="scarf" type="color"></label><label>Pañoleta secundaria<input id="trim" type="color"></label></div><div class="controls"><button class="secondary" type="button" id="reset">Nueva historia</button><button class="secondary" type="button" id="cancel">Cancelar</button><button class="primary">Guardar</button></div></form></dialog>
+<dialog id="profile"><form id="profileForm"><h2>Mi scout</h2><label>Nombre del personaje<input id="name" maxlength="24" required></label><p id="scarfHint" class="locked-hint">Podré llevar la pañoleta cuando haga la promesa o el compromiso de esta rama.</p><div class="colors"><label>Pañoleta principal<input id="scarf" type="color"></label><label>Pañoleta secundaria<input id="trim" type="color"></label></div><div class="controls"><button class="secondary" type="button" id="reset">Nueva historia</button><button class="secondary" type="button" id="cancel">Cancelar</button><button class="primary">Guardar</button></div></form></dialog>
 <dialog id="diary"><h2 id="diaryTitle">Mi diario</h2><div id="memories"></div><form method="dialog"><button class="secondary">Cerrar</button></form></dialog>
 <script>
 const traits={cuidado:'Cuidado',iniciativa:'Iniciativa',equipo:'Equipo'};
 const moment=(title,prompt,symbol,meaning,choices)=>({title,prompt,symbol,meaning,choices});
 const choice=(label,trait,outcome,symbol,meaning)=>({label,trait,outcome,symbol,meaning});
+const definitivePromise=moment('La Promesa Scout',
+ 'Ya has hecho el compromiso de Pioneros. Si te sientes preparado, puedes hacer ahora la Promesa Scout definitiva ante la Avanzada.',
+ null,null,[
+  choice('Hacer la Promesa Scout y comprometerme a escuchar','cuidado','En mi Promesa conté que quería aprender a escuchar antes de actuar, sobre todo cuando no estuviéramos de acuerdo.','Promesa Scout','La Flor de Lis Mundial representa mi Promesa Scout definitiva.'),
+  choice('Hacer la Promesa Scout y comprometerme a servir','equipo','En mi Promesa dije cómo quería seguir prestando servicio cuando se pasara la emoción de la ceremonia.','Promesa Scout','La Flor de Lis Mundial representa mi Promesa Scout definitiva.'),
+  choice('Aún no quiero hacer la Promesa Scout','iniciativa','Decidí darme más tiempo. Cerré mi etapa de Pioneros con el compromiso que ya había hecho con mi Equipo.')
+ ]);
 const chapters=[
  {name:'Castores',shirt:'#f2a061',place:'El estanque de la Colonia',scene:'pond',moments:[
   moment('Un hueco en la madriguera','La Colonia está construyendo un dique de juguete junto al estanque. Ada te invita a unirte, pero aún no conoces a nadie.','Arat','Pertenencia a la Colonia.',[
    choice('Preguntar dónde hace falta ayuda','equipo','Coloqué las ramas con Ada. Cuando vimos a otra persona mirando, le hicimos sitio.'),
    choice('Proponer un canal para devolver el agua','iniciativa','Propuse abrir un canal y se acercaron quienes estaban mirando. Entre todos dejamos el dique con dos salidas.')]),
-  moment('Un compromiso junto al agua','Cuando la Colonia se reúne, escoges un pequeño compromiso con los consejos de Glaux. ¿Por dónde te gustaría empezar?','Glaux y chapa naranja','Compromiso con la Colonia.',[
+  moment('La promesa de Castores','La Colonia se reúne para tu promesa. Al comprometerte con los consejos de Glaux recibes la pañoleta de esta rama. ¿Por dónde quieres empezar?','Glaux y chapa naranja','Compromiso con la Colonia.',[
    choice('Hacer sitio a quien llegue nuevo','cuidado','Me comprometí a invitar a la próxima persona nueva a construir conmigo.'),
    choice('Ayudar a cuidar el material','equipo','Propuse revisar una caja de material con mi madriguera antes de volver a casa.')]),
   moment('Las primeras paletas','Tu madriguera quiere trabajar un consejo de Glaux. Puedes elegir cómo dar el primer paso.',null,null,[
@@ -92,13 +99,13 @@ const chapters=[
   moment('La primera Caza','Tu seisena busca señales para recuperar una historia que Akela ha repartido por el claro.','Cara de Lobo','Pertenencia a la Manada.',[
    choice('Seguir una pista con tu seisena','equipo','Junté mi pista con las de la seisena. Solo entonces entendí cómo encajaban las piezas.'),
    choice('Invitar a una persona que mira desde lejos','cuidado','Invité a participar a quien observaba desde lejos. Gracias a esa persona encontramos la última pista.')]),
-  moment('La cinta marrón','La Manada se reúne para hablar del compromiso. Piensas en algo que puedas poner en práctica durante las próximas reuniones.','Pelaje Marrón','Compromiso simbolizado en la pañoleta.',[
+  moment('La promesa de Lobatos','Ya eres lobato de la Manada. En esta reunión haces tu promesa de Lobatos y recibes la pañoleta. Piensa en algo que puedas poner en práctica.','Compromiso de Lobatos','Mi promesa con la Manada.',[
    choice('Compartir el turno de guía','equipo','Acordé con mi seisena que nos turnaríamos para llevar el mapa.'),
    choice('Aprender a decir qué necesito','cuidado','Me comprometí a pedir ayuda antes de dejar un juego que se me haga difícil.')]),
   moment('Territorios de la Selva','Tienes la oportunidad de iniciar un Territorio. ¿Qué quieres explorar?',null,null,[
    choice('Observar huellas y comparar dibujos','iniciativa','Abrí una libreta y copié las primeras huellas. Empecé a fijarme en detalles que antes se me escapaban.','Huella de Hathi','Inicio del Territorio de desarrollo intelectual.'),
    choice('Cuidar el sendero de la Manada','equipo','Empecé mi Territorio preparando con mi seisena una salida para cuidar el sendero.','Huella de Bagheera','Inicio del Territorio de desarrollo físico.')]),
-  moment('La última tarde en la Manada','Pronto conocerás a la Tropa. En la despedida tienes ocasión de dejarle algo de tu paso a la nueva seisena.','Pelaje Gris','Paso a la última etapa de Lobatos.',[
+  moment('La última tarde en la Manada','Pronto conocerás a la Tropa. En la despedida tienes ocasión de dejarle algo de tu paso a la nueva seisena.',null,null,[
    choice('Dejar la libreta de pistas','iniciativa','Dejé mi libreta de pistas a la nueva seisena. Me prometieron que añadirían sus descubrimientos.'),
    choice('Enseñar el juego a quienes acaban de llegar','cuidado','Les acompañé en su primera vuelta. Por un momento me acordé de lo que sentí en mi primera Caza.')])
  ]},
@@ -106,7 +113,7 @@ const chapters=[
   moment('La primera acampada de patrulla','Tu patrulla prepara una pequeña Aventura. Queda decidir cómo vais a conoceros y a orientaros en este lugar.','Rosa de los Vientos y Rumbo Sur','Integración en la Tropa y la Patrulla.',[
    choice('Levantar un croquis entre todos','equipo','Puse mi parte en el croquis. Al juntar lo que veíamos, pudimos explicar el camino entre todos.'),
    choice('Pedir que te enseñen la brújula','iniciativa','Practiqué con la brújula y propuse un punto de encuentro que toda la patrulla pudo reconocer.')]),
-  moment('Lo que prometes a tu patrulla','Cuando firmáis la Carta de Exploración, la Tropa habla de cómo quiere vivir la aventura. Elige un compromiso para tu patrulla.','Flor de Lis de la Rosa','Compromiso en Exploradores.',[
+  moment('La Carta de Exploración','La Tropa habla de cómo quiere vivir la aventura. Al firmar la Carta haces tu compromiso con la Patrulla y recibes la pañoleta de Exploradores.','Flor de Lis de la Rosa','Compromiso en Exploradores.',[
    choice('Avisar cuando el ritmo deje a alguien atrás','cuidado','Me comprometí a avisar cuando alguien se quedara atrás. Ahora revisamos el ritmo antes de cada tramo.'),
    choice('Hacerte cargo de una misión compartida','equipo','Pedí ayuda a mi patrulla para repartir la misión. Dejamos por escrito lo que podía aportar cada persona.')]),
   moment('Elige tu rumbo','La Aventura te deja margen para escoger un rumbo lateral. ¿En qué te gustaría crecer?',null,null,[
@@ -120,9 +127,9 @@ const chapters=[
   moment('Una Descubierta junto al faro','Tu Equipo quiere hacer una Descubierta antes de elegir su próximo desafío. En el pueblo hay muchas historias que escuchar.','Faro','Adhesión al Equipo de Pioneros.',[
    choice('Entrevistar a quienes cuidan la costa','equipo','Escuché qué preocupaba a quienes viven en la costa. Mi Equipo y yo apuntamos por dónde podíamos empezar.'),
    choice('Recorrer el paseo y dibujar lo que observas','iniciativa','Dibujé lo que vi en el paseo. Con el croquis encontramos los lugares que necesitaban atención.')]),
-  moment('La Promesa','Tras hablar con tu Equipo y repasar lo que significa para ti la Promesa Scout, eliges el compromiso que quieres expresar.','Promesa Scout','La Flor de Lis Mundial representa la Promesa. Desde este momento puedo llevar mi pañoleta.',[
-   choice('Comprometerte a escuchar antes de actuar','cuidado','En mi Promesa conté que quería aprender a escuchar antes de actuar, sobre todo cuando no estuviéramos de acuerdo.'),
-   choice('Comprometerte a servir con constancia','equipo','En mi Promesa dije cómo quería seguir prestando servicio cuando se pasara la emoción de la ceremonia.')]),
+  moment('El compromiso de Pioneros','El Equipo se reúne para recibirte. Expresa qué quieres aportar para hacer tu compromiso de rama y recibir la pañoleta de Pioneros.','Compromiso de Pioneros','Mi compromiso con el Equipo.',[
+   choice('Comprometerme a escuchar al Equipo','cuidado','Me comprometí a escuchar antes de decidir y a preguntar cuando algo quedara sin hablar.'),
+   choice('Comprometerme a cumplir las tareas acordadas','equipo','Me comprometí a cumplir mi parte y a hablar con el Equipo cuando necesitara ayuda.')]),
   moment('Un nudo para empezar','La Avanzada va a iniciar un proyecto vocacional. Elige el ámbito que te gustaría explorar.',null,null,[
    choice('Recuperar un espacio común con el barrio','equipo','Hablé con la asociación vecinal y acordamos qué partes del proyecto haríamos juntos.','Nudo vuelta de escota','Inicio de un proyecto del ámbito de ciudadanía.'),
    choice('Aprender un oficio reparando bancos','iniciativa','Aprendí de una artesana a planificar el trabajo y a revisar lo que quedaba pendiente antes de volver a casa.','Nudo plano','Inicio de un proyecto del ámbito profesional.')]),
@@ -134,7 +141,7 @@ const chapters=[
   moment('La encrucijada','Llegas al Clan. Sus miembros te preguntan qué buscas en esta nueva etapa.','Encrucijada de Caminos','Adhesión al Clan.',[
    choice('Buscar un servicio que puedas mantener','equipo','Le conté al Clan que buscaba un servicio que pudiera mantener. Me pusieron en contacto con un proyecto del barrio.'),
    choice('Explorar qué quieres aprender fuera del grupo','iniciativa','Salí de la reunión con dos ideas. Una compañera se ofreció a ayudarme a elegir por dónde empezar.')]),
-  moment('El acuerdo con el Clan','Prepara un compromiso que tú y el Clan podáis revisar con el tiempo.','Compromiso con el Clan','Acuerdo de Rutas que no se representa en el uniforme.',[
+  moment('La Carta de Clan','Elige un compromiso que puedas revisar con el Clan. Al asumirlo recibes la pañoleta de Rutas.','Compromiso con el Clan','Acuerdo de Rutas que no se representa en el uniforme.',[
    choice('Compartir un seguimiento mensual','equipo','Acordé con el Clan contar cómo avanzaba cada mes y pedir ayuda cuando hiciera falta.'),
    choice('Reservar tiempo para revisar tu papel','cuidado','Dejé por escrito cuándo pedir ayuda y cómo sabré si puedo mantener mi compromiso.')]),
   moment('Tu Proyecto Personal de Vida','Piensa en un paso que tenga sentido para ti y pueda mejorar algo a tu alrededor.','Proyecto Personal de Vida','Proceso que se revisa durante la etapa de Rutas.',[
@@ -147,9 +154,11 @@ const chapters=[
 ];
 
 const timeline=[0,'cargo1',1,'cargo2',2,'progress','cargo3',3,'transition'];
-const years=[1,1,1,2,2,2,3,3,3,1,2,3,3,2,2,2,2];
+const years=[1,1,1,2,2,2,3,3,3,1,2,3,3,2,2,2,2,3];
 const chapterTurns=[0,1,2,9,3,4,5,10,6,7,11,8];
 const responsibilityTurn=12;
+const definitivePromiseTurn=17;
+const branchPromiseTurn=timeline.indexOf(1);
 const extraTurns=[13,14,15,16];
 const progressTurn=timeline.indexOf(2);
 const secondProgressTurn=timeline.indexOf('progress');
@@ -158,10 +167,15 @@ function turnsFor(chapter){
  if(chapter===chapters.length-1)return [...chapterTurns,responsibilityTurn];
  const count=chapters[chapter].moments[2].choices.length-2;
  const split=chapterTurns.indexOf(secondProgressTurn)+1;
- return [...chapterTurns.slice(0,split),...extraTurns.slice(0,count),...chapterTurns.slice(split)];
+ const turns=[...chapterTurns.slice(0,split),...extraTurns.slice(0,count),...chapterTurns.slice(split)];
+ if(chapter===3)turns.splice(turns.indexOf(8),0,definitivePromiseTurn);
+ return turns;
 }
-function promiseMade(){
- return state.history.some(({chapter,turn})=>chapter===3&&timeline[turn]===1);
+function branchPromiseMade(chapter){
+ return state.history.some(record=>record.chapter===chapter&&record.turn===branchPromiseTurn);
+}
+function scoutPromiseMade(){
+ return state.history.some(record=>record.chapter===3&&(record.legacyPromise||record.turn===definitivePromiseTurn&&record.index<2));
 }
 function completedProgress(chapter,beforeTurn){
  return new Set(state.history.filter(record=>record.chapter===chapter&&record.turn!==beforeTurn&&
@@ -409,7 +423,7 @@ function shuffle(items){
  return copy;
 }
 function fresh(){
- return {version:8,friendAges:shuffle([-2,-1,0,0,1,2]),friendNames:friendNameOptions.map(options=>options[Math.floor(Math.random()*options.length)]),friendDraws:chapters.map(()=>friendshipMoments.map(()=>shuffle(friends.map((_,i)=>i)))),notes:{},profile:{name:'Alex',scarf:'#785ca0',trim:'#f5d276'},chapter:0,turn:0,history:[],phase:'choose',
+ return {version:9,friendAges:shuffle([-2,-1,0,0,1,2]),friendNames:friendNameOptions.map(options=>options[Math.floor(Math.random()*options.length)]),friendDraws:chapters.map(()=>friendshipMoments.map(()=>shuffle(friends.map((_,i)=>i)))),notes:{},profile:{name:'Alex',scarf:'#785ca0',trim:'#f5d276'},chapter:0,turn:0,history:[],phase:'choose',
   encounters:chapters.map(()=>shuffle([0,1,2])),order:[]};
 }
 function load(){
@@ -418,8 +432,8 @@ function load(){
   const saved=JSON.parse(localStorage.getItem(key));
   if(!saved||!chapters[saved.chapter]||!Array.isArray(saved.history)||!['choose','result','end'].includes(saved.phase))return base;
   const profile={...base.profile,...saved.profile};
-  if([2,3,4,5,6,7,8].includes(saved.version)&&turnsFor(saved.chapter).includes(saved.turn)&&Array.isArray(saved.encounters)&&Array.isArray(saved.order)){
-   const current={...base,...saved,version:8,profile};
+  if([2,3,4,5,6,7,8,9].includes(saved.version)&&turnsFor(saved.chapter).includes(saved.turn)&&Array.isArray(saved.encounters)&&Array.isArray(saved.order)){
+   const current={...base,...saved,version:9,profile};
    if(!Array.isArray(saved.friendNames)||saved.friendNames.length!==friends.length){
     current.friendNames=saved.history.length?originalFriendNames.slice():base.friendNames;
    }
@@ -428,6 +442,7 @@ function load(){
      ...(saved.version<4&&isCargoTurn(record.turn)?{legacyCargo:true}:{})}));
     if(saved.phase==='choose'&&(saved.turn>=9&&saved.turn<=11||saved.version<4&&isCargoTurn(saved.turn)))current.order=[];
    }
+   if(saved.version<9)current.history=current.history.map(record=>record.chapter===3&&record.turn===branchPromiseTurn?{...record,legacyPromise:true}:record);
    return saved.phase==='end'&&saved.turn!==responsibilityTurn?
     {...current,chapter:chapters.length-1,turn:responsibilityTurn,phase:'choose',order:[]}:current;
   }
@@ -435,7 +450,7 @@ function load(){
    const ended=saved.phase==='end';
    return {...base,friendNames:saved.history.length?originalFriendNames.slice():base.friendNames,chapter:ended?chapters.length-1:saved.chapter,phase:ended?'choose':saved.phase,turn:ended?responsibilityTurn:timeline.indexOf(saved.step),profile,
     history:saved.history.filter(item=>chapters[item.chapter]?.moments[item.step]?.choices[item.index])
-     .map(item=>({chapter:item.chapter,turn:timeline.indexOf(item.step),index:item.index,legacyPeers:true}))};
+     .map(item=>({chapter:item.chapter,turn:timeline.indexOf(item.step),index:item.index,legacyPeers:true,legacyPromise:item.chapter===3&&item.step===1}))};
   }
  }catch{}
  return base;
@@ -449,8 +464,8 @@ function make(tag,text,className){
  const node=document.createElement(tag);node.textContent=text;if(className)node.className=className;return node;
 }
 function friendName(index){return state.friendNames[index]}
-function getEvent(chapter,turn,legacyCargo=false,legacyPeers=false){
- const event=storyEvent(chapter,turn,legacyCargo);
+function getEvent(chapter,turn,legacyCargo=false,legacyPeers=false,legacyPromise=false){
+ const event=legacyPromise?{...definitivePromise,scene:'night',backdrops:['camp','night','workshop']}:storyEvent(chapter,turn,legacyCargo);
  const active=event.social||legacyPeers||turn===responsibilityTurn?null:activeFriends(chapter,turn);
  const cast=[[0,2,3],[1,4],[5]];
  const rename=text=>text.replace(/\b(Ada|Leo|Inés|Nora|Hugo|Sam)\b/g,name=>{
@@ -463,6 +478,7 @@ function getEvent(chapter,turn,legacyCargo=false,legacyPeers=false){
   choices:event.choices.map(option=>({...option,label:rename(option.label),outcome:rename(option.outcome)}))};
 }
 function storyEvent(chapter,turn,legacyCargo){
+ if(turn===definitivePromiseTurn)return {...definitivePromise,scene:'night',backdrops:['camp','night','workshop']};
  if(turn===responsibilityTurn){
   return {title:'Mi primer día como responsable',prompt:'Al despedirte de Rutas, el kraal te invita a acompañar una rama. Irás con el equipo de responsables y con la formación que necesites. ¿Dónde quieres dar el primer paso?',scene:'workshop',backdrops:['pond','forest'],choices:[
    {...choice('Acompañar a Castores','cuidado','Volví al estanque con el kraal. Me senté junto a alguien que acababa de llegar y le pregunté si quería construir el dique conmigo.'),role:'Responsable de Castores'},
@@ -481,6 +497,7 @@ function storyEvent(chapter,turn,legacyCargo){
  if(Number.isInteger(slot)){
   const event=chapters[chapter].moments[slot];
   const [scene,...backdrops]=scenesByMoment[chapter][slot];
+  if(chapter===1&&slot===0)return {...event,scene,backdrops,bonus:'Pelaje Marrón'};
   if(chapter===1&&slot===3&&receivedAkela())return {...event,scene,backdrops,bonus:'Colmillo de Akela'};
   return {...event,scene,backdrops};
  }
@@ -495,7 +512,7 @@ function storyEvent(chapter,turn,legacyCargo){
  }
  if(slot==='transition'){
   const [title,prompt,first,second,scene,alt]=transitions[chapter];
-  return {title,prompt,scene,backdrops:[alt,scene],...(chapter===0?{symbol:'Legado de la Manada',meaning:'Recuerdo acordado para acompañar el paso a Lobatos.'}:{}),choices:[
+  return {title,prompt,scene,backdrops:[alt,scene],...(chapter===0?{symbol:'Legado de la Manada',meaning:'Recuerdo acordado para acompañar el paso a Lobatos.'}:chapter===1?{symbol:'Pelaje Gris',meaning:'El pelaje gris marca mi despedida de la Manada antes de pasar a Rangers.'}:{}),choices:[
    choice(first,'equipo',chapter===0?'Guardé el cuaderno que me dio la Manada para la primera Caza.':'En la despedida hablé de lo que compartí con mi grupo y de las ganas que tengo de empezar la siguiente etapa.'),
    choice(second,'cuidado',chapter===0?'La Manada me entregó la huella. Escuché sus recuerdos de la Colonia y pensé en los míos.':'Me llevé un compromiso concreto para la próxima etapa y lo apunté para no olvidarlo.')
   ]};
@@ -508,8 +525,8 @@ function storyEvent(chapter,turn,legacyCargo){
    ...choice(role,i?'cuidado':'equipo',i?'Acordé quién me ayudaría y guardé una nota para revisar lo hablado al final del año.':'Repartí las primeras tareas con mi grupo y acordamos cuándo revisarlas.'),role
   }))};
 }
-function entry({chapter,turn,index,legacyCargo,legacyPeers}){
- const event=getEvent(chapter,turn,legacyCargo,legacyPeers);
+function entry({chapter,turn,index,legacyCargo,legacyPeers,legacyPromise}){
+ const event=getEvent(chapter,turn,legacyCargo,legacyPeers,legacyPromise);
  return {branch:chapters[chapter],chapter,turn,year:years[turn],event,selected:event.choices[index],index};
 }
 function decide(index){
@@ -518,7 +535,7 @@ function decide(index){
  state.phase='result';save();render(true);
 }
 function nextTurn(){
- const itinerary=turnsFor(state.chapter);
+ const itinerary=turnsFor(state.chapter).filter(turn=>turn!==definitivePromiseTurn||state.turn===definitivePromiseTurn||!scoutPromiseMade());
  return itinerary[itinerary.indexOf(state.turn)+1];
 }
 function advance(){
@@ -538,6 +555,7 @@ function renderAchievements(){
   const label=symbolFor(event,selected);
   if(label)unlocked[chapter].add(label);
   if(event.bonus)unlocked[chapter].add(event.bonus);
+  if(record.legacyPromise)unlocked[chapter].add('Compromiso de Pioneros');
  }
  const panel=el('tokens');
  const previousOpen=new Map(Array.from(panel.children,group=>[group.dataset.branch,group.open]));
@@ -548,7 +566,8 @@ function renderAchievements(){
   group.open=index===state.chapter&&viewedChapter!==state.chapter?true:previousOpen.get(branch.name)??false;
   const symbols=branch.moments.flatMap(event=>[event.symbol,...event.choices.map(option=>option.symbol)]).filter(Boolean);
   if(index===0)symbols.push('Legado de la Manada');
-  if(index===1)symbols.push('Colmillo de Akela');
+  if(index===1)symbols.push('Pelaje Marrón','Colmillo de Akela','Pelaje Gris');
+  if(index===3)symbols.push('Promesa Scout');
   const achieved=unlocked[index];
   const summary=make('summary',branch.name+' ');
   summary.append(make('span',achieved.size+' / '+symbols.length));
@@ -620,7 +639,7 @@ function render(focus=false){
   }
   if(event.bonus){
    const recognition=make('div','','result-badge');recognition.append(badgeArt(event.bonus,branch.shirt),make('strong',event.bonus));
-   box.append(recognition,make('p','La Manada reconoció mi paso por todos los Territorios y acordó entregarme el Colmillo de Akela.'));
+   box.append(recognition,make('p',event.bonus==='Pelaje Marrón'?'Recibí el Pelaje Marrón al entrar en la Manada como lobato.':'La Manada reconoció mi paso por todos los Territorios y acordó entregarme el Colmillo de Akela.'));
   }
   if(recent.selected.friend!==undefined){
    const friend=recent.selected.friend;
@@ -631,6 +650,7 @@ function render(focus=false){
   const following=nextTurn();
   let label='Continuar';
   if(following===responsibilityTurn)label='Dar el paso a responsable';
+  else if(following===definitivePromiseTurn)label='Ir a la Promesa Scout';
   else if(following===undefined)label=isResponsible?'Terminar mi historia':'Entrar en '+chapters[state.chapter+1].name;
   else if(timeline[following]==='transition')label='Ir al paso de rama';
   else if(years[following]>year)label='Empezar el año '+(year+1);
@@ -690,7 +710,7 @@ function openJournal(){
    make('p',selected.outcome));
   const symbol=symbolFor(event,selected);
   if(symbol)item.append(make('small','Anoté en mi colección: '+symbol+'.'));
-  if(event.bonus)item.append(make('small','La Manada me entregó el Colmillo de Akela.'));
+  if(event.bonus)item.append(make('small','La Manada me entregó '+(event.bonus==='Pelaje Marrón'?'el Pelaje Marrón.':'el Colmillo de Akela.')));
   const note=state.notes[record.chapter+'-'+record.turn];
   if(note?.trim())item.append(make('p',note,'personal-note'));
   groups.get(title).append(item);
@@ -701,7 +721,7 @@ function openJournal(){
 el('journalButton').onclick=openJournal;
 el('profileButton').onclick=()=>{
  el('name').value=state.profile.name;el('scarf').value=state.profile.scarf;el('trim').value=state.profile.trim;
- el('scarfHint').hidden=promiseMade();
+ el('scarfHint').hidden=branchPromiseMade(state.chapter);
  el('profile').showModal();
 };
 el('cancel').onclick=()=>el('profile').close();
@@ -793,18 +813,19 @@ function fir(x,y,size){
   rect(x-w,top,w,2,'#47765c');
  }
 }
-function drawPennant(color,emblem){
- const left=12,top=-20,height=19;
- rect(left-1,top-2,1,37,'#513b2d');
- rect(left-2,top-2,2,2,'#e1b779');
+function drawPennant(poleX,groundY,color,emblem){
+ const left=poleX+2,top=groundY-35,height=19;
+ rect(poleX-3,groundY-1,8,2,'#496853');
+ rect(poleX,top-3,2,38,'#45362d');
+ rect(poleX,top-3,2,2,'#f3d48f');
  for(let row=0;row<height;row++){
-  const width=24-Math.floor(Math.abs(row-9)*2.5);
+  const width=25-Math.floor(Math.abs(row-9)*2.5);
   rect(left,top+row,width,1,'#263f35');
-  if(width>3)rect(left,top+row,width-2,1,color);
+  if(row>0&&row<height-1)rect(left,top+row,width-2,1,color);
  }
- rect(left,top,1,height,'#ffecab');
- ctx.fillStyle=emblem==='wolf'?'#573e30':'#fff0d3';
- paintEmblem(ctx,emblem,left+3,top+Math.floor((height-badgePatterns[emblem].length)/2));
+ rect(left,top+1,1,height-2,'#ffecab');
+ ctx.fillStyle='#283930';
+ paintEmblem(ctx,emblem,left+4,top+Math.floor((height-badgePatterns[emblem].length)/2));
 }
 function sprite(x,y,shirt,skin,hair,scale,hero=false,scarf=false){
  ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);x=0;y=0;const size=8;
@@ -910,18 +931,10 @@ function draw(branch,scene,year,isResponsible,showPennant,companions){
  const adult=state.history.find(record=>record.turn===responsibilityTurn);
  const uniform=isResponsible?'#b18c66':branch.shirt;
  const children=isResponsible?(adult?.index===1?chapters[1].shirt:chapters[0].shirt):branch.shirt;
- const scarf=promiseMade();
+ const scarf=branchPromiseMade(state.chapter);
  const heroX=147+step*2,heroY=128;
- if(showPennant){
-  ctx.save();
-  ctx.translate(Math.round(heroX+9*size),Math.round(heroY+4*size));
-  ctx.scale(size,size);
-  rect(8,15,8,2,'#496853');
-  drawPennant(branch.shirt,pennantEmblems[state.chapter]);
-  ctx.restore();
- }
  sprite(heroX,heroY,uniform,'#e8b283','#584436',size,true,scarf);
- const positions=[[85+step*2,119],[116,147],[193,140]];
+ const positions=showPennant?[[heroX-46,119],[heroX-24,147],[heroX-52,140]]:[[85+step*2,119],[116,147],[193,140]];
  companions.forEach((friendId,index)=>{
   const [x,y]=positions[index];
   const friend=friends[friendId];
@@ -929,6 +942,10 @@ function draw(branch,scene,year,isResponsible,showPennant,companions){
   const friendSize=isResponsible?.86:.82+state.chapter*.15+(friendYear-1)*.045;
   if(scene!=='coast'||index<2)sprite(x,y,children,friend.skin,friend.hair,friendSize,false,scarf&&!isResponsible);
  });
+ if(showPennant){
+  const poleX=Math.ceil(heroX+9*size)+7,groundY=Math.round(heroY+19*size);
+  drawPennant(poleX,groundY,branch.shirt,pennantEmblems[state.chapter]);
+ }
 }
 render();
 </script>
