@@ -50,7 +50,7 @@ header .controls{justify-self:end;flex-wrap:wrap;justify-content:flex-end;gap:7p
 @media(max-width:600px){header{grid-template-columns:auto minmax(0,1fr);gap:8px;padding-block:9px}header .controls{grid-column:1/-1}}
 </style></head>
 <body>
-<header><a class="back-button" href="../index.html" aria-label="Volver a ScoutGames">Volver</a><div class="brand"><span class="brand-icon" aria-hidden="true">◆</span> Historias de Pañoleta</div><div class="controls"><button id="journalButton" class="secondary">Diario</button><button id="profileButton" class="secondary">Mi scout</button></div></header>
+<header><a class="back-button" href="../" aria-label="Volver a ScoutGames">Volver</a><div class="brand"><span class="brand-icon" aria-hidden="true">◆</span> Historias de Pañoleta</div><div class="controls"><button id="journalButton" class="secondary">Diario</button><button id="profileButton" class="secondary">Mi scout</button></div></header>
 <main class="shell">
 <div class="intro"><h1>Tu camino scout</h1><p>De tu primera reunión en Castores al proyecto que eliges en Rutas.</p></div>
 <ol class="route" id="route" aria-label="Ramas del juego"></ol>
@@ -70,73 +70,73 @@ const choice=(label,trait,outcome,symbol,meaning)=>({label,trait,outcome,symbol,
 const chapters=[
  {name:'Castores',shirt:'#f2a061',place:'El estanque de la Colonia',scene:'pond',moments:[
   moment('Un hueco en la madriguera','La Colonia está construyendo un dique de juguete junto al estanque. Ada te invita a unirte, pero aún no conoces a nadie.','Arat','Pertenencia a la Colonia.',[
-   choice('Preguntar dónde hace falta ayuda','equipo','Colocas las ramas junto a Ada y entre los dos encontráis un hueco para una tercera persona.'),
-   choice('Proponer un canal para devolver el agua','iniciativa','Tu idea atrae a quienes estaban mirando y pronto tenéis un dique con dos salidas.')]),
+   choice('Preguntar dónde hace falta ayuda','equipo','Coloqué las ramas con Ada. Cuando vimos a otra persona mirando, le hicimos sitio.'),
+   choice('Proponer un canal para devolver el agua','iniciativa','Propuse abrir un canal y se acercaron quienes estaban mirando. Entre todos dejamos el dique con dos salidas.')]),
   moment('Un compromiso junto al agua','Cuando la Colonia se reúne, escoges un pequeño compromiso con los consejos de Glaux. ¿Por dónde te gustaría empezar?','Glaux y chapa naranja','Compromiso con la Colonia.',[
-   choice('Hacer sitio a quien llegue nuevo','cuidado','Decides invitar a la siguiente persona nueva a construir contigo.'),
-   choice('Ayudar a cuidar el material','equipo','Propones que cada madriguera revise una caja antes de volver a casa.')]),
+   choice('Hacer sitio a quien llegue nuevo','cuidado','Me comprometí a invitar a la próxima persona nueva a construir conmigo.'),
+   choice('Ayudar a cuidar el material','equipo','Propuse revisar una caja de material con mi madriguera antes de volver a casa.')]),
   moment('Las primeras paletas','Tu madriguera quiere trabajar un consejo de Glaux. Puedes elegir cómo dar el primer paso.',null,null,[
-   choice('Hacer un plano del estanque en equipo','iniciativa','Empezáis a descubrir y crear juntos dibujando los refugios y los senderos.','Paleta amarilla','Inicio del desarrollo intelectual.'),
-   choice('Preparar un rato para escuchar a los demás','cuidado','Propones una ronda en la que cada persona cuenta qué le hizo ilusión.','Paleta roja','Inicio del desarrollo emocional.')]),
+   choice('Hacer un plano del estanque en equipo','iniciativa','Dibujé los refugios y los senderos con mi madriguera. Encontré rincones del estanque en los que nunca me había fijado.','Paleta amarilla','Inicio del desarrollo intelectual.'),
+   choice('Preparar un rato para escuchar a los demás','cuidado','Propuse una ronda para contarnos qué nos había hecho ilusión. Me gustó escuchar lo que cada persona había vivido.','Paleta roja','Inicio del desarrollo emocional.')]),
   moment('Una mano antes de cruzar','En la actividad con la Manada, un castor pequeño se queda atrás cuando todos corren al otro lado.','Chapa morada de Glaux','Inicio del trabajo sobre la personalidad.',[
-   choice('Volver a caminar con él','cuidado','Llegáis juntos y la Manada os deja un consejo para vuestro siguiente paso.'),
-   choice('Organizar parejas para cruzar','equipo','Tu madriguera se organiza de dos en dos y nadie se queda solo.')])
+   choice('Volver a caminar con él','cuidado','Volví a buscarlo y llegamos juntos. Me llevo el consejo que nos dio la Manada.'),
+   choice('Organizar parejas para cruzar','equipo','Organicé parejas para cruzar y me aseguré de que nadie se quedara atrás.')])
  ]},
  {name:'Lobatos',shirt:'#f4d45f',place:'El claro de la Manada',scene:'forest',moments:[
   moment('La primera Caza','Tu seisena busca señales para recuperar una historia que Akela ha repartido por el claro.','Cara de Lobo','Pertenencia a la Manada.',[
-   choice('Seguir una pista con tu seisena','equipo','Descubrís que las piezas solo tienen sentido cuando juntáis todas las pistas.'),
-   choice('Invitar a una persona que mira desde lejos','cuidado','Encontráis la última pista gracias a quien aún no se había animado a participar.')]),
+   choice('Seguir una pista con tu seisena','equipo','Junté mi pista con las de la seisena. Solo entonces entendí cómo encajaban las piezas.'),
+   choice('Invitar a una persona que mira desde lejos','cuidado','Invité a participar a quien observaba desde lejos. Gracias a esa persona encontramos la última pista.')]),
   moment('La cinta marrón','La Manada se reúne para hablar del compromiso. Piensas en algo que puedas poner en práctica durante las próximas reuniones.','Pelaje Marrón','Compromiso simbolizado en la pañoleta.',[
-   choice('Compartir el turno de guía','equipo','Tu seisena acuerda que el mapa cambie de manos en cada salida.'),
-   choice('Aprender a decir qué necesito','cuidado','Acuerdas pedir ayuda antes de abandonar un juego que te cuesta.')]),
+   choice('Compartir el turno de guía','equipo','Acordé con mi seisena que nos turnaríamos para llevar el mapa.'),
+   choice('Aprender a decir qué necesito','cuidado','Me comprometí a pedir ayuda antes de dejar un juego que se me haga difícil.')]),
   moment('Territorios de la Selva','Tienes la oportunidad de iniciar un Territorio. ¿Qué quieres explorar?',null,null,[
-   choice('Observar huellas y comparar dibujos','iniciativa','Abres una libreta de observación y empiezas a fijarte en detalles que antes pasabas por alto.','Huella de Hathi','Inicio del Territorio de desarrollo intelectual.'),
-   choice('Cuidar el sendero de la Manada','equipo','Inicias el Territorio preparando con tu seisena una salida de cuidado del entorno.','Huella de Bagheera','Inicio del Territorio de desarrollo físico.')]),
+   choice('Observar huellas y comparar dibujos','iniciativa','Abrí una libreta y copié las primeras huellas. Empecé a fijarme en detalles que antes se me escapaban.','Huella de Hathi','Inicio del Territorio de desarrollo intelectual.'),
+   choice('Cuidar el sendero de la Manada','equipo','Empecé mi Territorio preparando con mi seisena una salida para cuidar el sendero.','Huella de Bagheera','Inicio del Territorio de desarrollo físico.')]),
   moment('La última tarde en la Manada','Pronto conocerás a la Tropa. En la despedida tienes ocasión de dejarle algo de tu paso a la nueva seisena.','Pelaje Gris','Paso a la última etapa de Lobatos.',[
-   choice('Dejar la libreta de pistas','iniciativa','La nueva seisena abre la libreta y promete añadir sus propios descubrimientos.'),
-   choice('Enseñar el juego a quienes acaban de llegar','cuidado','Les acompañas en su primera vuelta y por un momento recuerdas tu primera Caza.')])
+   choice('Dejar la libreta de pistas','iniciativa','Dejé mi libreta de pistas a la nueva seisena. Me prometieron que añadirían sus descubrimientos.'),
+   choice('Enseñar el juego a quienes acaban de llegar','cuidado','Les acompañé en su primera vuelta. Por un momento me acordé de lo que sentí en mi primera Caza.')])
  ]},
  {name:'Rangers',official:'Exploradores',shirt:'#82bbec',place:'El collado de la Tropa',scene:'mountain',moments:[
   moment('La primera acampada de patrulla','Tu patrulla prepara una pequeña Aventura. Queda decidir cómo vais a conoceros y a orientaros en este lugar.','Rosa de los Vientos y Rumbo Sur','Integración en la Tropa y la Patrulla.',[
-   choice('Levantar un croquis entre todos','equipo','Combináis lo que ve cada persona y aparece un itinerario que podéis explicar juntos.'),
-   choice('Pedir que te enseñen la brújula','iniciativa','Ensayas con la brújula y propones un punto de encuentro que toda la patrulla reconoce.')]),
+   choice('Levantar un croquis entre todos','equipo','Puse mi parte en el croquis. Al juntar lo que veíamos, pudimos explicar el camino entre todos.'),
+   choice('Pedir que te enseñen la brújula','iniciativa','Practiqué con la brújula y propuse un punto de encuentro que toda la patrulla pudo reconocer.')]),
   moment('Lo que prometes a tu patrulla','Cuando firmáis la Carta de Exploración, la Tropa habla de cómo quiere vivir la aventura. Elige un compromiso para tu patrulla.','Flor de Lis de la Rosa','Compromiso en Exploradores.',[
-   choice('Avisar cuando el ritmo deje a alguien atrás','cuidado','Desde entonces revisáis juntos cómo va el grupo antes de cada cambio de tramo.'),
-   choice('Hacerte cargo de una misión compartida','equipo','Tu patrulla te ayuda a repartir la misión y deja por escrito lo que aporta cada persona.')]),
+   choice('Avisar cuando el ritmo deje a alguien atrás','cuidado','Me comprometí a avisar cuando alguien se quedara atrás. Ahora revisamos el ritmo antes de cada tramo.'),
+   choice('Hacerte cargo de una misión compartida','equipo','Pedí ayuda a mi patrulla para repartir la misión. Dejamos por escrito lo que podía aportar cada persona.')]),
   moment('Elige tu rumbo','La Aventura te deja margen para escoger un rumbo lateral. ¿En qué te gustaría crecer?',null,null,[
-   choice('Diseñar un paseo accesible para otros grupos','cuidado','Anotáis caminos fáciles de seguir y compartís la propuesta con dos patrullas.','Rumbo Este','Rumbo lateral relacionado con los demás.'),
-   choice('Organizar una actividad con la gente del refugio','equipo','Escucháis a las personas del refugio y acordáis una actividad que podéis sacar adelante juntos.','Rumbo Oeste','Rumbo lateral relacionado con los demás.')]),
+   choice('Diseñar un paseo accesible para otros grupos','cuidado','Anoté los caminos más fáciles de seguir y compartimos el paseo con dos patrullas.','Rumbo Este','Rumbo lateral relacionado con los demás.'),
+   choice('Organizar una actividad con la gente del refugio','equipo','Escuché a la gente del refugio. Acordamos hacer juntos una actividad que podíamos sacar adelante.','Rumbo Oeste','Rumbo lateral relacionado con los demás.')]),
   moment('El mirador del norte','Te toca poner en práctica lo aprendido y mostrar el camino a la patrulla nueva.','Rumbo Norte','Etapa de orientación y preparación del paso a Pioneros.',[
-   choice('Darles el mapa y acompañar desde atrás','cuidado','La patrulla nueva toma sus decisiones y tú intervienes cuando te pide ayuda.'),
-   choice('Preparar un recorrido de orientación','iniciativa','El recorrido acaba en el mismo mirador donde aprendiste a usar la brújula.')])
+   choice('Darles el mapa y acompañar desde atrás','cuidado','Les di el mapa y caminé detrás. Me gustó ver cómo decidían el camino y me pedían ayuda cuando la necesitaban.'),
+   choice('Preparar un recorrido de orientación','iniciativa','Preparé un recorrido que acababa en el mismo mirador donde aprendí a usar la brújula.')])
  ]},
  {name:'Pioneros',shirt:'#ed8071',place:'El faro de la Avanzada',scene:'coast',moments:[
   moment('Una Descubierta junto al faro','Tu Equipo quiere hacer una Descubierta antes de elegir su próximo desafío. En el pueblo hay muchas historias que escuchar.','Faro','Adhesión al Equipo de Pioneros.',[
-   choice('Entrevistar a quienes cuidan la costa','equipo','Descubrís qué problemas preocupan a quienes viven allí y anotáis propuestas concretas.'),
-   choice('Recorrer el paseo y dibujar lo que observas','iniciativa','Tu croquis ayuda al Equipo a localizar los lugares que necesitan atención.')]),
+   choice('Entrevistar a quienes cuidan la costa','equipo','Escuché qué preocupaba a quienes viven en la costa. Mi Equipo y yo apuntamos por dónde podíamos empezar.'),
+   choice('Recorrer el paseo y dibujar lo que observas','iniciativa','Dibujé lo que vi en el paseo. Con el croquis encontramos los lugares que necesitaban atención.')]),
   moment('La Promesa','Tras hablar con tu Equipo y repasar lo que significa para ti la Promesa Scout, eliges el compromiso que quieres expresar.','Flor de Lis Mundial','Símbolo de la Promesa Scout.',[
-   choice('Comprometerte a escuchar antes de actuar','cuidado','En la ceremonia cuentas cómo quieres aplicar ese compromiso cuando haya desacuerdos.'),
-   choice('Comprometerte a servir con constancia','equipo','En la ceremonia compartes una forma de sostener ese compromiso con el tiempo.')]),
+   choice('Comprometerte a escuchar antes de actuar','cuidado','En mi Promesa conté que quería aprender a escuchar antes de actuar, sobre todo cuando no estuviéramos de acuerdo.'),
+   choice('Comprometerte a servir con constancia','equipo','En mi Promesa dije cómo quería seguir prestando servicio cuando se pasara la emoción de la ceremonia.')]),
   moment('Un nudo para empezar','La Avanzada va a iniciar un proyecto vocacional. Elige el ámbito que te gustaría explorar.',null,null,[
-   choice('Recuperar un espacio común con el barrio','equipo','Acordáis con la asociación vecinal qué partes del proyecto podéis hacer juntos.','Nudo vuelta de escota','Inicio de un proyecto del ámbito de ciudadanía.'),
-   choice('Aprender un oficio reparando bancos','iniciativa','Una artesana os enseña a preparar un plan de trabajo y a revisarlo al final de cada jornada.','Nudo plano','Inicio de un proyecto del ámbito profesional.')]),
+   choice('Recuperar un espacio común con el barrio','equipo','Hablé con la asociación vecinal y acordamos qué partes del proyecto haríamos juntos.','Nudo vuelta de escota','Inicio de un proyecto del ámbito de ciudadanía.'),
+   choice('Aprender un oficio reparando bancos','iniciativa','Aprendí de una artesana a planificar el trabajo y a revisar lo que quedaba pendiente antes de volver a casa.','Nudo plano','Inicio de un proyecto del ámbito profesional.')]),
   moment('Un desafío que cambia','Una tormenta cancela vuestra jornada de cierre. Quien os esperaba pregunta si puede ayudar a encontrar otra forma de compartir el proyecto.',null,null,[
-   choice('Hacer una muestra en el local','iniciativa','Transformáis los materiales que ya teníais en una exposición y el proyecto cobra una segunda vida.'),
-   choice('Escuchar al barrio y acordar otra fecha','cuidado','La gente del barrio propone una jornada más pequeña que pueden preparar con vosotros.')])
+   choice('Hacer una muestra en el local','iniciativa','Llevé el material al local y lo convertimos en una exposición. Me alegró que la tormenta no se llevara todo lo que habíamos preparado.'),
+   choice('Escuchar al barrio y acordar otra fecha','cuidado','Escuché a la gente del barrio. Acordamos una jornada más pequeña que podíamos preparar en común.')])
  ]},
  {name:'Rutas',shirt:'#83c487',place:'El valle de la encrucijada',scene:'valley',moments:[
   moment('La encrucijada','Llegas al Clan. Sus miembros te preguntan qué buscas en esta nueva etapa.','Encrucijada de Caminos','Adhesión al Clan.',[
-   choice('Buscar un servicio que puedas mantener','equipo','El Clan te pone en contacto con un proyecto local y reserva tiempo para acompañarte.'),
-   choice('Explorar qué quieres aprender fuera del grupo','iniciativa','Sales de la reunión con dos ideas y una compañera que se ofrece a ayudarte a concretarlas.')]),
+   choice('Buscar un servicio que puedas mantener','equipo','Le conté al Clan que buscaba un servicio que pudiera mantener. Me pusieron en contacto con un proyecto del barrio.'),
+   choice('Explorar qué quieres aprender fuera del grupo','iniciativa','Salí de la reunión con dos ideas. Una compañera se ofreció a ayudarme a elegir por dónde empezar.')]),
   moment('El acuerdo con el Clan','Prepara un compromiso que tú y el Clan podáis revisar con el tiempo.','Compromiso con el Clan','Acuerdo de Rutas que no se representa en el uniforme.',[
-   choice('Compartir un seguimiento mensual','equipo','El Clan acuerda escuchar avances y repartir tareas sin sustituir el trabajo de cada persona.'),
-   choice('Reservar tiempo para revisar tu papel','cuidado','Dejas por escrito cuándo pedir ayuda y cómo comprobar si el compromiso sigue siendo realista.')]),
+   choice('Compartir un seguimiento mensual','equipo','Acordé con el Clan contar cómo avanzaba cada mes y pedir ayuda cuando hiciera falta.'),
+   choice('Reservar tiempo para revisar tu papel','cuidado','Dejé por escrito cuándo pedir ayuda y cómo sabré si puedo mantener mi compromiso.')]),
   moment('Tu Proyecto Personal de Vida','Piensa en un paso que tenga sentido para ti y pueda mejorar algo a tu alrededor.','Proyecto Personal de Vida','Proceso que se revisa durante la etapa de Rutas.',[
-   choice('Acompañar una iniciativa de apoyo escolar','cuidado','Decides conocer a sus responsables, acordar un horario y escuchar primero qué hace falta.'),
-   choice('Impulsar un itinerario accesible por el valle','iniciativa','Preparas un primer recorrido con el Clan y pides a quienes lo usarán que lo prueben contigo.')]),
+   choice('Acompañar una iniciativa de apoyo escolar','cuidado','Me comprometí a conocer a quienes llevan el apoyo escolar. Antes de ofrecer un horario quiero escuchar qué necesitan.'),
+   choice('Impulsar un itinerario accesible por el valle','iniciativa','Preparé un primer recorrido con el Clan y pedí a quienes lo usarán que lo prueben conmigo.')]),
   moment('Lo que queda del camino','Antes de cerrar tu etapa, vuelves al estanque y te encuentras con una madriguera que está preparando su primer dique. ¿Qué quieres dejarles?',null,null,[
-   choice('Compartir una historia de cuando empezaste','equipo','Se ríen al enterarse de que la primera vez tampoco conocías a nadie. Ahora te toca escuchar sus planes.'),
-   choice('Preguntar qué necesitan y pasarles las ramas','cuidado','Al ver cómo empiezan a construir juntos, reconoces la forma de aprender que has llevado contigo todo este tiempo.')])
+   choice('Compartir una historia de cuando empezaste','equipo','Les conté que yo tampoco conocía a nadie la primera vez. Nos reímos un rato y luego les pregunté por sus planes.'),
+   choice('Preguntar qué necesitan y pasarles las ramas','cuidado','Les pasé las ramas. Al ver cómo empezaban a construir juntos, reconocí la forma de aprender que me llevo de todos estos años.')])
  ]}
 ];
 
@@ -221,22 +221,22 @@ const scenesByMoment=[
 const sceneNames={pond:'Estanque de la Colonia',forest:'Claro de la Manada',mountain:'Sendero de montaña',coast:'Faro de la costa',valley:'Valle de los caminos',camp:'Campamento',night:'Velada bajo las estrellas',workshop:'Local scout',village:'Plaza del barrio'};
 const extraProgress=[
  [
-  choice('Ordenar el equipo antes de salir','equipo','La madriguera empieza a preparar su propio material.','Paleta verde','Inicio del desarrollo físico.'),
-  choice('Cuidar la bienvenida de la Colonia','cuidado','Preparas con otra persona un juego para presentar a quienes acaban de llegar.','Paleta azul','Inicio del desarrollo social.'),
-  choice('Preparar un momento de oración','cuidado','Buscas un lugar tranquilo y preparas una intención para dedicar a tu Colonia.','Paleta blanca','Inicio del desarrollo espiritual.')
+  choice('Ordenar el equipo antes de salir','equipo','Ayudé a mi madriguera a ordenar el material. La próxima vez sabremos preparar la caja sin tanta ayuda.','Paleta verde','Inicio del desarrollo físico.'),
+  choice('Cuidar la bienvenida de la Colonia','cuidado','Preparé con otra persona un juego para que quienes llegaban pudieran presentarse.','Paleta azul','Inicio del desarrollo social.'),
+  choice('Preparar un momento de oración','cuidado','Busqué un sitio tranquilo y preparé una intención para mi Colonia.','Paleta blanca','Inicio del desarrollo espiritual.')
  ],[
-  choice('Preparar una ronda para hablar de lo que sentimos','cuidado','Tu seisena busca palabras para contar cómo se siente durante la Caza.','Huella de Raksha','Inicio del Territorio de desarrollo emocional.'),
-  choice('Acordar las normas de un juego para toda la Manada','equipo','Probáis las reglas juntos para que todo el mundo pueda jugar.','Huella de Baloo','Inicio del Territorio de desarrollo social.'),
-  choice('Preparar una reflexión para la Manada','cuidado','Eliges una historia sobre acompañar a alguien y la compartes en la velada.','Huella de Hermano Gris','Inicio del Territorio de desarrollo espiritual.'),
-  choice('Ayudar a la nueva seisena con su material','equipo','Te organizas para que las otras personas aprendan a preparar su equipo.','Huella de Kaa','Inicio del Territorio de la personalidad.')
+  choice('Preparar una ronda para hablar de lo que sentimos','cuidado','Abrí una ronda con mi seisena para hablar de cómo nos sentíamos durante la Caza.','Huella de Raksha','Inicio del Territorio de desarrollo emocional.'),
+  choice('Acordar las normas de un juego para toda la Manada','equipo','Probé las reglas con la Manada y cambiamos las que dejaban a alguien fuera.','Huella de Baloo','Inicio del Territorio de desarrollo social.'),
+  choice('Preparar una reflexión para la Manada','cuidado','Escogí una historia sobre acompañar a alguien y la leí en la velada.','Huella de Hermano Gris','Inicio del Territorio de desarrollo espiritual.'),
+  choice('Ayudar a la nueva seisena con su material','equipo','Me organicé con la nueva seisena para ayudarles a preparar el equipo por su cuenta.','Huella de Kaa','Inicio del Territorio de la personalidad.')
  ],[
-  choice('Preparar tu propio recorrido de práctica','iniciativa','Eliges algo que te cuesta y lo practicas con el apoyo de la patrulla.','Rumbo Sureste','Rumbo lateral relacionado con uno mismo.'),
-  choice('Revisar tu preparación para una salida','iniciativa','Anotas qué quieres aprender y cómo sabrás que has avanzado.','Rumbo Noroeste','Rumbo lateral relacionado con uno mismo.'),
-  choice('Preparar una reflexión para la velada','cuidado','Buscas una forma de compartir lo que te inspira y dar espacio a los demás.','Rumbo Nordeste','Rumbo lateral relacionado con Dios.'),
-  choice('Hacer un rato de silencio en el bosque','cuidado','Tras el paseo anotáis qué queréis llevaros de ese momento.','Rumbo Suroeste','Rumbo lateral relacionado con Dios.')
+  choice('Preparar tu propio recorrido de práctica','iniciativa','Elegí algo que me costaba y preparé un recorrido para practicarlo con mi patrulla.','Rumbo Sureste','Rumbo lateral relacionado con uno mismo.'),
+  choice('Revisar tu preparación para una salida','iniciativa','Anoté lo que quería aprender y cómo sabré que he avanzado.','Rumbo Noroeste','Rumbo lateral relacionado con uno mismo.'),
+  choice('Preparar una reflexión para la velada','cuidado','En la velada compartí algo que me inspira y dejé tiempo para escuchar a los demás.','Rumbo Nordeste','Rumbo lateral relacionado con Dios.'),
+  choice('Hacer un rato de silencio en el bosque','cuidado','Caminé un rato en silencio por el bosque. Después apunté en mi cuaderno lo que quería recordar.','Rumbo Suroeste','Rumbo lateral relacionado con Dios.')
  ],[
-  choice('Preparar una red de apoyo para el equipo','equipo','Acordáis cómo acompañar a quien tenga dificultades para participar.','Nudo ocho','Inicio de un proyecto del ámbito de la comunidad.'),
-  choice('Preparar una velada de reflexión y servicio','cuidado','Tu Equipo prepara una velada y propone un pequeño servicio para llevar lo hablado a la práctica.','Nudo pescador','Inicio de un proyecto del ámbito de la espiritualidad.')
+  choice('Preparar una red de apoyo para el equipo','equipo','Acordé con mi Equipo cómo acompañar a quien tuviera dificultades para participar.','Nudo ocho','Inicio de un proyecto del ámbito de la comunidad.'),
+  choice('Preparar una velada de reflexión y servicio','cuidado','Preparé una velada con mi Equipo. De lo que hablamos salió una idea de servicio que quiero llevar a la práctica.','Nudo pescador','Inicio de un proyecto del ámbito de la espiritualidad.')
  ],[]
 ];
 extraProgress.forEach((options,index)=>chapters[index].moments[2].choices.push(...options));
@@ -281,29 +281,29 @@ function roleMeeting(chapter,year,draw){
  const makeMeeting=(title,prompt,choices)=>({title,prompt,scene,backdrops,choices});
  if(chapter===0){
   if(year<3)return makeMeeting('Preparar el Dique','Madera y Submadera son castores que ya conocen bien la rama. En vuestra madriguera los cargos los llevan castores de tercer año. ¿En qué te apetece ayudar hoy?',[
-   responsibilityChoice('Ayudar a recoger el material','Madera te pide que juntes las ramas con otra persona. Al acabar las dejáis preparadas para el siguiente Dique.',null,'Tarea de la actividad.'),
-   responsibilityChoice('Acompañar a quien acaba de llegar','Submadera os enseña dónde dejar los cuadernos. Luego explicas el juego a quien nunca lo ha hecho.',null,'Tarea de la actividad.')
+   responsibilityChoice('Ayudar a recoger el material','Madera me pidió que recogiera las ramas con otra persona. Las dejamos listas para el próximo Dique.',null,'Tarea de la actividad.'),
+   responsibilityChoice('Acompañar a quien acaba de llegar','Submadera me enseñó dónde dejar los cuadernos. Después expliqué el juego a quien acababa de llegar.',null,'Tarea de la actividad.')
   ]);
   return makeMeeting('Madera y Submadera','Como ya conoces bien la Colonia, el kraal escucha a la madriguera antes de confirmar el reparto. ¿Qué estás dispuesto a asumir?',[
-   responsibilityChoice('Ofrecerme como Madera','Tras escuchar a la madriguera, el kraal confirma que serás Madera. Tu primera tarea será llevar una propuesta del grupo al Consejo de Madrigueras.','Madera'),
-   responsibilityChoice('Ofrecerme como Submadera','La madriguera propone a Ada como Madera y el kraal confirma que tú le apoyarás como Submadera.','Submadera'),
-   responsibilityChoice('Ceder el turno a otros castores','El kraal confirma el reparto con otras dos personas. Tú ayudas a preparar la próxima actividad de la madriguera.',null,'Participar en la madriguera sin cargo.')
+   responsibilityChoice('Ofrecerme como Madera','El kraal escuchó a mi madriguera y me confirmó como Madera. Voy a llevar nuestra primera propuesta al Consejo de Madrigueras.','Madera'),
+   responsibilityChoice('Ofrecerme como Submadera','Mi madriguera propuso a Ada como Madera y el kraal confirmó que yo la apoyaría como Submadera.','Submadera'),
+   responsibilityChoice('Ceder el turno a otros castores','Cedí el turno y el kraal confirmó el reparto con otras dos personas. Me quedé a ayudar con la próxima actividad.',null,'Participar en la madriguera sin cargo.')
   ]);
  }
  if(chapter===1){
   if(year===1)return makeMeeting('Mi primera tarea en la Caza','Tu seisena ya tiene seisenero y subseisenero, elegidos en su Consejo. Durante esta Caza os repartís tareas puntuales.',[
-   responsibilityChoice('Preparar las pistas','El seisenero reúne las pistas de cada persona y tú compruebas que ninguna quede escondida fuera del claro.',null,'Tarea puntual de la Caza.'),
-   responsibilityChoice('Cuidar el material de la Caza','La subseisenera te enseña la lista de material y la revisáis juntos al volver.',null,'Tarea puntual de la Caza.')
+   responsibilityChoice('Preparar las pistas','Ayudé a reunir las pistas y comprobé que no hubiera ninguna escondida fuera del claro.',null,'Tarea puntual de la Caza.'),
+   responsibilityChoice('Cuidar el material de la Caza','Pedí a la subseisenera que me enseñara la lista de material. La revisamos juntos al volver.',null,'Tarea puntual de la Caza.')
   ]);
   const other=year===2?'Ada':'Leo';
   const ballot=draw===0?['cuatro votos frente a dos',true]:draw===1?['cuatro votos frente a dos',false]:['tres votos para cada candidatura',false];
   const result=ballot[1]?
-   responsibilityChoice('Presentarme a seisenero','Tu seisena te elige seisenero por '+ballot[0]+'. En el Consejo de Seiseneros representarás los acuerdos de todos.','Seisenero'):
-   responsibilityChoice('Presentarme a seisenero',draw===2?'Con '+ballot[0]+', el Consejo vuelve a conversar y acuerda que '+other+' coordine la seisena. Después te propone como subseisenero y el grupo lo confirma.':'La seisena elige a '+other+' por '+ballot[0]+'. En una decisión aparte, el Consejo te elige subseisenero para acompañarle.','Subseisenero');
+   responsibilityChoice('Presentarme a seisenero','Mi seisena me eligió seisenero por '+ballot[0]+'. En el Consejo de Seiseneros me tocará representar los acuerdos de todos.','Seisenero'):
+   responsibilityChoice('Presentarme a seisenero',draw===2?'Con '+ballot[0]+', el Consejo vuelve a conversar y acuerda que '+other+' coordine la seisena. Después me propusieron como subseisenero y el grupo lo confirmó.':'La seisena elige a '+other+' por '+ballot[0]+'. En otra votación me eligieron subseisenero para ayudarle.','Subseisenero');
   return makeMeeting('Elección en el Consejo de Seisena','La seisena elige a quien la representa y después decide quién le apoya. '+other+' ya se ha presentado. Puedes presentar tu candidatura o votar sin optar al cargo.',[
    result,
-   responsibilityChoice('Ofrecerme como subseisenero','La seisena elige a '+other+' como seisenero y luego vota a favor de que tú le apoyes.','Subseisenero'),
-   responsibilityChoice('Votar a '+other,'El Consejo elige a '+other+' y luego cubre el puesto de subseisenero. Tú propones una pista para la siguiente Caza.',null,'Participar en la elección sin presentarte.')
+   responsibilityChoice('Ofrecerme como subseisenero','La seisena elige a '+other+' como seisenero y luego votó a favor de que yo le apoyara.','Subseisenero'),
+   responsibilityChoice('Votar a '+other,'El Consejo elige a '+other+' y luego cubrió el puesto de subseisenero. Yo propuse una pista para la próxima Caza.',null,'Participar en la elección sin presentarte.')
   ]);
  }
  if(chapter===2||chapter===3){
@@ -314,11 +314,11 @@ function roleMeeting(chapter,year,draw){
   return makeMeeting('Acuerdo en el Consejo de '+group,patrol?
    'Cada año la Patrulla revisa sus cargos y te anima a asumir una responsabilidad nueva. Propón un cargo de los que quedan por cubrir para acordarlo juntos.':
    'El Equipo necesita guía, subguía, secretaría y tesorería, además de las tareas que pida cada Descubierta. Propón un cargo para acordar el reparto en Consejo.',
-   candidates.map(role=>responsibilityChoice('Proponer '+role,'El Consejo escucha tu propuesta y confirma el reparto. La persona saliente te explica los acuerdos pendientes antes de entregar el cargo.',role)));
+   candidates.map(role=>responsibilityChoice('Proponer '+role,'Presenté mi propuesta y el Consejo confirmó el reparto. Quien llevaba el cargo antes me explicó qué acuerdos quedaban pendientes.',role)));
  }
  return makeMeeting('Acuerdo al preparar la Carta de Clan','El Clan organiza su curso y decide quién asumirá la coordinación anual. El resto del trabajo se reparte según los proyectos que habéis acordado.',[
-  responsibilityChoice('Ofrecerme para coordinar el clan','El Clan escucha tu propuesta y acuerda en la reunión que asumas la coordinación este curso. Junto al animador anotáis cuándo revisar cómo va el reparto.','Coordinación del clan'),
-  responsibilityChoice('Apoyar el proyecto sin coordinar','El Clan acuerda que Inés asuma la coordinación. Tú te comprometes a una tarea concreta de vuestro proyecto y anotáis cuándo revisarla.',null,'Colaborar en un proyecto con una tarea acordada.')
+  responsibilityChoice('Ofrecerme para coordinar el clan','Me ofrecí para coordinar el Clan y aceptaron mi propuesta. Anoté con el animador cuándo volveremos a revisar el reparto.','Coordinación del clan'),
+  responsibilityChoice('Apoyar el proyecto sin coordinar','Acordamos que Inés coordinara el Clan. Yo me comprometí a una tarea del proyecto y apuntamos cuándo la revisaríamos.',null,'Colaborar en un proyecto con una tarea acordada.')
  ]);
 }
 function isCargoTurn(turn){return typeof timeline[turn]==='string'&&timeline[turn].startsWith('cargo')}
@@ -371,8 +371,8 @@ function make(tag,text,className){
 function getEvent(chapter,turn,legacyCargo=false){
  if(turn===responsibilityTurn){
   return {title:'Mi primer día como responsable',prompt:'Al despedirte de Rutas, el kraal te invita a acompañar una rama. Irás con el equipo de responsables y con la formación que necesites. ¿Dónde quieres dar el primer paso?',scene:'workshop',backdrops:['pond','forest'],choices:[
-   {...choice('Acompañar a Castores','cuidado','Vuelves al estanque con el kraal. Te sientas junto a alguien que acaba de llegar y le preguntas si quiere ayudar a construir el dique.'),role:'Responsable de Castores'},
-   {...choice('Acompañar a Lobatos','equipo','En tu primera reunión con el kraal preparáis una Caza para la Manada. Guardas una pista fácil para que la persona más nueva pueda empezar.'),role:'Responsable de Lobatos'}
+   {...choice('Acompañar a Castores','cuidado','Volví al estanque con el kraal. Me senté junto a alguien que acababa de llegar y le pregunté si quería construir el dique conmigo.'),role:'Responsable de Castores'},
+   {...choice('Acompañar a Lobatos','equipo','En mi primera reunión con el kraal preparé una Caza para la Manada. Guardé una pista fácil para quien acababa de llegar.'),role:'Responsable de Lobatos'}
   ]};
  }
  if(turn>=9&&turn<=11){
@@ -391,8 +391,8 @@ function getEvent(chapter,turn,legacyCargo=false){
  }
  if(slot==='progress'){
   if(chapter===4)return {title:'Revisar el Proyecto Personal de Vida',prompt:'El Clan te ayuda a pensar cómo sabrás si tu proyecto está funcionando.',scene:'workshop',backdrops:['village','valley'],choices:[
-   choice('Preguntar a quienes participan','cuidado','Decides reservar tiempo para escuchar la experiencia de las personas implicadas.'),
-   choice('Fijar un objetivo para el próximo mes','iniciativa','Anotas qué quieres conseguir y cuándo volverás a revisar tu proyecto.')
+   choice('Preguntar a quienes participan','cuidado','Reservé tiempo para escuchar a quienes participan en el proyecto. Quiero saber qué está funcionando desde su punto de vista.'),
+   choice('Fijar un objetivo para el próximo mes','iniciativa','Anoté qué quiero conseguir este mes y cuándo volveré a revisar mi proyecto.')
   ]};
   const progress=getEvent(chapter,timeline.indexOf(2));
   return {...progress,title:['Otro consejo de Glaux','Otro Territorio','Un nuevo rumbo lateral','Otro proyecto vocacional'][chapter],
@@ -401,8 +401,8 @@ function getEvent(chapter,turn,legacyCargo=false){
  if(slot==='transition'){
   const [title,prompt,first,second,scene,alt]=transitions[chapter];
   return {title,prompt,scene,backdrops:[alt,scene],...(chapter===0?{symbol:'Legado de la Manada',meaning:'Recuerdo acordado para acompañar el paso a Lobatos.'}:{}),choices:[
-   choice(first,'equipo',chapter===0?'Guardas el cuaderno que la Manada ofrece para vuestra primera Caza.':'La despedida recoge lo que compartiste con tu grupo y abre un sitio para lo que viene.'),
-   choice(second,'cuidado',chapter===0?'La Manada te entrega la huella y te cuenta qué recuerda de su paso por la Colonia.':'Te llevas un compromiso concreto para el siguiente tramo del camino.')
+   choice(first,'equipo',chapter===0?'Guardé el cuaderno que me dio la Manada para la primera Caza.':'En la despedida hablé de lo que compartí con mi grupo y de las ganas que tengo de empezar la siguiente etapa.'),
+   choice(second,'cuidado',chapter===0?'La Manada me entregó la huella. Escuché sus recuerdos de la Colonia y pensé en los míos.':'Me llevé un compromiso concreto para la próxima etapa y lo apunté para no olvidarlo.')
   ]};
  }
  const year=years[turn],draw=state.encounters[chapter][year-1];
@@ -410,7 +410,7 @@ function getEvent(chapter,turn,legacyCargo=false){
  const encounter=roleEncounters[draw];
  return {title:encounter.title,prompt:encounter.lead+' Elige tu cargo '+(chapter>=3?'en el ':'en la ')+groupNames[chapter]+'.',scene:encounter.scenes[0],
   backdrops:[encounter.scenes[1],encounter.scenes[0]],choices:legacyRoles[chapter][year-1].map((role,i)=>({
-   ...choice(role,i?'cuidado':'equipo',i?'Acordáis quién te ayudará y guardáis una nota para recuperar lo hablado al final del año.':'Te repartes las primeras tareas con el grupo y fijáis un momento para revisarlas.'),role
+   ...choice(role,i?'cuidado':'equipo',i?'Acordé quién me ayudaría y guardé una nota para revisar lo hablado al final del año.':'Repartí las primeras tareas con mi grupo y acordamos cuándo revisarlas.'),role
   }))};
 }
 function entry({chapter,turn,index,legacyCargo}){
@@ -525,10 +525,9 @@ function openJournal(){
   const item=make('article','','memory');
   const stamp=record.turn===responsibilityTurn?'Paso a responsable':branch.name+' · Año '+year;
   item.append(make('small',stamp+(selected.role?' · '+selected.role:'')),make('strong',event.title),
-   make('p',selected.friend===undefined?'Mi decisión fue «'+selected.label+'».':selected.outcome));
-  if(selected.friend===undefined)item.append(make('p',selected.outcome));
+   make('p',selected.outcome));
   const symbol=symbolFor(event,selected);
-  if(symbol)item.append(make('small','Me llevo '+symbol+'.'));
+  if(symbol)item.append(make('small','Anoté en mi colección: '+symbol+'.'));
   const label=make('label','Lo que quiero recordar');
   const note=document.createElement('textarea');
   const noteKey=record.chapter+'-'+record.turn;
