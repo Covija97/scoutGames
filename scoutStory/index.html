@@ -48,6 +48,8 @@ header .back-button{justify-self:start}
 header .brand{justify-self:center;text-align:center}
 header .controls{justify-self:end;flex-wrap:wrap;justify-content:flex-end;gap:7px}
 @media(max-width:600px){header{grid-template-columns:auto minmax(0,1fr);gap:8px;padding-block:9px}header .controls{grid-column:1/-1}}
+
+.achievement-group{border-top:1px solid var(--line);padding:7px 0}.achievement-group summary{cursor:pointer;font:700 14px var(--pixel);color:var(--branch-color)}.achievement-group summary span{color:var(--muted);font:13px system-ui}.achievement-group .tokens{margin-top:7px}.tokens .locked{color:var(--muted);border-left-color:var(--line)}.tokens .locked canvas{opacity:.5;filter:saturate(.35)}.achievement-name small{display:block;color:var(--muted);font-size:11px}.locked-hint{margin:0 0 9px;color:var(--muted);font-size:13px}
 </style></head>
 <body>
 <header><a class="back-button" href="../" aria-label="Volver a ScoutGames">Volver</a><div class="brand"><span class="brand-icon" aria-hidden="true">◆</span> Historias de Pañoleta</div><div class="controls"><button id="journalButton" class="secondary">Diario</button><button id="profileButton" class="secondary">Mi scout</button></div></header>
@@ -56,12 +58,12 @@ header .controls{justify-self:end;flex-wrap:wrap;justify-content:flex-end;gap:7p
 <ol class="route" id="route" aria-label="Ramas del juego"></ol>
 <div class="spread">
  <div class="left"><section class="scene" aria-label="Escenario"><div class="image"><canvas id="art" width="320" height="180" role="img"></canvas><div class="scene-tag" id="place"></div></div></section>
- <section class="souvenirs"><h2>Insignias y compromisos</h2><ul class="tokens" id="tokens"></ul></section><section class="souvenirs friendship"><h2>Amistades</h2><div class="friends" id="friends"></div></section></div>
+ <section class="souvenirs"><h2>Insignias y logros</h2><div id="tokens"></div></section><section class="souvenirs friendship"><h2>Amistades</h2><div class="friends" id="friends"></div></section></div>
  <section class="story" aria-labelledby="heading"><div class="chapter" id="chapter"></div><div class="year-meter" id="yearMeter" aria-hidden="true"></div><div class="passport"><div><small>Edad</small><strong id="age"></strong></div><div><small>Personaje</small><strong id="player"></strong></div><div><small>Cargo</small><strong id="role"></strong></div></div><h2 id="heading" tabindex="-1"></h2><p id="prompt"></p><div id="options" class="choices"></div></section>
 </div>
 <footer>Juego narrativo inspirado en el <a href="https://scouts.es/publicaciones/programa-jovenes/" target="_blank" rel="noopener">Programa de Jóvenes de Scouts MSC</a>. Los cargos se asignan en la historia. En este juego cada rama dura tres años. El programa MSC contempla una etapa de Rutas más larga. <a href="https://scouts.es/wp-content/uploads/2021/11/documento-explicativo-simbolizacion-insigniasy-progreso_insignias_20.pdf" target="_blank" rel="noopener">Guía de insignias y simbología</a> · <a href="https://scouts.es/wp-content/uploads/2021/11/15_10_06-Documento-de-bases-del-Programa-de-Jovenes-ramas-GS.pdf" target="_blank" rel="noopener">Cargos por rama</a> · <a href="https://scouts.es/wp-content/uploads/2021/11/17_04_04-documento-de-bases-del-programa-de-jovenes-ruta.pdf" target="_blank" rel="noopener">Organización del Clan</a></footer>
 </main>
-<dialog id="profile"><form id="profileForm"><h2>Mi scout</h2><label>Nombre del personaje<input id="name" maxlength="24" required></label><div class="colors"><label>Pañoleta principal<input id="scarf" type="color"></label><label>Pañoleta secundaria<input id="trim" type="color"></label></div><div class="controls"><button class="secondary" type="button" id="reset">Nueva historia</button><button class="secondary" type="button" id="cancel">Cancelar</button><button class="primary">Guardar</button></div></form></dialog>
+<dialog id="profile"><form id="profileForm"><h2>Mi scout</h2><label>Nombre del personaje<input id="name" maxlength="24" required></label><p id="scarfHint" class="locked-hint">Podré llevar la pañoleta cuando haga la Promesa Scout.</p><div class="colors"><label>Pañoleta principal<input id="scarf" type="color"></label><label>Pañoleta secundaria<input id="trim" type="color"></label></div><div class="controls"><button class="secondary" type="button" id="reset">Nueva historia</button><button class="secondary" type="button" id="cancel">Cancelar</button><button class="primary">Guardar</button></div></form></dialog>
 <dialog id="diary"><h2 id="diaryTitle">Mi diario</h2><div id="memories"></div><form method="dialog"><button class="secondary">Cerrar</button></form></dialog>
 <script>
 const traits={cuidado:'Cuidado',iniciativa:'Iniciativa',equipo:'Equipo'};
@@ -114,7 +116,7 @@ const chapters=[
   moment('Una Descubierta junto al faro','Tu Equipo quiere hacer una Descubierta antes de elegir su próximo desafío. En el pueblo hay muchas historias que escuchar.','Faro','Adhesión al Equipo de Pioneros.',[
    choice('Entrevistar a quienes cuidan la costa','equipo','Escuché qué preocupaba a quienes viven en la costa. Mi Equipo y yo apuntamos por dónde podíamos empezar.'),
    choice('Recorrer el paseo y dibujar lo que observas','iniciativa','Dibujé lo que vi en el paseo. Con el croquis encontramos los lugares que necesitaban atención.')]),
-  moment('La Promesa','Tras hablar con tu Equipo y repasar lo que significa para ti la Promesa Scout, eliges el compromiso que quieres expresar.','Flor de Lis Mundial','Símbolo de la Promesa Scout.',[
+  moment('La Promesa','Tras hablar con tu Equipo y repasar lo que significa para ti la Promesa Scout, eliges el compromiso que quieres expresar.','Promesa Scout','La Flor de Lis Mundial representa la Promesa. Desde este momento puedo llevar mi pañoleta.',[
    choice('Comprometerte a escuchar antes de actuar','cuidado','En mi Promesa conté que quería aprender a escuchar antes de actuar, sobre todo cuando no estuviéramos de acuerdo.'),
    choice('Comprometerte a servir con constancia','equipo','En mi Promesa dije cómo quería seguir prestando servicio cuando se pasara la emoción de la ceremonia.')]),
   moment('Un nudo para empezar','La Avanzada va a iniciar un proyecto vocacional. Elige el ámbito que te gustaría explorar.',null,null,[
@@ -141,10 +143,29 @@ const chapters=[
 ];
 
 const timeline=[0,'cargo1',1,'cargo2',2,'progress','cargo3',3,'transition'];
-const years=[1,1,1,2,2,2,3,3,3,1,2,3,3];
+const years=[1,1,1,2,2,2,3,3,3,1,2,3,3,2,2,2,2];
 const chapterTurns=[0,1,2,9,3,4,5,10,6,7,11,8];
 const responsibilityTurn=12;
-function turnsFor(chapter){return chapter===chapters.length-1?[...chapterTurns,responsibilityTurn]:chapterTurns}
+const extraTurns=[13,14,15,16];
+const progressTurn=timeline.indexOf(2);
+const secondProgressTurn=timeline.indexOf('progress');
+function isExtraProgress(turn){return extraTurns.includes(turn)}
+function turnsFor(chapter){
+ if(chapter===chapters.length-1)return [...chapterTurns,responsibilityTurn];
+ const count=chapters[chapter].moments[2].choices.length-2;
+ const split=chapterTurns.indexOf(secondProgressTurn)+1;
+ return [...chapterTurns.slice(0,split),...extraTurns.slice(0,count),...chapterTurns.slice(split)];
+}
+function promiseMade(){
+ return state.history.some(({chapter,turn})=>chapter===3&&timeline[turn]===1);
+}
+function completedProgress(chapter,beforeTurn){
+ return new Set(state.history.filter(record=>record.chapter===chapter&&record.turn!==beforeTurn&&
+  (record.turn===progressTurn||record.turn===secondProgressTurn||isExtraProgress(record.turn))).map(record=>record.index));
+}
+function receivedAkela(){
+ return completedProgress(1).size===chapters[1].moments[2].choices.length;
+}
 const friends=[
  {name:'Ada',color:'#e4b080',hair:'#75513e',skin:'#e0a474',
   choices:[
@@ -333,7 +354,7 @@ function shuffle(items){
  return copy;
 }
 function fresh(){
- return {version:4,notes:{},profile:{name:'Alex',scarf:'#785ca0',trim:'#f5d276'},chapter:0,turn:0,history:[],phase:'choose',
+ return {version:5,notes:{},profile:{name:'Alex',scarf:'#785ca0',trim:'#f5d276'},chapter:0,turn:0,history:[],phase:'choose',
   encounters:chapters.map(()=>shuffle([0,1,2])),order:[]};
 }
 function load(){
@@ -342,8 +363,8 @@ function load(){
   const saved=JSON.parse(localStorage.getItem(key));
   if(!saved||!chapters[saved.chapter]||!Array.isArray(saved.history)||!['choose','result','end'].includes(saved.phase))return base;
   const profile={...base.profile,...saved.profile};
-  if([2,3,4].includes(saved.version)&&turnsFor(saved.chapter).includes(saved.turn)&&Array.isArray(saved.encounters)&&Array.isArray(saved.order)){
-   const current={...base,...saved,version:4,profile};
+  if([2,3,4,5].includes(saved.version)&&turnsFor(saved.chapter).includes(saved.turn)&&Array.isArray(saved.encounters)&&Array.isArray(saved.order)){
+   const current={...base,...saved,version:5,profile};
    if(saved.version<4){
     current.history=saved.history.map(record=>isCargoTurn(record.turn)?{...record,legacyCargo:true}:record);
     if(isCargoTurn(saved.turn)&&saved.phase==='choose')current.order=[];
@@ -383,10 +404,11 @@ function getEvent(chapter,turn,legacyCargo=false){
    return {...choice(label,'equipo',memory),friend:index};
   })};
  }
- const slot=timeline[turn];
+ const slot=isExtraProgress(turn)?'progress':timeline[turn];
  if(Number.isInteger(slot)){
   const event=chapters[chapter].moments[slot];
   const [scene,...backdrops]=scenesByMoment[chapter][slot];
+  if(chapter===1&&slot===3&&receivedAkela())return {...event,scene,backdrops,bonus:'Colmillo de Akela'};
   return {...event,scene,backdrops};
  }
  if(slot==='progress'){
@@ -435,6 +457,40 @@ function advance(){
  state.phase='choose';state.order=[];render(true);
 }
 function symbolFor(event,selected){return selected.symbol||event.symbol}
+let viewedChapter=-1;
+function renderAchievements(){
+ const unlocked=chapters.map(()=>new Set());
+ for(const record of state.history){
+  const {chapter,event,selected}=entry(record);
+  const label=symbolFor(event,selected);
+  if(label)unlocked[chapter].add(label);
+  if(event.bonus)unlocked[chapter].add(event.bonus);
+ }
+ const panel=el('tokens');
+ const previousOpen=new Map(Array.from(panel.children,group=>[group.dataset.branch,group.open]));
+ panel.replaceChildren(...chapters.map((branch,index)=>{
+  const group=make('details','','achievement-group');
+  group.dataset.branch=branch.name;
+  group.style.setProperty('--branch-color',branch.shirt);
+  group.open=index===state.chapter&&viewedChapter!==state.chapter?true:previousOpen.get(branch.name)??false;
+  const symbols=branch.moments.flatMap(event=>[event.symbol,...event.choices.map(option=>option.symbol)]).filter(Boolean);
+  if(index===0)symbols.push('Legado de la Manada');
+  if(index===1)symbols.push('Colmillo de Akela');
+  const achieved=unlocked[index];
+  const summary=make('summary',branch.name+' ');
+  summary.append(make('span',achieved.size+' / '+symbols.length));
+  const list=make('ul','','tokens');
+  for(const name of symbols){
+   const earned=achieved.has(name),item=make('li','',earned?'':'locked');
+   const label=make('span',name,'achievement-name');
+   if(!earned)label.append(make('small','Por conseguir'));
+   item.style.setProperty('--token',branch.shirt);
+   item.append(badgeArt(name,branch.shirt),label);list.append(item);
+  }
+  group.append(summary,list);return group;
+ }));
+ viewedChapter=state.chapter;
+}
 function render(focus=false){
  const branch=chapters[state.chapter],year=years[state.turn];
  const isTransfer=timeline[state.turn]==='transition';
@@ -446,8 +502,8 @@ function render(focus=false){
  const scene=recent||finalChoice?event.backdrops[(recent||finalChoice).index]||event.scene:event.scene;
  const holdsPennant=Boolean(recent)&&timeline[state.turn]===0;
  if(state.phase==='choose'&&!state.order.length){
-  const previous=timeline[state.turn]==='progress'&&state.chapter<4?state.history.find(record=>record.chapter===state.chapter&&timeline[record.turn]===2):null;
-  state.order=shuffle(event.choices.map((_,i)=>i).filter(i=>i!==previous?.index));save();
+  const used=state.chapter<4&&(state.turn===secondProgressTurn||isExtraProgress(state.turn))?completedProgress(state.chapter,state.turn):new Set();
+  state.order=shuffle(event.choices.map((_,i)=>i).filter(i=>!used.has(i)));save();
  }
  document.documentElement.style.setProperty('--accent',branch.shirt);
  el('route').replaceChildren(...chapters.map((item,index)=>{
@@ -473,6 +529,11 @@ function render(focus=false){
    const control=button(option.label,'choice',()=>decide(index));
    control.append(make('small',option.detail||(event.social?friendshipLevel(points[option.friend]):traits[option.trait])));options.append(control);
   });
+  if(isExtraProgress(state.turn)){
+   options.append(button('Continuar al tercer año','secondary',()=>{
+    state.turn=timeline.indexOf('cargo3');state.order=[];render(true);
+   }));
+  }
  }else if(recent){
   const symbol=symbolFor(event,recent.selected);
   const box=make('div','','result');box.append(make('p',recent.selected.outcome));
@@ -480,6 +541,10 @@ function render(focus=false){
   if(symbol){
    const badge=make('div','','result-badge');badge.append(badgeArt(symbol,branch.shirt),make('strong',symbol));
    box.append(badge,make('p',recent.selected.meaning||event.meaning));
+  }
+  if(event.bonus){
+   const recognition=make('div','','result-badge');recognition.append(badgeArt(event.bonus,branch.shirt),make('strong',event.bonus));
+   box.append(recognition,make('p','La Manada reconoció mi paso por todos los Territorios y acordó entregarme el Colmillo de Akela.'));
   }
   if(recent.selected.friend!==undefined){
    const friend=recent.selected.friend;
@@ -493,6 +558,7 @@ function render(focus=false){
   else if(following===undefined)label=isResponsible?'Terminar mi historia':'Entrar en '+chapters[state.chapter+1].name;
   else if(timeline[following]==='transition')label='Ir al paso de rama';
   else if(years[following]>year)label='Empezar el año '+(year+1);
+  else if(isExtraProgress(following))label='Explorar otro progreso';
   const actions=make('div','','story-actions');
   actions.append(button(label,'primary',advance),button('Leer mi diario','secondary',openJournal));
   options.append(box,actions);
@@ -506,11 +572,7 @@ function render(focus=false){
   el('prompt').textContent='He recorrido las cinco ramas y hoy empiezo como '+adult.toLowerCase()+'. En mi camino me acompañaron '+themes.join(' y ')+(closest.length?'. Me llevo la amistad de '+closest.join(' y '):'')+'. Ahora me toca hacer sitio para quien llega por primera vez.';
   options.append(button('Leer el diario','primary',openJournal));
  }
- const mementos=state.history.map(entry).filter(({event,selected})=>symbolFor(event,selected)).map(({event,selected,branch})=>{
-  const label=symbolFor(event,selected),li=make('li','');li.style.setProperty('--token',branch.shirt);
-  li.append(badgeArt(label,branch.shirt),make('span',label));return li;
- });
- el('tokens').replaceChildren(...(mementos.length?mementos:[make('li','Tu historia acaba de empezar.')]));
+ renderAchievements();
  el('friends').replaceChildren(...friends.map(({name,color},index)=>{
   const card=make('div','','friend');card.style.setProperty('--friend',color);
   const meter=document.createElement('meter');meter.max=7;meter.value=Math.min(points[index],7);meter.setAttribute('aria-label','Progreso de amistad con '+name);
@@ -529,6 +591,7 @@ function openJournal(){
    make('p',selected.outcome));
   const symbol=symbolFor(event,selected);
   if(symbol)item.append(make('small','Anoté en mi colección: '+symbol+'.'));
+  if(event.bonus)item.append(make('small','La Manada me entregó el Colmillo de Akela.'));
   const note=state.notes[record.chapter+'-'+record.turn];
   if(note?.trim())item.append(make('p',note,'personal-note'));
   return item;
@@ -539,6 +602,7 @@ function openJournal(){
 el('journalButton').onclick=openJournal;
 el('profileButton').onclick=()=>{
  el('name').value=state.profile.name;el('scarf').value=state.profile.scarf;el('trim').value=state.profile.trim;
+ el('scarfHint').hidden=promiseMade();
  el('profile').showModal();
 };
 el('cancel').onclick=()=>el('profile').close();
@@ -553,6 +617,7 @@ el('reset').onclick=()=>{
 };
 
 const badgePatterns={
+ fang:['111111000','111111100','011111100','001111100','000111100','000011000','000010000'],
  beaver:['011000110','111111111','111111111','110111011','111111111','011111110','001101100'],
  owl:['110000011','111111111','110111011','110111011','111101111','011111110','010000010'],
  wolf:['110000011','111000111','101111101','110111011','011111110','001101100','000111000'],
@@ -573,7 +638,7 @@ const badgeColors={
  'Paleta amarilla':'#dca829','Paleta roja':'#b94b50','Paleta verde':'#528259','Paleta azul':'#4575ad','Paleta blanca':'#ded9c8',
  'Huella de Hathi':'#ded9c8','Huella de Bagheera':'#252a27','Huella de Raksha':'#863a52','Huella de Baloo':'#765235',
  'Huella de Hermano Gris':'#797f83','Huella de Kaa':'#9477aa','Pelaje Marrón':'#805637','Pelaje Gris':'#8c9295',
- 'Chapa morada de Glaux':'#855cac','Flor de Lis Mundial':'#7552a2'
+ 'Chapa morada de Glaux':'#855cac','Promesa Scout':'#7552a2','Colmillo de Akela':'#d7ad58'
 };
 function paintEmblem(context,form,x,y){
  const pattern=badgePatterns[form];
@@ -587,7 +652,7 @@ function badgeArt(label,branchColor){
  const c=canvas.getContext('2d');
  const form=label==='Arat'?'beaver':label.includes('Glaux')?'owl':label==='Cara de Lobo'?'wolf':
   label.startsWith('Huella')?'paw':label.startsWith('Rumbo')||label.startsWith('Rosa')?'compass':
-  label.startsWith('Flor')?'flower':label.startsWith('Paleta')||label.startsWith('Pelaje')?'ribbon':
+  label==='Promesa Scout'||label.startsWith('Flor')?'flower':label==='Colmillo de Akela'?'fang':label.startsWith('Paleta')||label.startsWith('Pelaje')?'ribbon':
   label==='Faro'?'lighthouse':label.startsWith('Encrucijada')?'crossroads':
   ({'Nudo plano':'flat','Nudo ocho':'eight','Nudo pescador':'fishing','Nudo vuelta de escota':'sheet'}[label]||'book');
  const color=badgeColors[label]||branchColor;
@@ -642,13 +707,13 @@ function drawPennant(color,emblem){
  ctx.fillStyle=emblem==='wolf'?'#573e30':'#fff0d3';
  paintEmblem(ctx,emblem,left+3,top+Math.floor((height-badgePatterns[emblem].length)/2));
 }
-function sprite(x,y,shirt,skin,hair,scale,hero=false,pennant=null){
+function sprite(x,y,shirt,skin,hair,scale,hero=false,pennant=null,scarf=false){
  ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);x=0;y=0;const size=8;
  rect(x-5,y+size+11,15,2,'#496853');
  if(pennant)drawPennant(shirt,pennant);
  rect(x-2,y,9,7,hair);rect(x-1,y+2,7,5,skin);rect(x+4,y+3,1,1,'#3c322e');
  rect(x-4,y+7,13,size,'#263f35');rect(x-3,y+7,11,size-1,shirt);
- for(let row=0;row<4;row++){
+ for(let row=0;scarf&&row<4;row++){
   const left=x-1+row,width=8-2*row,top=y+7+row;
   rect(left,top,width,1,state.profile.trim);
   if(width>2)rect(left+1,top,width-2,1,state.profile.scarf);
@@ -752,10 +817,11 @@ function draw(branch,scene,year,isResponsible,holdsPennant){
  const adult=state.history.find(record=>record.turn===responsibilityTurn);
  const uniform=isResponsible?'#b18c66':branch.shirt;
  const children=isResponsible?(adult?.index===1?chapters[1].shirt:chapters[0].shirt):branch.shirt;
- sprite(147+step*2,128,uniform,'#e8b283','#584436',size,true,holdsPennant?pennantEmblems[state.chapter]:null);
+ const scarf=promiseMade();
+ sprite(147+step*2,128,uniform,'#e8b283','#584436',size,true,holdsPennant?pennantEmblems[state.chapter]:null,scarf);
  [[85+step*2,119],[116,147],[193,140]].forEach(([x,y],index)=>{
   const friend=friends[index];
-  if(scene!=='coast'||index<2)sprite(x,y,children,friend.skin,friend.hair,isResponsible?.86:size+(index-1)*.05);
+  if(scene!=='coast'||index<2)sprite(x,y,children,friend.skin,friend.hair,isResponsible?.86:size+(index-1)*.05,false,null,scarf&&!isResponsible);
  });
 }
 render();

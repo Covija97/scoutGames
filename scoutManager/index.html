@@ -136,11 +136,11 @@ header .controls{justify-self:end;flex-wrap:wrap;justify-content:flex-end;gap:7p
 <script>
 
 const branches=[
- {name:'Castores',shirt:'#f2ad58'},
- {name:'Lobatos',shirt:'#f5d960'},
- {name:'Rangers',shirt:'#84b9ee'},
- {name:'Pioneros',shirt:'#e97972'},
- {name:'Rutas',shirt:'#79c77a'}
+ {name:'Castores',shirt:'#f2ad58',growth:0},
+ {name:'Lobatos',shirt:'#f5d960',growth:1},
+ {name:'Rangers',shirt:'#84b9ee',growth:2},
+ {name:'Pioneros',shirt:'#e97972',growth:3},
+ {name:'Rutas',shirt:'#79c77a',growth:4}
 ];
 const volunteers=['Álex','Luna','Dani','Nora','Sam','Cris','Noa','Ari','Vega','Leo'];
 const activities=[
@@ -554,18 +554,20 @@ function draw(){
  for(let member=0;member<spots.length&&people.length<spots.length;member++){
   branches.forEach((branch,i)=>{if(member<state.units[i].scouts&&people.length<spots.length)people.push(branch)});
  }
- people.map(({shirt},i)=>({shirt,spot:spots[i]})).sort((a,b)=>a.spot[1]-b.spot[1]).forEach(({shirt,spot:[x,y]},i)=>{
-  rect(x-3,y+11,13,2,'#59764b');
-  rect(x-1,y-1,8,7,'#3b3e31');
-  rect(x,y+1,6,5,['#efbb86','#bd865b','#8c583d'][i%3]);
-  rect(x+4,y+2,1,1,'#392c27');
-  rect(x-2,y+6,10,5,'#394735');rect(x-1,y+6,8,4,shirt);
+ people.map((branch,i)=>({branch,spot:spots[i]})).sort((a,b)=>a.spot[1]-b.spot[1]).forEach(({branch:{shirt,growth},spot:[x,y]},i)=>{
+  const feet=y+13,legHeight=3+growth,bodyHeight=4+growth;
+  const waist=feet-legHeight,shoulder=waist-bodyHeight,head=shoulder-7;
+  rect(x-3,feet-2,13,2,'#59764b');
+  rect(x-1,head,8,7,'#3b3e31');
+  rect(x,head+2,6,5,['#efbb86','#bd865b','#8c583d'][i%3]);
+  rect(x+4,head+3,1,1,'#392c27');
+  rect(x-2,shoulder,10,bodyHeight+1,'#394735');rect(x-1,shoulder,8,bodyHeight,shirt);
   for(let row=0;row<4;row++){
-   const left=x-1+row,width=8-2*row,top=y+6+row;
+   const left=x-1+row,width=8-2*row,top=shoulder+row;
    rect(left,top,width,1,state.scarfAccent);
    if(width>2)rect(left+1,top,width-2,1,state.scarf);
   }
-  rect(x,y+10,2,3,'#454039');rect(x+4,y+10,2,3,'#454039');
+  rect(x,waist,2,legHeight,'#454039');rect(x+4,waist,2,legHeight,'#454039');
  });
  rect(265,91,2,34,'#584838');rect(267,92,24,16,state.scarf);
  ctx.font='bold 14px monospace';ctx.textAlign='center';ctx.textBaseline='middle';
