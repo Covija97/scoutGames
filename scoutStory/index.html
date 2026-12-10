@@ -1051,13 +1051,14 @@ function renderStats(color){
  if(!chart)return;
  chart.clearRect(0,0,canvas.width,canvas.height);
  const center=[77,58],tips=[[77,8],[130,96],[24,96]];
- const at=(tip,ratio)=>[center[0]+(tip[0]-center[0])*ratio,center[1]+(tip[1]-center[1])*ratio];
+ const growth=.68+state.chapter*.08;
+ const at=(tip,ratio)=>[center[0]+(tip[0]-center[0])*ratio*growth,center[1]+(tip[1]-center[1])*ratio*growth];
  const trace=points=>{
   chart.beginPath();points.forEach(([x,y],i)=>i?chart.lineTo(x,y):chart.moveTo(x,y));chart.closePath();
  };
  chart.strokeStyle='#4a6651';chart.lineWidth=1;
  for(const ratio of [.33,.67,1]){trace(tips.map(tip=>at(tip,ratio)));chart.stroke()}
- for(const [x,y] of tips){chart.beginPath();chart.moveTo(...center);chart.lineTo(x,y);chart.stroke()}
+ for(const tip of tips){chart.beginPath();chart.moveTo(...center);chart.lineTo(...at(tip,1));chart.stroke()}
  const polygon=tips.map((tip,i)=>at(tip,Math.min(1,values[i]/statLimit)));
  trace(polygon);chart.globalAlpha=.35;chart.fillStyle=color;chart.fill();chart.globalAlpha=1;
  chart.lineWidth=2;chart.strokeStyle=color;chart.stroke();
@@ -1143,7 +1144,7 @@ function render(focus=false){
  const visitors=el('campVisitors');visitors.hidden=!camp;
  if(camp)visitors.textContent=camp.privateCeremony?'Ceremonia de '+unitCeremonies[state.chapter].unit:'Participan las cinco ramas';
  else visitors.textContent='';
- el('art').setAttribute('aria-label',sceneName+(camp?(camp.privateCeremony?' durante la ceremonia de '+unitCeremonies[state.chapter].unit:' con las cinco ramas scout'):'')+' en pixel art. Un triángulo dorado señala a tu personaje. '+(isResponsible?'durante tu primer día en el kraal':'con tu scout vestido de '+branch.name+(showPennant?' junto al banderín triangular de la rama':companionPennant?', con un compañero que lleva el banderín':'')+(welcome?', con '+welcome.name.toLowerCase()+' esperando para recibirle'+(state.chapter===chapters.length-1?' sin banderín':' con los banderines de las dos ramas'):'')));
+ el('art').setAttribute('aria-label',sceneName+(camp?(camp.privateCeremony?' durante la ceremonia de '+unitCeremonies[state.chapter].unit:' con las cinco ramas scout'):'')+' en pixel art. Un triángulo dorado señala a tu personaje. '+(isResponsible?'durante tu primer día en el kraal':'con tu scout vestido de '+(welcome?(chapters[state.chapter+1]?.name||'responsable'):branch.name)+(showPennant?' junto al banderín triangular de la rama':companionPennant?', con un compañero que lleva el banderín':'')+(welcome?', con '+welcome.name.toLowerCase()+' esperando para recibirle'+(state.chapter===chapters.length-1?' sin banderín':' con los banderines de las dos ramas'):'')));
  el('chapter').textContent=isResponsible?'PASO A RESPONSABLE':branch.name.toUpperCase()+' · '+(isTransfer?'PASO DE RAMA':'AÑO '+year+' DE 3');
  el('yearMeter').replaceChildren(...[1,2,3].map(value=>make('span','',value<=year?'filled':'')));
  el('role').textContent=isResponsible?(recent?.selected.role||(finalChoice?entry(finalChoice).selected.role:'En transición al kraal')):role?role.selected.role||'Sin cargo':'Por acordar';
@@ -1677,12 +1678,14 @@ function draw(branch,scene,year,isResponsible,showPennant,companions,pathChoice=
  const step=state.turn;
  const size=isResponsible?1.64:.82+state.chapter*.15+(year-1)*.045;
  const adult=state.history.find(record=>record.turn===responsibilityTurn);
- const uniform=isResponsible?responsibleShirt:branch.shirt;
+ const uniform=welcome?welcomeColor:isResponsible?responsibleShirt:branch.shirt;
  const children=isResponsible?(adult?.index===1?chapters[1].shirt:chapters[0].shirt):branch.shirt;
- const scarf=branchPromiseMade(state.chapter);
- const heroX=welcome&&pathChoice!==null?158:150,heroY=128,heroSkin='#e8b283';
- sprite(heroX,heroY,uniform,heroSkin,'#584436',size,true,scarf);
- const positions=welcome||companionPennant?[[heroX-54,119],[heroX-24,147],[heroX-47,141]]:
+ const scarf=!welcome&&branchPromiseMade(state.chapter);
+ const [arrivalX,arrivalY]=welcome?.positions[0]||[172,125];
+ const heroX=welcome?arrivalX-(pathChoice===null?22:18):150,heroY=arrivalY+3,heroSkin='#e8b283';
+ const heroSize=welcome?(state.chapter===chapters.length-1?1.64:.82+(state.chapter+1)*.15):size;
+ sprite(heroX,heroY,uniform,heroSkin,'#584436',heroSize,true,scarf);
+ const positions=welcome?[[96,119],[126,147],[103,141]]:companionPennant?[[heroX-54,119],[heroX-24,147],[heroX-47,141]]:
   showPennant||camp?[[heroX-46,119],[heroX-24,147],[heroX-52,140]]:[[85+step*2,119],[116,147],[193,140]];
  let companionBearer;
  companions.forEach(({id:friendId,scarf:friendScarf},index)=>{
@@ -1707,7 +1710,7 @@ function draw(branch,scene,year,isResponsible,showPennant,companions,pathChoice=
   drawHeldPennant(x,y,scale,branch.shirt,pennantEmblems[state.chapter],skin);
  }
  if(showPennant)drawHeldPennant(heroX,heroY,size,branch.shirt,pennantEmblems[state.chapter],heroSkin);
- drawPlayerMarker(heroX,heroY,size);
+ drawPlayerMarker(heroX,heroY,heroSize);
 }
 render();
 </script>
