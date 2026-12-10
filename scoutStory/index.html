@@ -47,7 +47,16 @@ header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12
 header .back-button{justify-self:start}
 header .brand{justify-self:center;text-align:center}
 header .controls{justify-self:end;flex-wrap:wrap;justify-content:flex-end;gap:7px}
-@media(max-width:600px){header{grid-template-columns:auto minmax(0,1fr);gap:8px;padding-block:9px}header .controls{grid-column:1/-1}}
+header .header-actions{display:contents}
+header .back-button{grid-column:1;grid-row:1}
+header .brand{grid-column:2;grid-row:1}
+header .controls{grid-column:3;grid-row:1}
+@media(max-width:600px){
+ header{grid-template-columns:minmax(0,1fr);gap:8px;padding-block:10px}
+ header .brand{grid-column:1;font-size:clamp(14px,4vw,17px)}
+ header .header-actions{display:flex;grid-column:1;grid-row:2;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;min-width:0}
+ header .controls{justify-content:center}
+}
 
 .achievement-group{border-top:1px solid var(--line);padding:7px 0}.achievement-group summary{cursor:pointer;font:700 14px var(--pixel);color:var(--branch-color)}.achievement-group summary span{color:var(--muted);font:13px system-ui}.achievement-group .tokens{margin-top:7px}.tokens .locked{color:var(--muted);border-left-color:var(--line)}.tokens .locked canvas{opacity:.5;filter:saturate(.35)}.achievement-name small{display:block;color:var(--muted);font-size:11px}.locked-hint{margin:0 0 9px;color:var(--muted);font-size:13px}
 .memory-group{border-inline-start:4px solid var(--memory-color);padding:0 10px 0 12px;margin:12px 0 16px}
@@ -63,7 +72,8 @@ header .controls{justify-self:end;flex-wrap:wrap;justify-content:flex-end;gap:7p
 @media(max-width:750px){.stats-panel{grid-row:3}.achievement-panel{grid-row:4}.friendship{grid-row:5}}
 </style></head>
 <body>
-<header><a class="back-button" href="../" aria-label="Volver a ScoutGames">Volver</a><div class="brand"><span class="brand-icon" aria-hidden="true">◆</span> Historias de Pañoleta</div><div class="controls"><button id="journalButton" class="secondary">Diario</button><button id="profileButton" class="secondary">Mi scout</button></div></header>
+<header><div class="brand"><span class="brand-icon" aria-hidden="true">◆</span> Historias de Pañoleta</div>
+ <div class="header-actions"><a class="back-button" href="../" aria-label="Volver a ScoutGames">Volver</a><div class="controls"><button id="journalButton" class="secondary">Diario</button><button id="profileButton" class="secondary">Mi scout</button></div></div></header>
 <main class="shell">
 <div class="intro"><h1>Tu camino scout</h1><p>De tu primera reunión en Castores al proyecto que eliges en Rutas.</p></div>
 <ol class="route" id="route" aria-label="Ramas del juego"></ol>

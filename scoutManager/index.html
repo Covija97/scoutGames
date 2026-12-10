@@ -95,13 +95,22 @@ header .shell{display:grid;grid-template-columns:1fr auto 1fr;align-items:center
 header .back-button{justify-self:start}
 header .brand{justify-self:center;text-align:center}
 header .controls{justify-self:end;flex-wrap:wrap;justify-content:flex-end;gap:7px}
-@media(max-width:600px){header .shell{grid-template-columns:auto minmax(0,1fr);gap:8px;padding-block:9px}header .controls{grid-column:1/-1}}
+header .header-actions{display:contents}
+header .back-button{grid-column:1;grid-row:1}
+header .brand{grid-column:2;grid-row:1}
+header .controls{grid-column:3;grid-row:1}
+@media(max-width:600px){
+ header .shell{grid-template-columns:minmax(0,1fr);gap:8px;padding-block:10px}
+ header .brand{grid-column:1;font-size:clamp(14px,4vw,17px)}
+ header .header-actions{display:flex;grid-column:1;grid-row:2;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;min-width:0}
+ header .controls{justify-content:center}
+}
 </style>
 </head>
 <body>
 <header><div class="shell">
- <a class="back-button" href="../" aria-label="Volver a ScoutGames">Volver</a><div class="brand"><span class="brand-icon" aria-hidden="true">◆</span> Entre Pinos y Pañoletas</div>
- <div class="controls"><button id="restart">Nueva partida</button></div>
+ <div class="brand"><span class="brand-icon" aria-hidden="true">◆</span> Entre Pinos y Pañoletas</div>
+ <div class="header-actions"><a class="back-button" href="../" aria-label="Volver a ScoutGames">Volver</a><div class="controls"><button id="restart">Nueva partida</button></div></div>
 </div></header>
 <main class="shell">
  <div class="intro"><div><h1 id="groupTitle">Grupo scout Valle Pino</h1><div class="week" id="week"></div></div><button class="primary" id="advance">Cerrar semana</button></div>
