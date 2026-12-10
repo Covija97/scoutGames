@@ -298,11 +298,11 @@ const roleEncounters=[
  {title:'Preparativos de última hora',lead:'Queda poco para empezar y dos personas se ofrecen a ayudarte con el cargo que elijas.',scenes:['workshop','night']}
 ];
 const transitions=[
- ['De la Colonia a la Manada','La Manada vuelve al estanque para recibir a quienes pasan de rama. Te ofrece un legado de la seisena.','Un cuaderno para anotar pistas','Una huella de madera para recordar a la Colonia','forest','pond'],
- ['De la Manada a la Tropa','La Tropa ha preparado una pequeña bienvenida al terminar vuestra última Caza.','Cruzar con la seisena y presentaros juntos','Llevar una pista para que la nueva patrulla la resuelva','mountain','forest'],
- ['De la Tropa a la Avanzada','Tu patrulla te acompaña a conocer a los equipos de Pioneros.','Compartir el mapa que habéis usado','Escuchar primero qué desafío prepara el Equipo','mountain','coast'],
- ['De la Avanzada al Clan','El Equipo y el Clan se reúnen para despedir una etapa y abrir la siguiente.','Llevar una idea de servicio al Clan','Preparar una conversación sobre lo que quieres aprender','village','valley'],
- ['La despedida del Clan','Antes de despedirte, el Clan te pregunta cómo quieres seguir revisando tu Proyecto Personal de Vida.','Acordar un encuentro para revisar el proyecto','Dejar una carta a tu yo del futuro','valley','night']
+ ['De la Colonia a la Manada','La Manada vuelve al estanque para recibir a quienes pasan de rama. Te ofrece un legado de la seisena.','Un cuaderno para anotar pistas','Una huella de madera para recordar a la Colonia','damPass'],
+ ['De la Manada a la Tropa','La Tropa ha preparado una pequeña bienvenida al terminar vuestra última Caza.','Cruzar con la seisena y presentaros juntos','Llevar una pista para que la nueva patrulla la resuelva','packPass'],
+ ['De la Tropa a la Avanzada','Tu patrulla te acompaña a conocer a los equipos de Pioneros.','Compartir el mapa que habéis usado','Escuchar primero qué desafío prepara el Equipo','ridgePass'],
+ ['De la Avanzada al Clan','El Equipo y el Clan se reúnen para despedir una etapa y abrir la siguiente.','Llevar una idea de servicio al Clan','Preparar una conversación sobre lo que quieres aprender','lightPass'],
+ ['La despedida del Clan','Antes de despedirte, el Clan te pregunta cómo quieres seguir revisando tu Proyecto Personal de Vida.','Acordar un encuentro para revisar el proyecto','Dejar una carta a tu yo del futuro','clanPass']
 ];
 const scenesByMoment=[
  [['pond','camp','pond'],['pond','forest','camp'],['workshop','pond','forest','camp','night','village'],['forest','pond','camp']],
@@ -311,7 +311,7 @@ const scenesByMoment=[
  [['coast','village','coast'],['night','camp','night'],['village','village','workshop','camp','night'],['coast','workshop','village']],
  [['valley','village','mountain'],['camp','workshop','night'],['workshop','village','valley'],['pond','night','pond']]
 ];
-const sceneNames={pond:'Estanque de la Colonia',forest:'Claro de la Manada',mountain:'Sendero de montaña',coast:'Faro de la costa',valley:'Valle de los caminos',camp:'Campamento',night:'Velada bajo las estrellas',workshop:'Local scout',village:'Plaza del barrio'};
+const sceneNames={pond:'Estanque de la Colonia',forest:'Claro de la Manada',mountain:'Sendero de montaña',coast:'Faro de la costa',valley:'Valle de los caminos',camp:'Campamento',night:'Velada bajo las estrellas',workshop:'Local scout',village:'Plaza del barrio',damPass:'La pasarela del estanque',packPass:'El claro de la Flor Roja',ridgePass:'El mirador de los rumbos',lightPass:'La encrucijada del faro',clanPass:'La puerta del local scout'};
 const extraProgress=[
  [
   choice('Ordenar el equipo antes de salir','equipo','Ayudé a mi madriguera a ordenar el material. La próxima vez sabremos preparar la caja sin tanta ayuda.','Paleta verde','Inicio del desarrollo físico.'),
@@ -483,7 +483,7 @@ function getEvent(chapter,turn,legacyCargo=false,legacyPeers=false,legacyPromise
 function storyEvent(chapter,turn,legacyCargo){
  if(turn===definitivePromiseTurn)return {...definitivePromise,scene:'night',backdrops:['camp','night','workshop']};
  if(turn===responsibilityTurn){
-  return {title:'Mi primer día como responsable',prompt:'Al despedirte de Rutas, el kraal te invita a acompañar una rama. Irás con el equipo de responsables y con la formación que necesites. ¿Dónde quieres dar el primer paso?',scene:'workshop',backdrops:['pond','forest'],choices:[
+  return {title:'Mi primer día como responsable',prompt:'Al despedirte de Rutas, el kraal te invita a acompañar una rama. Irás con el equipo de responsables y con la formación que necesites. ¿Dónde quieres dar el primer paso?',scene:'clanPass',backdrops:['pond','forest'],choices:[
    {...choice('Acompañar a Castores','cuidado','Volví al estanque con el kraal. Me senté junto a alguien que acababa de llegar y le pregunté si quería construir el dique conmigo.'),role:'Responsable de Castores'},
    {...choice('Acompañar a Lobatos','equipo','En mi primera reunión con el kraal preparé una Caza para la Manada. Guardé una pista fácil para quien acababa de llegar.'),role:'Responsable de Lobatos'}
   ]};
@@ -514,8 +514,8 @@ function storyEvent(chapter,turn,legacyCargo){
    prompt:'Puedes iniciar otro paso de tu progreso. Elige uno distinto al que ya has comenzado.'};
  }
  if(slot==='transition'){
-  const [title,prompt,first,second,scene,alt]=transitions[chapter];
-  return {title,prompt,scene,backdrops:[alt,scene],...(chapter===0?{symbol:'Legado de la Manada',meaning:'Recuerdo acordado para acompañar el paso a Lobatos.'}:chapter===1?{symbol:'Pelaje Gris',meaning:'El pelaje gris marca mi despedida de la Manada antes de pasar a Rangers.'}:{}),choices:[
+  const [title,prompt,first,second,scene]=transitions[chapter];
+  return {title,prompt,scene,backdrops:[scene,scene],...(chapter===0?{symbol:'Legado de la Manada',meaning:'Recuerdo acordado para acompañar el paso a Lobatos.'}:chapter===1?{symbol:'Pelaje Gris',meaning:'El pelaje gris marca mi despedida de la Manada antes de pasar a Rangers.'}:{}),choices:[
    choice(first,'equipo',chapter===0?'Guardé el cuaderno que me dio la Manada para la primera Caza.':'En la despedida hablé de lo que compartí con mi grupo y de las ganas que tengo de empezar la siguiente etapa.'),
    choice(second,'cuidado',chapter===0?'La Manada me entregó la huella. Escuché sus recuerdos de la Colonia y pensé en los míos.':'Me llevé un compromiso concreto para la próxima etapa y lo apunté para no olvidarlo.')
   ]};
@@ -692,7 +692,7 @@ function render(focus=false){
  }));
  if(!met.length)el('friends').append(make('p','Aquí aparecerán las personas que conozcas en las actividades.'));
  const companions=isResponsible?[0,1,2]:event.social?(recent?[recent.selected.friend]:state.order).filter(id=>available.includes(id)):available.sort((a,b)=>points[b]-points[a]).slice(0,3);
- draw(branch,scene,year,isResponsible,showPennant,companions);
+ draw(branch,scene,year,isResponsible,showPennant,companions,isTransfer&&recent?recent.index:null);
  if(focus)el('heading').focus();
 }
 function openJournal(){
@@ -806,7 +806,12 @@ const palettes={
  camp:['#e8c494','#b29a7a','#54786b','#7b965e','#63998c'],
  night:['#354466','#55516b','#38465b','#465f53','#496477'],
  workshop:['#c68b66','#a57355','#725545','#7a674c','#619289'],
- village:['#e8bf9c','#bc997d','#886e62','#8b8b66','#63838b']
+ village:['#e8bf9c','#bc997d','#886e62','#8b8b66','#63838b'],
+ damPass:['#d4e4b7','#90ae98','#668e75','#759c63','#548f86'],
+ packPass:['#e8ac78','#b77873','#776157','#5d7651','#51766e'],
+ ridgePass:['#bad4df','#8da6b5','#5e768a','#78817d','#648d9a'],
+ lightPass:['#657797','#77849c','#515f79','#637968','#4d7587'],
+ clanPass:['#475362','#626878','#3c5a54','#53664e','#53687a']
 };
 function fir(x,y,size){
  rect(x-1,y-size,3,size+3,'#574d40');
@@ -851,7 +856,66 @@ function sprite(x,y,shirt,skin,hair,scale,hero=false,scarf=false){
  }
  ctx.restore();
 }
-function draw(branch,scene,year,isResponsible,showPennant,companions){
+function drawPassage(scene,water,pathChoice){
+ if(scene==='damPass'){
+  for(let y=103;y<180;y+=2){
+   const bank=209+Math.round(Math.sin(y/19)*9),right=303+Math.round(Math.sin(y/18)*6);
+   rect(bank-3,y,right-bank+5,2,'#b4b988');rect(bank,y,right-bank,2,water);
+   if(y%8===1){rect(bank+9,y,15,1,'#b0d1a7');rect(bank+42,y,22,1,'#8bbbb0')}
+  }
+  rect(207,122,91,5,'#5d5140');
+  for(let x=208;x<298;x+=5)rect(x,116,4,8,x%2?'#b88759':'#cb9e65');
+  for(const x of [214,239,264,290])rect(x,106,2,19,'#795b43');
+  rect(215,108,76,2,'#a17650');
+  for(const x of [210,224,279,287]){rect(x,157,2,9,'#496749');rect(x+1,158,5,1,'#96ac67')}
+  rect(235,152,36,4,'#755b41');rect(238,150,22,2,'#c29a62');
+ }else if(scene==='packPass'){
+  [[241,117,12],[272,120,14],[286,144,12],[268,163,14],[239,166,10],[219,147,10]].forEach(([x,y,w])=>{
+   rect(x,y,w,5,'#596353');rect(x+2,y-2,w-3,3,'#9b9d78');
+  });
+  rect(243,145,35,3,'#514c41');rect(248,141,25,5,'#714939');
+  rect(253,137,15,8,'#de7650');rect(257,132,9,10,'#ffc471');rect(261,128,3,11,'#ffec9a');
+  rect(251,126,2,2,'#eeb571');rect(268,122,2,2,'#df9f69');
+  for(const x of [82,101,229,290])fir(x,107,13);
+ }else if(scene==='ridgePass'){
+  shape([[6,82],[65,38],[85,54],[114,29],[148,59],[177,46],[212,73],[212,97],[6,97]],'#7e9aaa');
+  shape([[50,49],[65,38],[79,49],[68,47],[64,52],[61,46]],'#ebefdd');
+  shape([[97,45],[114,29],[134,47],[120,43],[113,49],[110,42]],'#ebefdd');
+  shape([[200,118],[226,104],[252,110],[286,101],[320,111],[320,180],[222,180],[237,151]],'#66767a');
+  for(const [x,y,w] of [[244,143,23],[246,137,19],[250,132,12],[253,127,7]]){
+   rect(x,y,w,5,'#4e616a');rect(x+2,y,w-4,2,'#b0bcad');
+  }
+  rect(275,114,2,31,'#645a53');rect(276,115,19,4,'#d7c58e');rect(269,123,7,3,'#d7c58e');
+ }else if(scene==='lightPass'){
+  for(let y=91;y<180;y+=2){
+   const bank=230+Math.round(Math.sin(y/20)*11);
+   rect(bank-4,y,324-bank,2,'#a0a388');rect(bank,y,320-bank,2,water);
+   if(y%8===1)rect(bank+11,y,26,1,'#94b7b1');
+  }
+  shape([[269,70],[320,55],[320,86]],'#c5b689');
+  rect(259,73,18,42,'#e8d2a4');rect(259,85,18,6,'#a65c58');rect(259,100,18,6,'#a65c58');
+  rect(256,67,24,7,'#4a505f');rect(263,68,12,4,'#fff0a1');rect(266,108,5,7,'#545259');
+  for(let y=129;y<180;y+=2){const edge=199+Math.floor((y-129)*.5);rect(edge,y,7,2,'#b8a376')}
+  rect(203,128,2,17,'#594e41');rect(205,128,11,3,'#d4bb82');
+ }else if(scene==='clanPass'){
+  for(const [x,y] of [[34,39],[65,26],[126,47],[183,25],[224,30],[285,21],[295,52]])rect(x,y,2,1,'#dbd0aa');
+  rect(217,90,81,39,'#775f50');rect(217,122,81,7,'#51534a');
+  shape([[209,91],[231,71],[283,71],[306,91]],'#514947');
+  rect(231,97,16,12,'#e7bf73');rect(232,102,14,1,'#906449');rect(238,98,1,10,'#906449');
+  rect(255,97,17,32,'#453a36');rect(258,99,11,23,'#d09960');rect(263,109,3,2,'#f3d288');
+  rect(279,98,10,8,'#e7bf73');rect(284,99,1,6,'#906449');
+  shape([[255,129],[272,129],[299,167],[228,167]],'#8b7959');
+  rect(207,121,2,19,'#53463a');rect(204,118,8,7,'#f3c572');rect(205,126,6,2,'#b07856');
+ }else return;
+ if(pathChoice!==null){
+  if(pathChoice===0){
+   rect(218,161,13,5,'#464a40');rect(220,158,9,4,'#dccc9a');rect(224,158,1,4,'#8f856e');
+  }else{
+   rect(213,161,13,5,'#464a40');rect(216,157,8,5,'#f1dab0');rect(217,159,5,1,'#b79e7a');
+  }
+ }
+}
+function draw(branch,scene,year,isResponsible,showPennant,companions,pathChoice=null){
  const [sky,far,hill,ground,water]=palettes[scene];
  let seed=93+state.chapter*139;
  const roll=n=>{seed=(1664525*seed+1013904223)>>>0;return (seed>>>12)%n};
@@ -929,10 +993,11 @@ function draw(branch,scene,year,isResponsible,showPennant,companions){
   rect(236,97,18,6,'#edc77f');rect(260,98,16,5,'#899673');rect(284,96,10,7,'#b56350');
   rect(154,55,47,24,'#6a5441');rect(157,58,41,18,'#d1a878');rect(169,65,21,2,'#805e47');
  }
+ drawPassage(scene,water,pathChoice);
  const step=state.turn;
  const size=isResponsible?1.64:.82+state.chapter*.15+(year-1)*.045;
  const adult=state.history.find(record=>record.turn===responsibilityTurn);
- const uniform=isResponsible?'#b18c66':branch.shirt;
+ const uniform=isResponsible?'#a1d9f6':branch.shirt;
  const children=isResponsible?(adult?.index===1?chapters[1].shirt:chapters[0].shirt):branch.shirt;
  const scarf=branchPromiseMade(state.chapter);
  const heroX=150,heroY=128,heroSkin='#e8b283';
