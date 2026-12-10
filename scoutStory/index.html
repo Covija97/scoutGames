@@ -52,6 +52,8 @@ header .controls{justify-self:end;flex-wrap:wrap;justify-content:flex-end;gap:7p
 .achievement-group{border-top:1px solid var(--line);padding:7px 0}.achievement-group summary{cursor:pointer;font:700 14px var(--pixel);color:var(--branch-color)}.achievement-group summary span{color:var(--muted);font:13px system-ui}.achievement-group .tokens{margin-top:7px}.tokens .locked{color:var(--muted);border-left-color:var(--line)}.tokens .locked canvas{opacity:.5;filter:saturate(.35)}.achievement-name small{display:block;color:var(--muted);font-size:11px}.locked-hint{margin:0 0 9px;color:var(--muted);font-size:13px}
 .memory-group{border-inline-start:4px solid var(--memory-color);padding:0 10px 0 12px;margin:12px 0 16px}
 .memory-group h3{margin:0 0 4px;color:var(--memory-color);font:800 16px var(--pixel)}
+
+.friend-changes{margin:0 0 7px;color:var(--muted);font-size:13px}.friend .friend-age{color:var(--paper)}.friend.is-away{background:#223129}
 </style></head>
 <body>
 <header><a class="back-button" href="../" aria-label="Volver a ScoutGames">Volver</a><div class="brand"><span class="brand-icon" aria-hidden="true">◆</span> Historias de Pañoleta</div><div class="controls"><button id="journalButton" class="secondary">Diario</button><button id="profileButton" class="secondary">Mi scout</button></div></header>
@@ -60,7 +62,7 @@ header .controls{justify-self:end;flex-wrap:wrap;justify-content:flex-end;gap:7p
 <ol class="route" id="route" aria-label="Ramas del juego"></ol>
 <div class="spread">
  <div class="left"><section class="scene" aria-label="Escenario"><div class="image"><canvas id="art" width="320" height="180" role="img"></canvas><div class="scene-tag" id="place"></div></div></section>
- <section class="souvenirs"><h2>Insignias y logros</h2><div id="tokens"></div></section><section class="souvenirs friendship"><h2>Amistades</h2><div class="friends" id="friends"></div></section></div>
+ <section class="souvenirs"><h2>Insignias y logros</h2><div id="tokens"></div></section><section class="souvenirs friendship"><h2>Amistades</h2><p id="friendChanges" class="friend-changes" hidden></p><div class="friends" id="friends"></div></section></div>
  <section class="story" aria-labelledby="heading"><div class="chapter" id="chapter"></div><div class="year-meter" id="yearMeter" aria-hidden="true"></div><div class="passport"><div><small>Edad</small><strong id="age"></strong></div><div><small>Personaje</small><strong id="player"></strong></div><div><small>Cargo</small><strong id="role"></strong></div></div><h2 id="heading" tabindex="-1"></h2><p id="prompt"></p><div id="options" class="choices"></div></section>
 </div>
 <footer>Juego narrativo inspirado en el <a href="https://scouts.es/publicaciones/programa-jovenes/" target="_blank" rel="noopener">Programa de Jóvenes de Scouts MSC</a>. Los cargos se asignan en la historia. En este juego cada rama dura tres años. El programa MSC contempla una etapa de Rutas más larga. <a href="https://scouts.es/wp-content/uploads/2021/11/documento-explicativo-simbolizacion-insigniasy-progreso_insignias_20.pdf" target="_blank" rel="noopener">Guía de insignias y simbología</a> · <a href="https://scouts.es/wp-content/uploads/2021/11/15_10_06-Documento-de-bases-del-Programa-de-Jovenes-ramas-GS.pdf" target="_blank" rel="noopener">Cargos por rama</a> · <a href="https://scouts.es/wp-content/uploads/2021/11/17_04_04-documento-de-bases-del-programa-de-jovenes-ruta.pdf" target="_blank" rel="noopener">Organización del Clan</a></footer>
@@ -192,12 +194,45 @@ const friends=[
    ['Preparar una señal con Inés','workshop','Me prestó su lápiz y acabamos dibujando una señal que podía leer toda la patrulla.'],
    ['Arreglar un banco con Inés','village','Nos turnamos con las herramientas. Inés me recordó que también puedo decir cuándo necesito una pausa.'],
    ['Acompañar a Inés a la reunión de barrio','village','Antes de entrar nos prometimos que, aunque cambie la rama, seguiremos sacando tiempo para vernos.']
-  ]}
+  ]},
+ {name:'Nora',color:'#e4a6ad',hair:'#443938',skin:'#e6b28a',choices:[
+  ['Escuchar a Nora junto al estanque','pond','Nora me enseñó a quedarme en silencio hasta oír a los pájaros entre los juncos.'],
+  ['Inventar un aullido con Nora','forest','Probé un aullido nuevo con Nora. Nos salió tan raro que toda la seisena quiso ensayarlo.'],
+  ['Marcar un punto de descanso con Nora','mountain','Nora encontró un lugar donde parar y juntos lo marcamos en el mapa.'],
+  ['Preparar la exposición con Nora','workshop','Nora me ayudó a elegir qué piezas contaban mejor la historia del proyecto.'],
+  ['Escuchar los planes de Nora para el año que viene','valley','Nora me contó en qué quería seguir trabajando. Le prometí preguntar cómo le iba cuando volviéramos al valle.']
+ ]},
+ {name:'Hugo',color:'#dfbd76',hair:'#79513b',skin:'#ad7758',choices:[
+  ['Buscar hojas con Hugo','forest','Hugo me enseñó una hoja que parecía una mano. Empezamos a buscar otras formas.'],
+  ['Preparar la merienda con Hugo','camp','Repartí la merienda con Hugo y guardamos dos raciones para quienes venían al final.'],
+  ['Probar una brújula con Hugo','mountain','Hugo y yo tardamos en ponernos de acuerdo sobre el norte. Lo celebramos cuando las dos agujas señalaron lo mismo.'],
+  ['Recorrer el paseo con Hugo','coast','Me quedé con Hugo al pie del faro hasta que se encendió la luz.'],
+  ['Volver al refugio con Hugo','mountain','Volví con Hugo al primer refugio que conocimos y encontré nuestra marca en el registro.']
+ ]},
+ {name:'Sam',color:'#baa8da',hair:'#47372b',skin:'#8e6049',choices:[
+  ['Inventar una canción con Sam','camp','Sam inventó el estribillo y yo añadí los gestos. Lo repetimos hasta que se sumó la madriguera.'],
+  ['Hacer un dibujo de la Caza con Sam','workshop','Sam me guardó un lápiz azul para dibujar el momento en que encontramos la última pista.'],
+  ['Escribir la crónica de la Aventura con Sam','night','Cuando releímos la crónica, Sam me señaló tres cosas que yo había olvidado.'],
+  ['Hablar con el barrio junto a Sam','village','Sam me animó a hacer la primera pregunta y luego me ayudó a ordenar las respuestas.'],
+  ['Preparar la despedida con Sam','night','Sam y yo repartimos el tiempo de la velada para que cada persona pudiera contar un recuerdo.']
+ ]}
 ];
+const friendNameOptions=[
+ ['Ada','Alba','Ane','Clara','Lara','Vera'],
+ ['Leo','Bruno','Gael','Iker','Nico','Teo'],
+ ['Inés','Irene','Laia','Luna','Mara','Vega'],
+ ['Nora','Aitana','Celia','Elia','Maia','Nerea'],
+ ['Hugo','Dani','Enzo','Mateo','Pablo','Saúl'],
+ ['Sam','Alexis','Ari','Cris','Noa','Sol']
+];
+const originalFriendNames=friends.map(friend=>friend.name);
 const friendshipFollowups=[
  [['Invitar a Ada a preparar la siguiente actividad','Ada me preguntó si podíamos traer nuestras ideas por separado y elegir una entre los dos.'],['Despedirme de Ada después de la reunión','Ada me dio una hoja doblada con un dibujo del lugar y la fecha.']],
  [['Volver a hablar con Leo','Le conté algo que me costaba. Leo se quedó conmigo hasta que pude terminar la frase.'],['Quedar con Leo para el próximo año','Antes de despedirnos, Leo y yo pusimos por escrito un plan para cuando volviéramos al grupo.']],
- [['Pedirle a Inés que me enseñe lo que está haciendo','Inés me dejó probar y, cuando se equivocó, me pidió que buscáramos una solución entre los dos.'],['Dejarle una nota a Inés','Le escribí lo que me había ayudado durante el año. Inés me respondió con una nota para mi cuaderno.']]
+ [['Pedirle a Inés que me enseñe lo que está haciendo','Inés me dejó probar y, cuando se equivocó, me pidió que buscáramos una solución entre los dos.'],['Dejarle una nota a Inés','Le escribí lo que me había ayudado durante el año. Inés me respondió con una nota para mi cuaderno.']],
+ [['Preparar una salida con Nora','Nora me pidió que eligiera la mitad del trayecto. Quedamos en enseñarnos uno de nuestros lugares favoritos.'],['Compartir un recuerdo con Nora','Le conté un momento que me había dado vergüenza. Nora me confió que había pasado por algo parecido.']],
+ [['Ayudar a Hugo con su tarea','Hugo se había quedado sin tiempo. Me senté con él y completamos la tarea antes de recoger.'],['Guardar un momento tranquilo con Hugo','Antes de despedirnos, Hugo y yo dimos una vuelta para hablar de cómo había ido el año.']],
+ [['Quedar con Sam para preparar una reunión','Sam trajo una libreta llena de ideas. Escogimos una que podíamos hacer entre los dos.'],['Preguntarle a Sam si quiere volver a hacer una salida','Sam apuntó una fecha y me pidió que esta vez eligiera yo el lugar.']]
 ];
 const friendshipMoments=[
  ['Un rato para conocernos','Acaba tu primer año en la rama. Antes de ir a casa puedes compartir un rato con alguien del grupo.'],
@@ -206,6 +241,24 @@ const friendshipMoments=[
 ];
 function friendshipLevel(points){
  return points>=7?'De toda la vida':points>=4?'De confianza':points>=2?'Amistad':points===1?'Primer encuentro':'Por conocer';
+}
+function scoutPosition(chapter,turn){return turn===responsibilityTurn?15:chapter*3+years[turn]-1}
+function friendStage(index,position){
+ const step=position+state.friendAges[index];
+ return {age:6+step,chapter:Math.floor(step/3),year:step>=0?step%3+1:0};
+}
+function activeFriends(chapter,turn){
+ const position=scoutPosition(chapter,turn);
+ return friends.map((_,index)=>index).filter(index=>friendStage(index,position).chapter===chapter);
+}
+function friendsAtEncounter(chapter,turn){
+ const active=activeFriends(chapter,turn);
+ const ranked=state.friendDraws[chapter][turn-9].filter(id=>active.includes(id));
+ const points=friendshipPoints();
+ const familiar=ranked.find(id=>points[id]>0&&points[id]===Math.max(...ranked.map(peer=>points[peer])));
+ if(familiar===undefined)return ranked.slice(0,2);
+ const other=ranked.find(id=>points[id]===0)??ranked.find(id=>id!==familiar);
+ return ranked.filter(id=>id===familiar||id===other);
 }
 function friendshipPoints(history=state.history){
  const points=friends.map(()=>0);
@@ -356,7 +409,7 @@ function shuffle(items){
  return copy;
 }
 function fresh(){
- return {version:5,notes:{},profile:{name:'Alex',scarf:'#785ca0',trim:'#f5d276'},chapter:0,turn:0,history:[],phase:'choose',
+ return {version:8,friendAges:shuffle([-2,-1,0,0,1,2]),friendNames:friendNameOptions.map(options=>options[Math.floor(Math.random()*options.length)]),friendDraws:chapters.map(()=>friendshipMoments.map(()=>shuffle(friends.map((_,i)=>i)))),notes:{},profile:{name:'Alex',scarf:'#785ca0',trim:'#f5d276'},chapter:0,turn:0,history:[],phase:'choose',
   encounters:chapters.map(()=>shuffle([0,1,2])),order:[]};
 }
 function load(){
@@ -365,20 +418,24 @@ function load(){
   const saved=JSON.parse(localStorage.getItem(key));
   if(!saved||!chapters[saved.chapter]||!Array.isArray(saved.history)||!['choose','result','end'].includes(saved.phase))return base;
   const profile={...base.profile,...saved.profile};
-  if([2,3,4,5].includes(saved.version)&&turnsFor(saved.chapter).includes(saved.turn)&&Array.isArray(saved.encounters)&&Array.isArray(saved.order)){
-   const current={...base,...saved,version:5,profile};
-   if(saved.version<4){
-    current.history=saved.history.map(record=>isCargoTurn(record.turn)?{...record,legacyCargo:true}:record);
-    if(isCargoTurn(saved.turn)&&saved.phase==='choose')current.order=[];
+  if([2,3,4,5,6,7,8].includes(saved.version)&&turnsFor(saved.chapter).includes(saved.turn)&&Array.isArray(saved.encounters)&&Array.isArray(saved.order)){
+   const current={...base,...saved,version:8,profile};
+   if(!Array.isArray(saved.friendNames)||saved.friendNames.length!==friends.length){
+    current.friendNames=saved.history.length?originalFriendNames.slice():base.friendNames;
+   }
+   if(saved.version<8){
+    current.history=saved.history.map(record=>({...record,legacyPeers:true,
+     ...(saved.version<4&&isCargoTurn(record.turn)?{legacyCargo:true}:{})}));
+    if(saved.phase==='choose'&&(saved.turn>=9&&saved.turn<=11||saved.version<4&&isCargoTurn(saved.turn)))current.order=[];
    }
    return saved.phase==='end'&&saved.turn!==responsibilityTurn?
     {...current,chapter:chapters.length-1,turn:responsibilityTurn,phase:'choose',order:[]}:current;
   }
   if(chapters[saved.chapter].moments[saved.step]){
    const ended=saved.phase==='end';
-   return {...base,chapter:ended?chapters.length-1:saved.chapter,phase:ended?'choose':saved.phase,turn:ended?responsibilityTurn:timeline.indexOf(saved.step),profile,
+   return {...base,friendNames:saved.history.length?originalFriendNames.slice():base.friendNames,chapter:ended?chapters.length-1:saved.chapter,phase:ended?'choose':saved.phase,turn:ended?responsibilityTurn:timeline.indexOf(saved.step),profile,
     history:saved.history.filter(item=>chapters[item.chapter]?.moments[item.step]?.choices[item.index])
-     .map(item=>({chapter:item.chapter,turn:timeline.indexOf(item.step),index:item.index}))};
+     .map(item=>({chapter:item.chapter,turn:timeline.indexOf(item.step),index:item.index,legacyPeers:true}))};
   }
  }catch{}
  return base;
@@ -391,7 +448,21 @@ function button(label,style,activate){
 function make(tag,text,className){
  const node=document.createElement(tag);node.textContent=text;if(className)node.className=className;return node;
 }
-function getEvent(chapter,turn,legacyCargo=false){
+function friendName(index){return state.friendNames[index]}
+function getEvent(chapter,turn,legacyCargo=false,legacyPeers=false){
+ const event=storyEvent(chapter,turn,legacyCargo);
+ const active=event.social||legacyPeers||turn===responsibilityTurn?null:activeFriends(chapter,turn);
+ const cast=[[0,2,3],[1,4],[5]];
+ const rename=text=>text.replace(/\b(Ada|Leo|Inés|Nora|Hugo|Sam)\b/g,name=>{
+  const id=originalFriendNames.indexOf(name);
+  if(!active||active.includes(id))return friendName(id);
+  const sameGroup=cast.find(group=>group.includes(id));
+  return friendName(active.find(peer=>sameGroup.includes(peer))??active[0]);
+ });
+ return {...event,title:rename(event.title),prompt:rename(event.prompt),
+  choices:event.choices.map(option=>({...option,label:rename(option.label),outcome:rename(option.outcome)}))};
+}
+function storyEvent(chapter,turn,legacyCargo){
  if(turn===responsibilityTurn){
   return {title:'Mi primer día como responsable',prompt:'Al despedirte de Rutas, el kraal te invita a acompañar una rama. Irás con el equipo de responsables y con la formación que necesites. ¿Dónde quieres dar el primer paso?',scene:'workshop',backdrops:['pond','forest'],choices:[
    {...choice('Acompañar a Castores','cuidado','Volví al estanque con el kraal. Me senté junto a alguien que acababa de llegar y le pregunté si quería construir el dique conmigo.'),role:'Responsable de Castores'},
@@ -418,7 +489,7 @@ function getEvent(chapter,turn,legacyCargo=false){
    choice('Preguntar a quienes participan','cuidado','Reservé tiempo para escuchar a quienes participan en el proyecto. Quiero saber qué está funcionando desde su punto de vista.'),
    choice('Fijar un objetivo para el próximo mes','iniciativa','Anoté qué quiero conseguir este mes y cuándo volveré a revisar mi proyecto.')
   ]};
-  const progress=getEvent(chapter,timeline.indexOf(2));
+  const progress=storyEvent(chapter,timeline.indexOf(2));
   return {...progress,title:['Otro consejo de Glaux','Otro Territorio','Un nuevo rumbo lateral','Otro proyecto vocacional'][chapter],
    prompt:'Puedes iniciar otro paso de tu progreso. Elige uno distinto al que ya has comenzado.'};
  }
@@ -437,8 +508,8 @@ function getEvent(chapter,turn,legacyCargo=false){
    ...choice(role,i?'cuidado':'equipo',i?'Acordé quién me ayudaría y guardé una nota para revisar lo hablado al final del año.':'Repartí las primeras tareas con mi grupo y acordamos cuándo revisarlas.'),role
   }))};
 }
-function entry({chapter,turn,index,legacyCargo}){
- const event=getEvent(chapter,turn,legacyCargo);
+function entry({chapter,turn,index,legacyCargo,legacyPeers}){
+ const event=getEvent(chapter,turn,legacyCargo,legacyPeers);
  return {branch:chapters[chapter],chapter,turn,year:years[turn],event,selected:event.choices[index],index};
 }
 function decide(index){
@@ -502,10 +573,14 @@ function render(focus=false){
  const event=recent?.event||getEvent(state.chapter,state.turn);
  const finalChoice=isResponsible&&state.phase==='end'?state.history.at(-1):null;
  const scene=recent||finalChoice?event.backdrops[(recent||finalChoice).index]||event.scene:event.scene;
- const holdsPennant=Boolean(recent)&&timeline[state.turn]===0;
+ const position=scoutPosition(state.chapter,state.turn);
+ const available=activeFriends(state.chapter,state.turn);
+ const role=state.history.map(entry).findLast(record=>record.chapter===state.chapter&&record.year===year&&isCargoTurn(record.turn));
+ const pennantRoles=['Madera','Seisenero','Guía de patrulla','Guía de equipo','Coordinación del clan'];
+ const showPennant=!isResponsible&&role?.selected.role===pennantRoles[state.chapter];
  if(state.phase==='choose'&&!state.order.length){
   const used=state.chapter<4&&(state.turn===secondProgressTurn||isExtraProgress(state.turn))?completedProgress(state.chapter,state.turn):new Set();
-  state.order=shuffle(event.choices.map((_,i)=>i).filter(i=>!used.has(i)));save();
+  state.order=event.social?friendsAtEncounter(state.chapter,state.turn):shuffle(event.choices.map((_,i)=>i).filter(i=>!used.has(i)));save();
  }
  document.documentElement.style.setProperty('--accent',branch.shirt);
  el('route').replaceChildren(...chapters.map((item,index)=>{
@@ -515,10 +590,9 @@ function render(focus=false){
   return li;
  }));
  el('place').textContent=sceneNames[scene];
- el('art').setAttribute('aria-label',sceneNames[scene]+' en pixel art, '+(isResponsible?'durante tu primer día en el kraal':'con tu scout vestido de '+branch.name+(holdsPennant?' sosteniendo el banderín triangular de la rama':'')));
+ el('art').setAttribute('aria-label',sceneNames[scene]+' en pixel art, '+(isResponsible?'durante tu primer día en el kraal':'con tu scout vestido de '+branch.name+(showPennant?' junto al banderín triangular de la rama':'')));
  el('chapter').textContent=isResponsible?'PASO A RESPONSABLE':branch.name.toUpperCase()+' · '+(isTransfer?'PASO DE RAMA':'AÑO '+year+' DE 3');
  el('yearMeter').replaceChildren(...[1,2,3].map(value=>make('span','',value<=year?'filled':'')));
- const role=state.history.map(entry).findLast(record=>record.chapter===state.chapter&&record.year===year&&isCargoTurn(record.turn));
  el('role').textContent=isResponsible?(recent?.selected.role||(finalChoice?entry(finalChoice).selected.role:'En transición al kraal')):role?role.selected.role||'Sin cargo':'Por acordar';
  el('age').textContent=(isResponsible?21:5+state.chapter*3+year)+' años';
  el('player').textContent=state.profile.name;
@@ -529,7 +603,7 @@ function render(focus=false){
   state.order.forEach(index=>{
    const option=event.choices[index];
    const control=button(option.label,'choice',()=>decide(index));
-   control.append(make('small',option.detail||(event.social?friendshipLevel(points[option.friend]):traits[option.trait])));options.append(control);
+   control.append(make('small',option.detail||(event.social?friendStage(option.friend,position).age+' años · '+friendshipLevel(points[option.friend]):traits[option.trait])));options.append(control);
   });
   if(isExtraProgress(state.turn)){
    options.append(button('Continuar al tercer año','secondary',()=>{
@@ -550,7 +624,7 @@ function render(focus=false){
   }
   if(recent.selected.friend!==undefined){
    const friend=recent.selected.friend;
-   box.append(make('p',friends[friend].name+' · '+friendshipLevel(points[friend]),'friend-update'));
+   box.append(make('p',friendName(friend)+' · '+friendshipLevel(points[friend]),'friend-update'));
    const milestone={1:'Ahora ya os conocéis.',2:'Acordáis volver a buscaros en la próxima actividad.',4:'Sabéis que podéis contar el uno con el otro.',7:'Decidís mantener el contacto aunque cambiéis de rama.'}[points[friend]];
    if(milestone)box.append(make('p',milestone));
   }
@@ -569,18 +643,33 @@ function render(focus=false){
   state.history.forEach(record=>counts[entry(record).selected.trait]++);
   const themes=Object.keys(counts).filter(t=>counts[t]===Math.max(...Object.values(counts))).map(t=>traits[t].toLowerCase());
   el('heading').textContent='La historia de '+state.profile.name;
-  const closest=friends.filter((_,index)=>points[index]>0&&points[index]===Math.max(...points)).map(friend=>friend.name);
+  const closest=state.friendNames.filter((_,index)=>points[index]>0&&points[index]===Math.max(...points));
   const adult=entry(finalChoice).selected.role;
   el('prompt').textContent='He recorrido las cinco ramas y hoy empiezo como '+adult.toLowerCase()+'. En mi camino me acompañaron '+themes.join(' y ')+(closest.length?'. Me llevo la amistad de '+closest.join(' y '):'')+'. Ahora me toca hacer sitio para quien llega por primera vez.';
   options.append(button('Leer el diario','primary',openJournal));
  }
  renderAchievements();
- el('friends').replaceChildren(...friends.map(({name,color},index)=>{
-  const card=make('div','','friend');card.style.setProperty('--friend',color);
+ const met=friends.map((friend,index)=>({friend,index})).filter(({index})=>points[index]>0).sort((a,b)=>points[b.index]-points[a.index]);
+ const changes=[];
+ if([0,3,6].includes(state.turn)&&position>0){
+  const joined=met.filter(({index})=>available.includes(index)&&friendStage(index,position-1).chapter!==state.chapter);
+  const left=met.filter(({index})=>friendStage(index,position).chapter>state.chapter&&friendStage(index,position-1).chapter===state.chapter);
+  if(joined.length)changes.push('Entran en tu rama: '+joined.map(({index})=>friendName(index)).join(', ')+'.');
+  if(left.length)changes.push('Pasan de rama: '+left.map(({index})=>friendName(index)).join(', ')+'.');
+ }
+ const changeNotice=el('friendChanges');changeNotice.hidden=changes.length===0;changeNotice.textContent=changes.join(' ');
+ el('friends').replaceChildren(...met.map(({friend:{color},index})=>{
+  const name=friendName(index),stage=friendStage(index,position),sameBranch=!isResponsible&&stage.chapter===state.chapter;
+  const branch=chapters[stage.chapter];
+  const where=sameBranch?(stage.year===1?'Entra en tu rama este año':stage.year===3?'Último año en tu rama':'En tu rama'):
+   branch?branch.name+' · Año '+stage.year:stage.chapter<0?'Aún no ha entrado al grupo':'Terminó Rutas';
+  const card=make('div','',sameBranch?'friend':'friend is-away');card.style.setProperty('--friend',color);
   const meter=document.createElement('meter');meter.max=7;meter.value=Math.min(points[index],7);meter.setAttribute('aria-label','Progreso de amistad con '+name);
-  card.append(make('strong',name),make('small',friendshipLevel(points[index])),meter);return card;
+  card.append(make('strong',name),make('small',stage.age+' años · '+where,'friend-age'),make('small',friendshipLevel(points[index])),meter);return card;
  }));
- draw(branch,scene,year,isResponsible,holdsPennant);
+ if(!met.length)el('friends').append(make('p','Aquí aparecerán las personas que conozcas en las actividades.'));
+ const companions=isResponsible?[0,1,2]:event.social?(recent?[recent.selected.friend]:state.order):available.sort((a,b)=>points[b]-points[a]).slice(0,3);
+ draw(branch,scene,year,isResponsible,showPennant,companions);
  if(focus)el('heading').focus();
 }
 function openJournal(){
@@ -717,10 +806,9 @@ function drawPennant(color,emblem){
  ctx.fillStyle=emblem==='wolf'?'#573e30':'#fff0d3';
  paintEmblem(ctx,emblem,left+3,top+Math.floor((height-badgePatterns[emblem].length)/2));
 }
-function sprite(x,y,shirt,skin,hair,scale,hero=false,pennant=null,scarf=false){
+function sprite(x,y,shirt,skin,hair,scale,hero=false,scarf=false){
  ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);x=0;y=0;const size=8;
  rect(x-5,y+size+11,15,2,'#496853');
- if(pennant)drawPennant(shirt,pennant);
  rect(x-2,y,9,7,hair);rect(x-1,y+2,7,5,skin);rect(x+4,y+3,1,1,'#3c322e');
  rect(x-4,y+7,13,size,'#263f35');rect(x-3,y+7,11,size-1,shirt);
  for(let row=0;scarf&&row<4;row++){
@@ -729,11 +817,6 @@ function sprite(x,y,shirt,skin,hair,scale,hero=false,pennant=null,scarf=false){
   if(width>2)rect(left+1,top,width-2,1,state.profile.scarf);
  }
  rect(x-1,y+7+size,2,4,'#423934');rect(x+4,y+7+size,2,4,'#423934');
- if(pennant){
-  rect(x+7,y+8,2,3,shirt);
-  rect(x+9,y+9,3,2,skin);
-  rect(x+11,y+8,2,3,skin);
- }
  if(hero){
   const worn=state.history.map(entry).filter(({chapter,event,selected})=>{
    const label=symbolFor(event,selected);
@@ -744,7 +827,7 @@ function sprite(x,y,shirt,skin,hair,scale,hero=false,pennant=null,scarf=false){
  }
  ctx.restore();
 }
-function draw(branch,scene,year,isResponsible,holdsPennant){
+function draw(branch,scene,year,isResponsible,showPennant,companions){
  const [sky,far,hill,ground,water]=palettes[scene];
  let seed=93+state.chapter*139;
  const roll=n=>{seed=(1664525*seed+1013904223)>>>0;return (seed>>>12)%n};
@@ -828,10 +911,23 @@ function draw(branch,scene,year,isResponsible,holdsPennant){
  const uniform=isResponsible?'#b18c66':branch.shirt;
  const children=isResponsible?(adult?.index===1?chapters[1].shirt:chapters[0].shirt):branch.shirt;
  const scarf=promiseMade();
- sprite(147+step*2,128,uniform,'#e8b283','#584436',size,true,holdsPennant?pennantEmblems[state.chapter]:null,scarf);
- [[85+step*2,119],[116,147],[193,140]].forEach(([x,y],index)=>{
-  const friend=friends[index];
-  if(scene!=='coast'||index<2)sprite(x,y,children,friend.skin,friend.hair,isResponsible?.86:size+(index-1)*.05,false,null,scarf&&!isResponsible);
+ const heroX=147+step*2,heroY=128;
+ if(showPennant){
+  ctx.save();
+  ctx.translate(Math.round(heroX+9*size),Math.round(heroY+4*size));
+  ctx.scale(size,size);
+  rect(8,15,8,2,'#496853');
+  drawPennant(branch.shirt,pennantEmblems[state.chapter]);
+  ctx.restore();
+ }
+ sprite(heroX,heroY,uniform,'#e8b283','#584436',size,true,scarf);
+ const positions=[[85+step*2,119],[116,147],[193,140]];
+ companions.forEach((friendId,index)=>{
+  const [x,y]=positions[index];
+  const friend=friends[friendId];
+  const friendYear=friendStage(friendId,scoutPosition(state.chapter,state.turn)).year;
+  const friendSize=isResponsible?.86:.82+state.chapter*.15+(friendYear-1)*.045;
+  if(scene!=='coast'||index<2)sprite(x,y,children,friend.skin,friend.hair,friendSize,false,scarf&&!isResponsible);
  });
 }
 render();
