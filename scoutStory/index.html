@@ -59,7 +59,7 @@ header .controls{justify-self:end;flex-wrap:wrap;justify-content:flex-end;gap:7p
  <section class="souvenirs"><h2>Insignias y compromisos</h2><ul class="tokens" id="tokens"></ul></section><section class="souvenirs friendship"><h2>Amistades</h2><div class="friends" id="friends"></div></section></div>
  <section class="story" aria-labelledby="heading"><div class="chapter" id="chapter"></div><div class="year-meter" id="yearMeter" aria-hidden="true"></div><div class="passport"><div><small>Edad</small><strong id="age"></strong></div><div><small>Personaje</small><strong id="player"></strong></div><div><small>Cargo</small><strong id="role"></strong></div></div><h2 id="heading" tabindex="-1"></h2><p id="prompt"></p><div id="options" class="choices"></div></section>
 </div>
-<footer>Juego narrativo inspirado en el <a href="https://scouts.es/publicaciones/programa-jovenes/" target="_blank" rel="noopener">Programa de Jóvenes de Scouts MSC</a>. Los cargos se asignan en la historia. En este juego cada rama dura tres años. El programa MSC contempla una etapa de Rutas más larga. <a href="https://scouts.es/wp-content/uploads/2021/11/documento-explicativo-simbolizacion-insigniasy-progreso_insignias_20.pdf" target="_blank" rel="noopener">Guía de insignias y simbología</a></footer>
+<footer>Juego narrativo inspirado en el <a href="https://scouts.es/publicaciones/programa-jovenes/" target="_blank" rel="noopener">Programa de Jóvenes de Scouts MSC</a>. Los cargos se asignan en la historia. En este juego cada rama dura tres años. El programa MSC contempla una etapa de Rutas más larga. <a href="https://scouts.es/wp-content/uploads/2021/11/documento-explicativo-simbolizacion-insigniasy-progreso_insignias_20.pdf" target="_blank" rel="noopener">Guía de insignias y simbología</a> · <a href="https://scouts.es/wp-content/uploads/2021/11/15_10_06-Documento-de-bases-del-Programa-de-Jovenes-ramas-GS.pdf" target="_blank" rel="noopener">Cargos por rama</a> · <a href="https://scouts.es/wp-content/uploads/2021/11/17_04_04-documento-de-bases-del-programa-de-jovenes-ruta.pdf" target="_blank" rel="noopener">Organización del Clan</a></footer>
 </main>
 <dialog id="profile"><form id="profileForm"><h2>Mi scout</h2><label>Nombre del personaje<input id="name" maxlength="24" required></label><div class="colors"><label>Pañoleta principal<input id="scarf" type="color"></label><label>Pañoleta secundaria<input id="trim" type="color"></label></div><div class="controls"><button class="secondary" type="button" id="reset">Nueva historia</button><button class="secondary" type="button" id="cancel">Cancelar</button><button class="primary">Guardar</button></div></form></dialog>
 <dialog id="diary"><h2 id="diaryTitle">Mi diario</h2><div id="memories"></div><form method="dialog"><button class="secondary">Cerrar</button></form></dialog>
@@ -192,7 +192,7 @@ function friendshipPoints(history=state.history){
  return points;
 }
 const groupNames=['madriguera','seisena','patrulla','equipo','clan'];
-const roles=[
+const legacyRoles=[
  [['Material de la madriguera','Bienvenida de la madriguera'],['Cuidado del estanque','Diario de la Colonia'],['Material del Dique','Acogida de nuevos castores']],
  [['Material de la seisena','Cronista de la seisena'],['Subseisenero','Material de la Manada'],['Seisenero','Subseisenero']],
  [['Reportero de patrulla','Intendente de patrulla'],['Subguía de patrulla','Secretario de patrulla'],['Guía de patrulla','Subguía de patrulla']],
@@ -240,6 +240,88 @@ const extraProgress=[
  ],[]
 ];
 extraProgress.forEach((options,index)=>chapters[index].moments[2].choices.push(...options));
+
+const roleTasks={
+ 'Madera':'Coordinar la madriguera y trasladar lo que necesite al kraal.',
+ 'Submadera':'Apoyar a Madera y ayudar a coordinar la madriguera.',
+ 'Seisenero':'Coordinar la seisena y representarla en el Consejo de Seiseneros.',
+ 'Subseisenero':'Apoyar al seisenero y cubrir su ausencia.',
+ 'Reportero de patrulla':'Recoger fotos y relatos de la Aventura para compartirlos con la Tropa.',
+ 'Cocinero de patrulla':'Planificar el menú y organizar los turnos de cocina.',
+ 'Sanitario de patrulla':'Revisar el botiquín junto a la persona responsable.',
+ 'Intendente de patrulla':'Organizar las provisiones y el equipo común.',
+ 'Secretario de patrulla':'Anotar los acuerdos y repartir el acta.',
+ 'Tesorero de patrulla':'Llevar las cuentas de los proyectos con el acompañamiento del kraal.',
+ 'Guía de patrulla':'Coordinar la Patrulla y representar sus acuerdos.',
+ 'Subguía de patrulla':'Ayudar a Guía y coordinar la Patrulla cuando haga falta.',
+ 'Guía de equipo':'Coordinar al Equipo y llevar sus propuestas a la Avanzada.',
+ 'Subguía de equipo':'Apoyar a Guía y preparar el relevo de las tareas.',
+ 'Secretario de equipo':'Recoger los acuerdos y plazos de las Descubiertas.',
+ 'Tesorero de equipo':'Llevar el presupuesto y revisar gastos con el Equipo.',
+ 'Sanitario de equipo':'Coordinar el botiquín con el kraal y repasar las necesidades para las salidas.',
+ 'Responsable de material':'Revisar y organizar el material común del Equipo.',
+ 'Coordinación del clan':'Convocar reuniones y representar al Clan ante su entidad.'
+};
+const patrolRoles=[
+ ['Reportero de patrulla','Cocinero de patrulla','Sanitario de patrulla'],
+ ['Intendente de patrulla','Secretario de patrulla','Tesorero de patrulla'],
+ ['Guía de patrulla','Subguía de patrulla','Intendente de patrulla']
+];
+const pioneerRoles=[
+ ['Secretario de equipo','Responsable de material','Sanitario de equipo'],
+ ['Tesorero de equipo','Secretario de equipo','Subguía de equipo'],
+ ['Guía de equipo','Subguía de equipo','Tesorero de equipo']
+];
+function responsibilityChoice(label,outcome,role,detail=roleTasks[role]){
+ return {...choice(label,'equipo',outcome),role,detail};
+}
+function roleMeeting(chapter,year,draw){
+ const scene=roleEncounters[draw].scenes[0];
+ const backdrops=[roleEncounters[draw].scenes[1],scene,scene];
+ const makeMeeting=(title,prompt,choices)=>({title,prompt,scene,backdrops,choices});
+ if(chapter===0){
+  if(year<3)return makeMeeting('Preparar el Dique','Madera y Submadera son castores que ya conocen bien la rama. En vuestra madriguera los cargos los llevan castores de tercer año. ¿En qué te apetece ayudar hoy?',[
+   responsibilityChoice('Ayudar a recoger el material','Madera te pide que juntes las ramas con otra persona. Al acabar las dejáis preparadas para el siguiente Dique.',null,'Tarea de la actividad.'),
+   responsibilityChoice('Acompañar a quien acaba de llegar','Submadera os enseña dónde dejar los cuadernos. Luego explicas el juego a quien nunca lo ha hecho.',null,'Tarea de la actividad.')
+  ]);
+  return makeMeeting('Madera y Submadera','Como ya conoces bien la Colonia, el kraal escucha a la madriguera antes de confirmar el reparto. ¿Qué estás dispuesto a asumir?',[
+   responsibilityChoice('Ofrecerme como Madera','Tras escuchar a la madriguera, el kraal confirma que serás Madera. Tu primera tarea será llevar una propuesta del grupo al Consejo de Madrigueras.','Madera'),
+   responsibilityChoice('Ofrecerme como Submadera','La madriguera propone a Ada como Madera y el kraal confirma que tú le apoyarás como Submadera.','Submadera'),
+   responsibilityChoice('Ceder el turno a otros castores','El kraal confirma el reparto con otras dos personas. Tú ayudas a preparar la próxima actividad de la madriguera.',null,'Participar en la madriguera sin cargo.')
+  ]);
+ }
+ if(chapter===1){
+  if(year===1)return makeMeeting('Mi primera tarea en la Caza','Tu seisena ya tiene seisenero y subseisenero, elegidos en su Consejo. Durante esta Caza os repartís tareas puntuales.',[
+   responsibilityChoice('Preparar las pistas','El seisenero reúne las pistas de cada persona y tú compruebas que ninguna quede escondida fuera del claro.',null,'Tarea puntual de la Caza.'),
+   responsibilityChoice('Cuidar el material de la Caza','La subseisenera te enseña la lista de material y la revisáis juntos al volver.',null,'Tarea puntual de la Caza.')
+  ]);
+  const other=year===2?'Ada':'Leo';
+  const ballot=draw===0?['cuatro votos frente a dos',true]:draw===1?['cuatro votos frente a dos',false]:['tres votos para cada candidatura',false];
+  const result=ballot[1]?
+   responsibilityChoice('Presentarme a seisenero','Tu seisena te elige seisenero por '+ballot[0]+'. En el Consejo de Seiseneros representarás los acuerdos de todos.','Seisenero'):
+   responsibilityChoice('Presentarme a seisenero',draw===2?'Con '+ballot[0]+', el Consejo vuelve a conversar y acuerda que '+other+' coordine la seisena. Después te propone como subseisenero y el grupo lo confirma.':'La seisena elige a '+other+' por '+ballot[0]+'. En una decisión aparte, el Consejo te elige subseisenero para acompañarle.','Subseisenero');
+  return makeMeeting('Elección en el Consejo de Seisena','La seisena elige a quien la representa y después decide quién le apoya. '+other+' ya se ha presentado. Puedes presentar tu candidatura o votar sin optar al cargo.',[
+   result,
+   responsibilityChoice('Ofrecerme como subseisenero','La seisena elige a '+other+' como seisenero y luego vota a favor de que tú le apoyes.','Subseisenero'),
+   responsibilityChoice('Votar a '+other,'El Consejo elige a '+other+' y luego cubre el puesto de subseisenero. Tú propones una pista para la siguiente Caza.',null,'Participar en la elección sin presentarte.')
+  ]);
+ }
+ if(chapter===2||chapter===3){
+  const patrol=chapter===2,group=patrol?'Patrulla':'Equipo',available=patrol?patrolRoles:pioneerRoles;
+  const previous=state.history.filter(r=>r.chapter===chapter&&years[r.turn]<year&&isCargoTurn(r.turn))
+   .map(record=>entry(record).selected.role);
+  const candidates=available[year-1].filter(role=>!previous.includes(role));
+  return makeMeeting('Acuerdo en el Consejo de '+group,patrol?
+   'Cada año la Patrulla revisa sus cargos y te anima a asumir una responsabilidad nueva. Propón un cargo de los que quedan por cubrir para acordarlo juntos.':
+   'El Equipo necesita guía, subguía, secretaría y tesorería, además de las tareas que pida cada Descubierta. Propón un cargo para acordar el reparto en Consejo.',
+   candidates.map(role=>responsibilityChoice('Proponer '+role,'El Consejo escucha tu propuesta y confirma el reparto. La persona saliente te explica los acuerdos pendientes antes de entregar el cargo.',role)));
+ }
+ return makeMeeting('Acuerdo al preparar la Carta de Clan','El Clan organiza su curso y decide quién asumirá la coordinación anual. El resto del trabajo se reparte según los proyectos que habéis acordado.',[
+  responsibilityChoice('Ofrecerme para coordinar el clan','El Clan escucha tu propuesta y acuerda en la reunión que asumas la coordinación este curso. Junto al animador anotáis cuándo revisar cómo va el reparto.','Coordinación del clan'),
+  responsibilityChoice('Apoyar el proyecto sin coordinar','El Clan acuerda que Inés asuma la coordinación. Tú te comprometes a una tarea concreta de vuestro proyecto y anotáis cuándo revisarla.',null,'Colaborar en un proyecto con una tarea acordada.')
+ ]);
+}
+function isCargoTurn(turn){return typeof timeline[turn]==='string'&&timeline[turn].startsWith('cargo')}
 const key='scout-story-1';
 const el=id=>document.getElementById(id);
 
@@ -251,7 +333,7 @@ function shuffle(items){
  return copy;
 }
 function fresh(){
- return {version:3,notes:{},profile:{name:'Alex',scarf:'#785ca0',trim:'#f5d276'},chapter:0,turn:0,history:[],phase:'choose',
+ return {version:4,notes:{},profile:{name:'Alex',scarf:'#785ca0',trim:'#f5d276'},chapter:0,turn:0,history:[],phase:'choose',
   encounters:chapters.map(()=>shuffle([0,1,2])),order:[]};
 }
 function load(){
@@ -260,8 +342,12 @@ function load(){
   const saved=JSON.parse(localStorage.getItem(key));
   if(!saved||!chapters[saved.chapter]||!Array.isArray(saved.history)||!['choose','result','end'].includes(saved.phase))return base;
   const profile={...base.profile,...saved.profile};
-  if((saved.version===2||saved.version===3)&&turnsFor(saved.chapter).includes(saved.turn)&&Array.isArray(saved.encounters)&&Array.isArray(saved.order)){
-   const current={...base,...saved,version:3,profile};
+  if([2,3,4].includes(saved.version)&&turnsFor(saved.chapter).includes(saved.turn)&&Array.isArray(saved.encounters)&&Array.isArray(saved.order)){
+   const current={...base,...saved,version:4,profile};
+   if(saved.version<4){
+    current.history=saved.history.map(record=>isCargoTurn(record.turn)?{...record,legacyCargo:true}:record);
+    if(isCargoTurn(saved.turn)&&saved.phase==='choose')current.order=[];
+   }
    return saved.phase==='end'&&saved.turn!==responsibilityTurn?
     {...current,chapter:chapters.length-1,turn:responsibilityTurn,phase:'choose',order:[]}:current;
   }
@@ -282,7 +368,7 @@ function button(label,style,activate){
 function make(tag,text,className){
  const node=document.createElement(tag);node.textContent=text;if(className)node.className=className;return node;
 }
-function getEvent(chapter,turn){
+function getEvent(chapter,turn,legacyCargo=false){
  if(turn===responsibilityTurn){
   return {title:'Mi primer día como responsable',prompt:'Al despedirte de Rutas, el kraal te invita a acompañar una rama. Irás con el equipo de responsables y con la formación que necesites. ¿Dónde quieres dar el primer paso?',scene:'workshop',backdrops:['pond','forest'],choices:[
    {...choice('Acompañar a Castores','cuidado','Vuelves al estanque con el kraal. Te sientas junto a alguien que acaba de llegar y le preguntas si quiere ayudar a construir el dique.'),role:'Responsable de Castores'},
@@ -319,15 +405,17 @@ function getEvent(chapter,turn){
    choice(second,'cuidado',chapter===0?'La Manada te entrega la huella y te cuenta qué recuerda de su paso por la Colonia.':'Te llevas un compromiso concreto para el siguiente tramo del camino.')
   ]};
  }
- const year=years[turn],encounter=roleEncounters[state.encounters[chapter][year-1]];
+ const year=years[turn],draw=state.encounters[chapter][year-1];
+ if(!legacyCargo)return roleMeeting(chapter,year,draw);
+ const encounter=roleEncounters[draw];
  return {title:encounter.title,prompt:encounter.lead+' Elige tu cargo '+(chapter>=3?'en el ':'en la ')+groupNames[chapter]+'.',scene:encounter.scenes[0],
-  backdrops:[encounter.scenes[1],encounter.scenes[0]],choices:roles[chapter][year-1].map((role,i)=>({
+  backdrops:[encounter.scenes[1],encounter.scenes[0]],choices:legacyRoles[chapter][year-1].map((role,i)=>({
    ...choice(role,i?'cuidado':'equipo',i?'Acordáis quién te ayudará y guardáis una nota para recuperar lo hablado al final del año.':'Te repartes las primeras tareas con el grupo y fijáis un momento para revisarlas.'),role
   }))};
 }
-function entry({chapter,turn,index}){
- const event=getEvent(chapter,turn);
- return {branch:chapters[chapter],chapter,year:years[turn],event,selected:event.choices[index],index};
+function entry({chapter,turn,index,legacyCargo}){
+ const event=getEvent(chapter,turn,legacyCargo);
+ return {branch:chapters[chapter],chapter,turn,year:years[turn],event,selected:event.choices[index],index};
 }
 function decide(index){
  if(state.phase!=='choose'||!state.order.includes(index))return;
@@ -348,11 +436,12 @@ function advance(){
 }
 function symbolFor(event,selected){return selected.symbol||event.symbol}
 function render(focus=false){
- const branch=chapters[state.chapter],event=getEvent(state.chapter,state.turn),year=years[state.turn];
+ const branch=chapters[state.chapter],year=years[state.turn];
  const isTransfer=timeline[state.turn]==='transition';
  const isResponsible=state.turn===responsibilityTurn;
  const points=friendshipPoints();
  const recent=state.phase==='result'?entry(state.history.at(-1)):null;
+ const event=recent?.event||getEvent(state.chapter,state.turn);
  const finalChoice=isResponsible&&state.phase==='end'?state.history.at(-1):null;
  const scene=recent||finalChoice?event.backdrops[(recent||finalChoice).index]||event.scene:event.scene;
  if(state.phase==='choose'&&!state.order.length){
@@ -370,8 +459,8 @@ function render(focus=false){
  el('art').setAttribute('aria-label',sceneNames[scene]+' en pixel art, '+(isResponsible?'durante tu primer día en el kraal':'con tu scout vestido de '+branch.name));
  el('chapter').textContent=isResponsible?'PASO A RESPONSABLE':branch.name.toUpperCase()+' · '+(isTransfer?'PASO DE RAMA':'AÑO '+year+' DE 3');
  el('yearMeter').replaceChildren(...[1,2,3].map(value=>make('span','',value<=year?'filled':'')));
- const role=state.history.map(entry).findLast(record=>record.chapter===state.chapter&&record.year===year&&record.selected.role);
- el('role').textContent=isResponsible?(recent?.selected.role||(finalChoice?entry(finalChoice).selected.role:'En transición al kraal')):role?.selected.role||'Por asignar';
+ const role=state.history.map(entry).findLast(record=>record.chapter===state.chapter&&record.year===year&&isCargoTurn(record.turn));
+ el('role').textContent=isResponsible?(recent?.selected.role||(finalChoice?entry(finalChoice).selected.role:'En transición al kraal')):role?role.selected.role||'Sin cargo':'Por acordar';
  el('age').textContent=(isResponsible?21:5+state.chapter*3+year)+' años';
  el('player').textContent=state.profile.name;
  el('heading').textContent=event.title;
@@ -381,11 +470,12 @@ function render(focus=false){
   state.order.forEach(index=>{
    const option=event.choices[index];
    const control=button(option.label,'choice',()=>decide(index));
-   control.append(make('small',event.social?friendshipLevel(points[option.friend]):traits[option.trait]));options.append(control);
+   control.append(make('small',option.detail||(event.social?friendshipLevel(points[option.friend]):traits[option.trait])));options.append(control);
   });
  }else if(recent){
   const symbol=symbolFor(event,recent.selected);
   const box=make('div','','result');box.append(make('p',recent.selected.outcome));
+  if(isCargoTurn(state.turn)&&recent.selected.role)box.append(make('strong',recent.selected.role));
   if(symbol){
    const badge=make('div','','result-badge');badge.append(badgeArt(symbol,branch.shirt),make('strong',symbol));
    box.append(badge,make('p',recent.selected.meaning||event.meaning));
