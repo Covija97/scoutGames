@@ -54,6 +54,9 @@ header .controls{justify-self:end;flex-wrap:wrap;justify-content:flex-end;gap:7p
 .memory-group h3{margin:0 0 4px;color:var(--memory-color);font:800 16px var(--pixel)}
 
 .friend-changes{margin:0 0 7px;color:var(--muted);font-size:13px}.friend .friend-age{color:var(--paper)}.friend.is-away{background:#223129}
+
+.scene-tag small{display:block;color:#e5e9d8;font:650 12px system-ui;margin-top:3px}
+.welcome-color{display:inline-block;width:8px;height:8px;margin-right:5px;background:var(--welcome-color)}
 </style></head>
 <body>
 <header><a class="back-button" href="../" aria-label="Volver a ScoutGames">Volver</a><div class="brand"><span class="brand-icon" aria-hidden="true">◆</span> Historias de Pañoleta</div><div class="controls"><button id="journalButton" class="secondary">Diario</button><button id="profileButton" class="secondary">Mi scout</button></div></header>
@@ -61,7 +64,7 @@ header .controls{justify-self:end;flex-wrap:wrap;justify-content:flex-end;gap:7p
 <div class="intro"><h1>Tu camino scout</h1><p>De tu primera reunión en Castores al proyecto que eliges en Rutas.</p></div>
 <ol class="route" id="route" aria-label="Ramas del juego"></ol>
 <div class="spread">
- <div class="left"><section class="scene" aria-label="Escenario"><div class="image"><canvas id="art" width="320" height="180" role="img"></canvas><div class="scene-tag" id="place"></div></div></section>
+ <div class="left"><section class="scene" aria-label="Escenario"><div class="image"><canvas id="art" width="320" height="180" role="img"></canvas><div class="scene-tag"><span id="place"></span><small id="welcome" hidden></small></div></div></section>
  <section class="souvenirs"><h2>Insignias y logros</h2><div id="tokens"></div></section><section class="souvenirs friendship"><h2>Amistades</h2><p id="friendChanges" class="friend-changes" hidden></p><div class="friends" id="friends"></div></section></div>
  <section class="story" aria-labelledby="heading"><div class="chapter" id="chapter"></div><div class="year-meter" id="yearMeter" aria-hidden="true"></div><div class="passport"><div><small>Edad</small><strong id="age"></strong></div><div><small>Personaje</small><strong id="player"></strong></div><div><small>Cargo</small><strong id="role"></strong></div></div><h2 id="heading" tabindex="-1"></h2><p id="prompt"></p><div id="options" class="choices"></div></section>
 </div>
@@ -297,12 +300,20 @@ const roleEncounters=[
  {title:'Un cambio de planes',lead:'El lugar está ocupado. En la reunión para preparar otra salida también quedan dos tareas por cubrir.',scenes:['village','camp']},
  {title:'Preparativos de última hora',lead:'Queda poco para empezar y dos personas se ofrecen a ayudarte con el cargo que elijas.',scenes:['workshop','night']}
 ];
+const responsibleShirt='#a1d9f6';
+const welcomeGroups=[
+ {name:'La Manada de Lobatos',positions:[[211,103],[233,103]]},
+ {name:'La Tropa de Rangers',positions:[[211,122],[231,141]]},
+ {name:'El Equipo de Pioneros',positions:[[208,117],[229,133]]},
+ {name:'El Clan de Rutas',positions:[[210,119],[225,144]]},
+ {name:'El kraal de responsables',positions:[[217,122],[240,143]]}
+];
 const transitions=[
- ['De la Colonia a la Manada','La Manada vuelve al estanque para recibir a quienes pasan de rama. Te ofrece un legado de la seisena.','Un cuaderno para anotar pistas','Una huella de madera para recordar a la Colonia','damPass'],
- ['De la Manada a la Tropa','La Tropa ha preparado una pequeña bienvenida al terminar vuestra última Caza.','Cruzar con la seisena y presentaros juntos','Llevar una pista para que la nueva patrulla la resuelva','packPass'],
- ['De la Tropa a la Avanzada','Tu patrulla te acompaña a conocer a los equipos de Pioneros.','Compartir el mapa que habéis usado','Escuchar primero qué desafío prepara el Equipo','ridgePass'],
- ['De la Avanzada al Clan','El Equipo y el Clan se reúnen para despedir una etapa y abrir la siguiente.','Llevar una idea de servicio al Clan','Preparar una conversación sobre lo que quieres aprender','lightPass'],
- ['La despedida del Clan','Antes de despedirte, el Clan te pregunta cómo quieres seguir revisando tu Proyecto Personal de Vida.','Acordar un encuentro para revisar el proyecto','Dejar una carta a tu yo del futuro','clanPass']
+ ['De la Colonia a la Manada','Al otro lado de la pasarela, una seisena de la Manada espera con las camisas amarillas. Se acercan para darte la bienvenida y ofrecerte un legado.','Un cuaderno para anotar pistas','Una huella de madera para recordar a la Colonia','damPass'],
+ ['De la Manada a la Tropa','Al terminar vuestra última Caza, una patrulla de Rangers se reúne contigo junto a la Flor Roja para acompañarte a la Tropa.','Cruzar con la seisena y presentaros juntos','Llevar una pista para que la nueva patrulla la resuelva','packPass'],
+ ['De la Tropa a la Avanzada','Tu patrulla te acompaña al mirador. Dos Pioneros os esperan allí para presentarte a su Equipo y enseñarte el camino a la Avanzada.','Compartir el mapa que habéis usado','Escuchar primero qué desafío prepara el Equipo','ridgePass'],
+ ['De la Avanzada al Clan','Junto al faro, el Equipo se despide y el Clan de Rutas se acerca por el otro sendero para recibirte.','Llevar una idea de servicio al Clan','Preparar una conversación sobre lo que quieres aprender','lightPass'],
+ ['La despedida del Clan','Al despedirte de tu Clan, el kraal te espera en la puerta del local. Antes de ir con ellos, eliges cómo quieres seguir revisando tu Proyecto Personal de Vida.','Acordar un encuentro para revisar el proyecto','Dejar una carta a tu yo del futuro','clanPass']
 ];
 const scenesByMoment=[
  [['pond','camp','pond'],['pond','forest','camp'],['workshop','pond','forest','camp','night','village'],['forest','pond','camp']],
@@ -589,6 +600,8 @@ function renderAchievements(){
 function render(focus=false){
  const branch=chapters[state.chapter],year=years[state.turn];
  const isTransfer=timeline[state.turn]==='transition';
+ const welcome=isTransfer?welcomeGroups[state.chapter]:null;
+ const welcomeColor=chapters[state.chapter+1]?.shirt||responsibleShirt;
  const isResponsible=state.turn===responsibilityTurn;
  const points=friendshipPoints();
  const recent=state.phase==='result'?entry(state.history.at(-1)):null;
@@ -612,7 +625,12 @@ function render(focus=false){
   return li;
  }));
  el('place').textContent=sceneNames[scene];
- el('art').setAttribute('aria-label',sceneNames[scene]+' en pixel art, '+(isResponsible?'durante tu primer día en el kraal':'con tu scout vestido de '+branch.name+(showPennant?' junto al banderín triangular de la rama':'')));
+ const welcomeLabel=el('welcome');welcomeLabel.hidden=!welcome;
+ if(welcome){
+  const swatch=make('span','','welcome-color');swatch.style.setProperty('--welcome-color',welcomeColor);swatch.setAttribute('aria-hidden','true');
+  welcomeLabel.replaceChildren(swatch,make('span',welcome.name+' te recibe'));
+ }else welcomeLabel.replaceChildren();
+ el('art').setAttribute('aria-label',sceneNames[scene]+' en pixel art, '+(isResponsible?'durante tu primer día en el kraal':'con tu scout vestido de '+branch.name+(showPennant?' junto al banderín triangular de la rama':'')+(welcome?', con '+welcome.name.toLowerCase()+' esperando para recibirle':'')));
  el('chapter').textContent=isResponsible?'PASO A RESPONSABLE':branch.name.toUpperCase()+' · '+(isTransfer?'PASO DE RAMA':'AÑO '+year+' DE 3');
  el('yearMeter').replaceChildren(...[1,2,3].map(value=>make('span','',value<=year?'filled':'')));
  el('role').textContent=isResponsible?(recent?.selected.role||(finalChoice?entry(finalChoice).selected.role:'En transición al kraal')):role?role.selected.role||'Sin cargo':'Por acordar';
@@ -692,7 +710,7 @@ function render(focus=false){
  }));
  if(!met.length)el('friends').append(make('p','Aquí aparecerán las personas que conozcas en las actividades.'));
  const companions=isResponsible?[0,1,2]:event.social?(recent?[recent.selected.friend]:state.order).filter(id=>available.includes(id)):available.sort((a,b)=>points[b]-points[a]).slice(0,3);
- draw(branch,scene,year,isResponsible,showPennant,companions,isTransfer&&recent?recent.index:null);
+ draw(branch,scene,year,isResponsible,showPennant,companions,isTransfer&&recent?recent.index:null,welcome,welcomeColor);
  if(focus)el('heading').focus();
 }
 function openJournal(){
@@ -915,7 +933,7 @@ function drawPassage(scene,water,pathChoice){
   }
  }
 }
-function draw(branch,scene,year,isResponsible,showPennant,companions,pathChoice=null){
+function draw(branch,scene,year,isResponsible,showPennant,companions,pathChoice=null,welcome=null,welcomeColor){
  const [sky,far,hill,ground,water]=palettes[scene];
  let seed=93+state.chapter*139;
  const roll=n=>{seed=(1664525*seed+1013904223)>>>0;return (seed>>>12)%n};
@@ -997,12 +1015,12 @@ function draw(branch,scene,year,isResponsible,showPennant,companions,pathChoice=
  const step=state.turn;
  const size=isResponsible?1.64:.82+state.chapter*.15+(year-1)*.045;
  const adult=state.history.find(record=>record.turn===responsibilityTurn);
- const uniform=isResponsible?'#a1d9f6':branch.shirt;
+ const uniform=isResponsible?responsibleShirt:branch.shirt;
  const children=isResponsible?(adult?.index===1?chapters[1].shirt:chapters[0].shirt):branch.shirt;
  const scarf=branchPromiseMade(state.chapter);
- const heroX=150,heroY=128,heroSkin='#e8b283';
+ const heroX=welcome&&pathChoice!==null?158:150,heroY=128,heroSkin='#e8b283';
  sprite(heroX,heroY,uniform,heroSkin,'#584436',size,true,scarf);
- const positions=showPennant?[[heroX-46,119],[heroX-24,147],[heroX-52,140]]:[[85+step*2,119],[116,147],[193,140]];
+ const positions=showPennant||welcome?[[heroX-46,119],[heroX-24,147],[heroX-52,140]]:[[85+step*2,119],[116,147],[193,140]];
  companions.forEach((friendId,index)=>{
   const [x,y]=positions[index];
   const friend=friends[friendId];
@@ -1010,6 +1028,13 @@ function draw(branch,scene,year,isResponsible,showPennant,companions,pathChoice=
   const friendSize=isResponsible?.86:.82+state.chapter*.15+(friendYear-1)*.045;
   if(scene!=='coast'||index<2)sprite(x,y,children,friend.skin,friend.hair,friendSize,false,scarf&&!isResponsible);
  });
+ if(welcome){
+  const arrivalSize=state.chapter===chapters.length-1?1.64:.82+(state.chapter+1)*.15;
+  welcome.positions.forEach(([x,y],index)=>{
+   const skin=index===0?'#dca279':'#966648',hair=index===0?'#4c3a31':'#433731';
+   sprite(x,y,welcomeColor,skin,hair,arrivalSize+index*.045,false,true);
+  });
+ }
  if(showPennant){
   const poleX=Math.ceil(heroX+9*size)+1,groundY=Math.round(heroY+19*size);
   drawPennant(poleX,groundY,branch.shirt,pennantEmblems[state.chapter]);
