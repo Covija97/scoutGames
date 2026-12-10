@@ -70,12 +70,33 @@ header .controls{grid-column:3;grid-row:1}
 .stats-panel{margin-top:12px}.stats-layout{display:grid;grid-template-columns:minmax(0,154px) minmax(0,1fr);align-items:center;gap:12px}.stats-layout ul{padding:0;margin:0;list-style:none}.stats-layout li{display:flex;justify-content:space-between;gap:7px;max-width:180px;padding:3px 0;font-size:14px}.stats-layout li strong{font-family:var(--pixel);color:var(--accent)}
 .memory-group summary{cursor:pointer;color:var(--memory-color);font:800 16px var(--pixel);margin-bottom:4px}.memory-group summary span{color:var(--muted);font:13px system-ui}
 @media(max-width:750px){.stats-panel{grid-row:3}.achievement-panel{grid-row:4}.friendship{grid-row:5}}
+.play-guide{margin-top:11px;padding:8px 11px;background:var(--panel);border:1px solid var(--line);border-radius:4px;max-width:760px}
+.play-guide summary{cursor:pointer;color:var(--paper);font-weight:750}.play-guide ul{margin:8px 0 2px;padding-left:22px;color:var(--muted);font-size:14px}.play-guide li+li{margin-top:5px}.play-guide strong{color:var(--paper)}
+.profile-intro{margin:0 0 13px;color:var(--muted)}
+.design-panel{display:grid;grid-template-columns:112px minmax(0,1fr);align-items:center;gap:12px;padding:8px;margin:12px 0;background:#203129;border:1px solid var(--line);border-radius:4px}
+.scarf-preview{position:relative;min-height:92px;display:grid;place-items:center;--cloth:#785ca0;--trim:#f5d276}
+.scarf-preview span{position:relative;width:96px;height:71px;background:var(--trim);clip-path:polygon(0 0,100% 0,50% 100%)}
+.scarf-preview span::after{content:"";position:absolute;inset:0;background:var(--cloth);clip-path:polygon(6% 0,94% 0,50% 88%)}
+.color-controls{display:grid;gap:6px}.color-controls label{margin:0}.color-controls input{height:36px;padding:4px;cursor:pointer}
+@media(max-width:375px){.design-panel{grid-template-columns:86px minmax(0,1fr);gap:8px}.scarf-preview span{width:76px;height:58px}}
 </style></head>
 <body>
 <header><div class="brand"><span class="brand-icon" aria-hidden="true">◆</span> Historias de Pañoleta</div>
  <div class="header-actions"><a class="back-button" href="../" aria-label="Volver a ScoutGames">Volver</a><div class="controls"><button id="journalButton" class="secondary">Diario</button><button id="profileButton" class="secondary">Mi scout</button></div></div></header>
 <main class="shell">
-<div class="intro"><h1>Tu camino scout</h1><p>De tu primera reunión en Castores al proyecto que eliges en Rutas.</p></div>
+<div class="intro">
+ <h1>Tu camino scout</h1>
+ <p>Crece de Castores a Rutas y da el paso a responsable. Pasarás tres años en cada rama, con campamentos, amistades y decisiones que dejan huella en tu diario.</p>
+ <details class="play-guide">
+  <summary>Cómo se juega</summary>
+  <ul>
+   <li><strong>Elige qué hacer.</strong> Tus decisiones desarrollan Cuidado, Equipo e Iniciativa. Al subir una estadística aparecen opciones nuevas.</li>
+   <li><strong>Practica un objetivo.</strong> En segundo y tercero puedes iniciar progresos y completarlos con tus acciones. Las insignias se entregan en los campamentos.</li>
+   <li><strong>Haz amistades.</strong> Puedes conocer a varias personas en un año. Una amistad cercana puede echarte una mano en otras actividades.</li>
+   <li><strong>Vuelve cuando quieras.</strong> El diario guarda tus recuerdos y la partida se conserva en este navegador.</li>
+  </ul>
+ </details>
+</div>
 <ol class="route" id="route" aria-label="Ramas del juego"></ol>
 <div class="spread">
  <div class="left"><section class="scene" aria-label="Escenario"><div class="image"><canvas id="art" width="320" height="180" role="img"></canvas><div class="scene-tag"><span id="place"></span><small id="welcome" hidden></small><small id="campVisitors" hidden></small></div></div></section>
@@ -84,7 +105,22 @@ header .controls{grid-column:3;grid-row:1}
 </div>
 <footer>Juego narrativo inspirado en el <a href="https://scouts.es/publicaciones/programa-jovenes/" target="_blank" rel="noopener">Programa de Jóvenes de Scouts MSC</a>. Los cargos se asignan en la historia. En este juego cada rama dura tres años. El programa MSC contempla una etapa de Rutas más larga. <a href="https://scouts.es/wp-content/uploads/2021/11/documento-explicativo-simbolizacion-insigniasy-progreso_insignias_20.pdf" target="_blank" rel="noopener">Guía de insignias y simbología</a> · <a href="https://scouts.es/wp-content/uploads/2021/11/15_10_06-Documento-de-bases-del-Programa-de-Jovenes-ramas-GS.pdf" target="_blank" rel="noopener">Cargos por rama</a> · <a href="https://scouts.es/wp-content/uploads/2021/11/17_04_04-documento-de-bases-del-programa-de-jovenes-ruta.pdf" target="_blank" rel="noopener">Organización del Clan</a></footer>
 </main>
-<dialog id="profile"><form id="profileForm"><h2>Mi scout</h2><label>Nombre del personaje<input id="name" maxlength="24" required></label><p id="scarfHint" class="locked-hint">Es la misma pañoleta del grupo en todas las ramas. Volveré a recibirla en la ceremonia de mi rama.</p><div class="colors"><label>Color principal de la pañoleta del grupo<input id="scarf" type="color"></label><label>Color del borde<input id="trim" type="color"></label></div><div class="controls"><button class="secondary" type="button" id="reset">Nueva historia</button><button class="secondary" type="button" id="cancel">Cancelar</button><button class="primary">Guardar</button></div></form></dialog>
+<dialog id="profile" aria-labelledby="profileTitle" aria-describedby="profileIntro">
+ <form id="profileForm">
+  <h2 id="profileTitle">Mi scout</h2>
+  <p id="profileIntro" class="profile-intro"></p>
+  <label>Nombre del personaje<input id="name" maxlength="24" placeholder="Alex" autocomplete="off" required></label>
+  <div class="design-panel">
+   <div id="scarfPreview" class="scarf-preview" role="img" aria-label="Vista previa de la pañoleta"><span></span></div>
+   <div class="color-controls">
+    <label>Color principal<input id="scarf" type="color"></label>
+    <label>Color del borde en V<input id="trim" type="color"></label>
+   </div>
+  </div>
+  <p class="locked-hint">La pañoleta es la del grupo. Tu personaje se la pone al hacer la promesa o compromiso de su rama.</p>
+  <div class="controls"><button class="secondary" type="button" id="reset">Nueva historia</button><button class="secondary" type="button" id="cancel">Cancelar</button><button id="profileSubmit" class="primary">Guardar</button></div>
+ </form>
+</dialog>
 <dialog id="diary"><h2 id="diaryTitle">Mi diario</h2><div id="memories"></div><form method="dialog"><button class="secondary">Cerrar</button></form></dialog>
 <script>
 const traits={cuidado:'Cuidado',iniciativa:'Iniciativa',equipo:'Equipo'};
@@ -617,7 +653,7 @@ function shuffle(items){
  return copy;
 }
 function fresh(){
- return {version:17,sceneSeeds:makeSceneSeeds(),friendAges:shuffle([-2,-1,0,0,1,2]),friendNames:friendNameOptions.map(options=>options[Math.floor(Math.random()*options.length)]),friendDraws:chapters.map(()=>friendshipTurns.map(()=>shuffle(friends.map((_,i)=>i)))),notes:{},profile:{name:'Alex',scarf:'#785ca0',trim:'#f5d276'},chapter:0,turn:0,history:[],phase:'choose',
+ return {version:18,profileReady:false,sceneSeeds:makeSceneSeeds(),friendAges:shuffle([-2,-1,0,0,1,2]),friendNames:friendNameOptions.map(options=>options[Math.floor(Math.random()*options.length)]),friendDraws:chapters.map(()=>friendshipTurns.map(()=>shuffle(friends.map((_,i)=>i)))),notes:{},profile:{name:'Alex',scarf:'#785ca0',trim:'#f5d276'},chapter:0,turn:0,history:[],phase:'choose',
   encounters:chapters.map(()=>shuffle([0,1,2])),order:[]};
 }
 function load(){
@@ -626,8 +662,9 @@ function load(){
   const saved=JSON.parse(localStorage.getItem(key));
   if(!saved||!chapters[saved.chapter]||!Array.isArray(saved.history)||!['choose','result','end'].includes(saved.phase))return base;
   const profile={...base.profile,...saved.profile};
-  if([2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17].includes(saved.version)&&turnsFor(saved.chapter).includes(saved.turn)&&Array.isArray(saved.encounters)&&Array.isArray(saved.order)){
-   const current={...base,...saved,version:17,profile};
+  const profileReady=saved.profileReady??(saved.history.length>0||Object.keys(profile).some(key=>profile[key]!==base.profile[key]));
+  if([2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18].includes(saved.version)&&turnsFor(saved.chapter).includes(saved.turn)&&Array.isArray(saved.encounters)&&Array.isArray(saved.order)){
+   const current={...base,...saved,version:18,profile,profileReady};
    current.sceneSeeds=base.sceneSeeds.map((draws,index)=>{
     const previous=saved.sceneSeeds?.[index]||[];
     return [...previous,...draws.slice(previous.length)];
@@ -667,7 +704,7 @@ function load(){
   }
   if(chapters[saved.chapter].moments[saved.step]){
    const ended=saved.phase==='end';
-   return {...base,friendNames:saved.history.length?originalFriendNames.slice():base.friendNames,chapter:ended?chapters.length-1:saved.chapter,phase:ended?'choose':saved.phase,turn:ended?responsibilityTurn:timeline.indexOf(saved.step),profile,
+   return {...base,profileReady,friendNames:saved.history.length?originalFriendNames.slice():base.friendNames,chapter:ended?chapters.length-1:saved.chapter,phase:ended?'choose':saved.phase,turn:ended?responsibilityTurn:timeline.indexOf(saved.step),profile,
     history:saved.history.filter(item=>chapters[item.chapter]?.moments[item.step]?.choices[item.index])
      .map(item=>migrateProgress({chapter:item.chapter,turn:timeline.indexOf(item.step),index:item.index,legacyPeers:true,legacyPromise:item.chapter===3&&item.step===1}))};
   }
@@ -1574,20 +1611,46 @@ function openJournal(){
  el('diary').showModal();
 }
 el('journalButton').onclick=openJournal;
-el('profileButton').onclick=()=>{
- el('name').value=state.profile.name;el('scarf').value=state.profile.scarf;el('trim').value=state.profile.trim;
- el('scarfHint').hidden=branchPromiseMade(state.chapter);
+function previewScarf(){
+ const preview=el('scarfPreview');
+ preview.style.setProperty('--cloth',el('scarf').value);
+ preview.style.setProperty('--trim',el('trim').value);
+}
+function openProfile(){
+ const setup=!state.profileReady;
+ el('profileTitle').textContent=setup?'Crea tu scout':'Mi scout';
+ el('profileIntro').textContent=setup?'Ponle un nombre a tu personaje y elige los dos colores de su pañoleta antes de empezar en Castores.':'Puedes cambiar el nombre y los colores durante la partida.';
+ el('name').value=setup?'':state.profile.name;
+ el('name').setCustomValidity('');
+ el('scarf').value=state.profile.scarf;
+ el('trim').value=state.profile.trim;
+ el('reset').hidden=setup;
+ el('cancel').textContent=setup?'Ahora no':'Cancelar';
+ el('profileSubmit').textContent=setup?'Empezar':'Guardar';
+ previewScarf();
  el('profile').showModal();
-};
-el('cancel').onclick=()=>el('profile').close();
+ el('name').focus();
+}
+function closeProfile(){
+ if(!state.profileReady){state.profileReady=true;save()}
+ el('profile').close();
+}
+el('profileButton').onclick=openProfile;
+el('scarf').oninput=previewScarf;
+el('trim').oninput=previewScarf;
+el('name').oninput=()=>el('name').setCustomValidity('');
+el('cancel').onclick=closeProfile;
+el('profile').oncancel=event=>{event.preventDefault();closeProfile()};
 el('profileForm').onsubmit=event=>{
  event.preventDefault();
- state.profile={name:el('name').value.trim()||'Alex',scarf:el('scarf').value,trim:el('trim').value};
- save();el('profile').close();render();
+ const name=el('name').value.trim();
+ if(!name){el('name').setCustomValidity('Escribe un nombre para tu scout.');el('name').reportValidity();return}
+ state.profile={name,scarf:el('scarf').value,trim:el('trim').value};
+ state.profileReady=true;save();el('profile').close();render();
 };
 el('reset').onclick=()=>{
  if(!confirm('¿Borrar tu progreso y empezar otra historia?'))return;
- state=fresh();save();el('profile').close();render(true);
+ state=fresh();el('profile').close();render(true);openProfile();
 };
 
 const badgePatterns={
@@ -1966,5 +2029,6 @@ function draw(branch,scene,year,isResponsible,showPennant,companions,pathChoice=
  drawPlayerMarker(heroX,heroY,heroSize);
 }
 render();
+if(!state.profileReady)openProfile();
 </script>
 </body></html>
