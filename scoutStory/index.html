@@ -639,6 +639,7 @@ function render(focus=false){
  const role=state.history.map(entry).findLast(record=>record.chapter===state.chapter&&record.year===year&&isCargoTurn(record.turn));
  const pennantRoles=['Madera','Seisenero','Guía de patrulla','Guía de equipo','Coordinación del clan'];
  const showPennant=!isResponsible&&!isTransfer&&role?.selected.role===pennantRoles[state.chapter];
+ const companionPennant=!isResponsible&&!isTransfer&&!showPennant;
  if(state.phase==='choose'&&(!state.order.length||event.social&&state.order.some(id=>!available.includes(id)))){
   const used=state.chapter<4&&(state.turn===secondProgressTurn||isExtraProgress(state.turn))?completedProgress(state.chapter,state.turn):new Set();
   state.order=event.social?friendsAtEncounter(state.chapter,state.turn):shuffle(event.choices.map((_,i)=>i).filter(i=>!used.has(i)));save();
@@ -659,7 +660,7 @@ function render(focus=false){
  const visitors=el('campVisitors');visitors.hidden=!camp;
  if(camp)visitors.textContent='También están '+camp.guests.map(index=>chapters[index].name).join(' y ');
  else visitors.textContent='';
- el('art').setAttribute('aria-label',sceneName+(camp?' con '+camp.guests.map(index=>chapters[index].name).join(' y '):'')+' en pixel art, '+(isResponsible?'durante tu primer día en el kraal':'con tu scout vestido de '+branch.name+(showPennant?' junto al banderín triangular de la rama':'')+(welcome?', con '+welcome.name.toLowerCase()+' esperando para recibirle y dos scouts con los banderines de sus ramas':'')));
+ el('art').setAttribute('aria-label',sceneName+(camp?' con '+camp.guests.map(index=>chapters[index].name).join(' y '):'')+' en pixel art, '+(isResponsible?'durante tu primer día en el kraal':'con tu scout vestido de '+branch.name+(showPennant?' junto al banderín triangular de la rama':companionPennant?', con un compañero que lleva el banderín':'')+(welcome?', con '+welcome.name.toLowerCase()+' esperando para recibirle y dos scouts con los banderines de sus ramas':'')));
  el('chapter').textContent=isResponsible?'PASO A RESPONSABLE':branch.name.toUpperCase()+' · '+(isTransfer?'PASO DE RAMA':'AÑO '+year+' DE 3');
  el('yearMeter').replaceChildren(...[1,2,3].map(value=>make('span','',value<=year?'filled':'')));
  el('role').textContent=isResponsible?(recent?.selected.role||(finalChoice?entry(finalChoice).selected.role:'En transición al kraal')):role?role.selected.role||'Sin cargo':'Por acordar';
@@ -739,8 +740,15 @@ function render(focus=false){
   card.append(make('strong',name),make('small',stage.age+' años · '+where,'friend-age'),make('small',friendshipLevel(points[index])),meter);return card;
  }));
  if(!met.length)el('friends').append(make('p','Aquí aparecerán las personas que conozcas en las actividades.'));
- const companions=isResponsible?[0,1,2]:event.social?(recent?[recent.selected.friend]:state.order).filter(id=>available.includes(id)):available.sort((a,b)=>points[b]-points[a]).slice(0,3);
- draw(branch,scene,year,isResponsible,showPennant,companions,isTransfer&&recent?recent.index:null,welcome,welcomeColor,camp);
+
+ const byExperience=available.slice().sort((a,b)=>friendStage(b,position).year-friendStage(a,position).year||a-b);
+ const leader=byExperience[0],newcomer=byExperience.at(-1);
+ const preferred=event.social?(recent?[recent.selected.friend]:state.order).filter(id=>available.includes(id)):available.slice().sort((a,b)=>points[b]-points[a]);
+ const companions=isResponsible?[{id:0,scarf:true},{id:1,scarf:false},{id:2,scarf:false}]:
+  [...new Set([leader,newcomer,...preferred])].slice(0,3).map(id=>({
+   id,scarf:id===leader||id!==newcomer&&friendStage(id,position).year>1
+  }));
+ draw(branch,scene,year,isResponsible,showPennant,companions,isTransfer&&recent?recent.index:null,welcome,welcomeColor,camp,companionPennant);
  if(focus)el('heading').focus();
 }
 function openJournal(){
@@ -1011,7 +1019,7 @@ function drawCamp(theme,chapter,water,night){
   rect(280,146,7,8,'#fbad69');rect(282,144,3,9,'#ffe6a5');
  }
 }
-function draw(branch,scene,year,isResponsible,showPennant,companions,pathChoice=null,welcome=null,welcomeColor,camp=null){
+function draw(branch,scene,year,isResponsible,showPennant,companions,pathChoice=null,welcome=null,welcomeColor,camp=null,companionPennant=false){
  const [sky,far,hill,ground,water]=camp&&scene==='camp'?camp.palette:palettes[scene];
  let seed=93+state.chapter*139;
  const roll=n=>{seed=(1664525*seed+1013904223)>>>0;return (seed>>>12)%n};
@@ -1099,35 +1107,35 @@ function draw(branch,scene,year,isResponsible,showPennant,companions,pathChoice=
  const scarf=branchPromiseMade(state.chapter);
  const heroX=welcome&&pathChoice!==null?158:150,heroY=128,heroSkin='#e8b283';
  sprite(heroX,heroY,uniform,heroSkin,'#584436',size,true,scarf);
- const positions=welcome?[[heroX-54,119],[heroX-24,147],[heroX-47,141]]:
+ const positions=welcome||companionPennant?[[heroX-54,119],[heroX-24,147],[heroX-47,141]]:
   showPennant||camp?[[heroX-46,119],[heroX-24,147],[heroX-52,140]]:[[85+step*2,119],[116,147],[193,140]];
- let departingBearer;
- companions.forEach((friendId,index)=>{
+ let companionBearer;
+ companions.forEach(({id:friendId,scarf:friendScarf},index)=>{
   const [x,y]=positions[index];
   const friend=friends[friendId];
   const friendYear=friendStage(friendId,scoutPosition(state.chapter,state.turn)).year;
   const friendSize=isResponsible?.86:.82+state.chapter*.15+(friendYear-1)*.045;
-  if(scene!=='coast'||index<2)sprite(x,y,children,friend.skin,friend.hair,friendSize,false,scarf&&!isResponsible);
-  if(welcome&&index===0)departingBearer={x,y,scale:friendSize,skin:friend.skin};
+  sprite(x,y,children,friend.skin,friend.hair,friendSize,false,friendScarf);
+  if((welcome||companionPennant)&&index===0)companionBearer={x,y,scale:friendSize,skin:friend.skin};
  });
  if(camp){
   camp.guests.forEach((index,i)=>{
    const x=i===0?220:247,y=i===0?129:142;
-   sprite(x,y,chapters[index].shirt,i===0?'#dca279':'#966648',i===0?'#4c3a31':'#433731',.87+index*.15,false,true);
+   sprite(x,y,chapters[index].shirt,i===0?'#dca279':'#966648',i===0?'#4c3a31':'#433731',.87+index*.15,false,i===0);
   });
  }
  if(welcome){
   const arrivalSize=state.chapter===chapters.length-1?1.64:.82+(state.chapter+1)*.15;
   welcome.positions.forEach(([x,y],index)=>{
    const skin=index===0?'#dca279':'#966648',hair=index===0?'#4c3a31':'#433731',scale=arrivalSize+index*.045;
-   sprite(x,y,welcomeColor,skin,hair,scale,false,true);
+   sprite(x,y,welcomeColor,skin,hair,scale,false,index===welcome.positions.length-1);
    if(index===welcome.positions.length-1)
     drawHeldPennant(x,y,scale,welcomeColor,pennantEmblems[state.chapter+1]||'flower',skin);
   });
-  if(departingBearer){
-   const {x,y,scale,skin}=departingBearer;
-   drawHeldPennant(x,y,scale,branch.shirt,pennantEmblems[state.chapter],skin);
-  }
+ }
+ if(companionBearer){
+  const {x,y,scale,skin}=companionBearer;
+  drawHeldPennant(x,y,scale,branch.shirt,pennantEmblems[state.chapter],skin);
  }
  if(showPennant)drawHeldPennant(heroX,heroY,size,branch.shirt,pennantEmblems[state.chapter],heroSkin);
 }
