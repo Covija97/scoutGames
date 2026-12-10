@@ -64,7 +64,7 @@ header .controls{justify-self:end;flex-wrap:wrap;justify-content:flex-end;gap:7p
 <div class="intro"><h1>Tu camino scout</h1><p>De tu primera reunión en Castores al proyecto que eliges en Rutas.</p></div>
 <ol class="route" id="route" aria-label="Ramas del juego"></ol>
 <div class="spread">
- <div class="left"><section class="scene" aria-label="Escenario"><div class="image"><canvas id="art" width="320" height="180" role="img"></canvas><div class="scene-tag"><span id="place"></span><small id="welcome" hidden></small></div></div></section>
+ <div class="left"><section class="scene" aria-label="Escenario"><div class="image"><canvas id="art" width="320" height="180" role="img"></canvas><div class="scene-tag"><span id="place"></span><small id="welcome" hidden></small><small id="campVisitors" hidden></small></div></div></section>
  <section class="souvenirs"><h2>Insignias y logros</h2><div id="tokens"></div></section><section class="souvenirs friendship"><h2>Amistades</h2><p id="friendChanges" class="friend-changes" hidden></p><div class="friends" id="friends"></div></section></div>
  <section class="story" aria-labelledby="heading"><div class="chapter" id="chapter"></div><div class="year-meter" id="yearMeter" aria-hidden="true"></div><div class="passport"><div><small>Edad</small><strong id="age"></strong></div><div><small>Personaje</small><strong id="player"></strong></div><div><small>Cargo</small><strong id="role"></strong></div></div><h2 id="heading" tabindex="-1"></h2><p id="prompt"></p><div id="options" class="choices"></div></section>
 </div>
@@ -157,8 +157,9 @@ const chapters=[
 ];
 
 const timeline=[0,'cargo1',1,'cargo2',2,'progress','cargo3',3,'transition'];
-const years=[1,1,1,2,2,2,3,3,3,1,2,3,3,2,2,2,2,3];
-const chapterTurns=[0,1,2,9,3,4,5,10,6,7,11,8];
+const years=[1,1,1,2,2,2,3,3,3,1,2,3,3,2,2,2,2,3,3];
+const campTurn=18;
+const chapterTurns=[0,1,2,9,3,4,5,10,6,7,11,campTurn,8];
 const responsibilityTurn=12;
 const definitivePromiseTurn=17;
 const branchPromiseTurn=timeline.indexOf(1);
@@ -321,6 +322,23 @@ const scenesByMoment=[
  [['mountain','camp','mountain'],['camp','mountain','workshop'],['mountain','valley','village','mountain','camp','night','forest'],['mountain','valley','camp']],
  [['coast','village','coast'],['night','camp','night'],['village','village','workshop','camp','night'],['coast','workshop','village']],
  [['valley','village','mountain'],['camp','workshop','night'],['workshop','village','valley'],['pond','night','pond']]
+];
+const campThemes=[
+ {name:'Campamento del Estanque',guests:[1,2],palette:['#c9dfa8','#91aa8d','#638577','#799665','#5e988e'],
+  prompt:'La Manada y la Tropa han venido a compartir el campamento de la Colonia junto al estanque.',
+  activity:'Construir un puente de juguete junto al dique',memory:'Construí un puente con lobatos y rangers. Cada rama aportó una idea y al final probamos juntos si aguantaba.'},
+ {name:'Campamento del Claro',guests:[0,2],palette:['#e4cb98','#a69b75','#597a65','#6b8958','#648f83'],
+  prompt:'La Colonia y la Tropa han montado sus tiendas cerca del claro de la Manada.',
+  activity:'Preparar un juego de pistas para las tres ramas',memory:'Preparé dos recorridos con Castores y Rangers. Usamos las mismas pistas y dejamos que cada grupo encontrara su propio camino.'},
+ {name:'Campamento del Collado',guests:[1,3],palette:['#b8d5df','#8da4a6','#567586','#78896a','#61929d'],
+  prompt:'La Manada y la Avanzada se encuentran con la Tropa para acampar en el collado.',
+  activity:'Marcar una ruta que pueda hacer todo el grupo',memory:'Busqué un camino con Lobatos y Pioneros. Marcamos los puntos de descanso para caminar al ritmo de todo el mundo.'},
+ {name:'Campamento del Faro',guests:[2,4],palette:['#e7b08c','#b7827a','#6a6e76','#7c8c65','#598e9e'],
+  prompt:'La Tropa y el Clan acampan con la Avanzada cerca del faro.',
+  activity:'Preparar un recorrido por la costa',memory:'Recorrí el paseo con Rangers y Rutas. Nos repartimos las paradas para explicar entre todos lo que habíamos observado.'},
+ {name:'Campamento de la Encrucijada',guests:[2,3],palette:['#d4ca9e','#96a495','#5e8175','#789367','#588f86'],
+  prompt:'La Tropa y la Avanzada vienen al valle para compartir tu último campamento con el Clan.',
+  activity:'Montar un señalizador para los caminos del valle',memory:'Monté un señalizador con Rangers y Pioneros. Antes de irnos probamos las indicaciones con quienes no conocían el valle.'}
 ];
 const sceneNames={pond:'Estanque de la Colonia',forest:'Claro de la Manada',mountain:'Sendero de montaña',coast:'Faro de la costa',valley:'Valle de los caminos',camp:'Campamento',night:'Velada bajo las estrellas',workshop:'Local scout',village:'Plaza del barrio',damPass:'La pasarela del estanque',packPass:'El claro de la Flor Roja',ridgePass:'El mirador de los rumbos',lightPass:'La encrucijada del faro',clanPass:'La puerta del local scout'};
 const extraProgress=[
@@ -492,6 +510,13 @@ function getEvent(chapter,turn,legacyCargo=false,legacyPeers=false,legacyPromise
   choices:event.choices.map(option=>({...option,label:rename(option.label),outcome:rename(option.outcome)}))};
 }
 function storyEvent(chapter,turn,legacyCargo){
+ if(turn===campTurn){
+  const theme=campThemes[chapter];
+  return {title:theme.name,prompt:theme.prompt,scene:'camp',backdrops:['camp','night'],choices:[
+   choice(theme.activity,'equipo',theme.memory),
+   choice('Preparar una velada con las ramas invitadas','cuidado','Preparé una velada con las ramas invitadas. Cada grupo compartió una canción o un recuerdo del campamento.')
+  ]};
+ }
  if(turn===definitivePromiseTurn)return {...definitivePromise,scene:'night',backdrops:['camp','night','workshop']};
  if(turn===responsibilityTurn){
   return {title:'Mi primer día como responsable',prompt:'Al despedirte de Rutas, el kraal te invita a acompañar una rama. Irás con el equipo de responsables y con la formación que necesites. ¿Dónde quieres dar el primer paso?',scene:'clanPass',backdrops:['pond','forest'],choices:[
@@ -608,6 +633,8 @@ function render(focus=false){
  const event=recent?.event||getEvent(state.chapter,state.turn);
  const finalChoice=isResponsible&&state.phase==='end'?state.history.at(-1):null;
  const scene=recent||finalChoice?event.backdrops[(recent||finalChoice).index]||event.scene:event.scene;
+ const camp=scene==='camp'||scene==='night'&&(event.scene==='camp'||event.backdrops.includes('camp'))?campThemes[state.chapter]:null;
+ const sceneName=camp?camp.name+(scene==='night'?' · Velada':''):sceneNames[scene];
  const position=scoutPosition(state.chapter,state.turn);
  const available=activeFriends(state.chapter,state.turn);
  const role=state.history.map(entry).findLast(record=>record.chapter===state.chapter&&record.year===year&&isCargoTurn(record.turn));
@@ -624,13 +651,16 @@ function render(focus=false){
   li.append(make('small',index<state.chapter||isResponsible?'3 / 3 años':index===state.chapter?'Año '+year+' / 3':'3 años'));
   return li;
  }));
- el('place').textContent=sceneNames[scene];
+ el('place').textContent=sceneName;
  const welcomeLabel=el('welcome');welcomeLabel.hidden=!welcome;
  if(welcome){
   const swatch=make('span','','welcome-color');swatch.style.setProperty('--welcome-color',welcomeColor);swatch.setAttribute('aria-hidden','true');
   welcomeLabel.replaceChildren(swatch,make('span',welcome.name+' te recibe'));
  }else welcomeLabel.replaceChildren();
- el('art').setAttribute('aria-label',sceneNames[scene]+' en pixel art, '+(isResponsible?'durante tu primer día en el kraal':'con tu scout vestido de '+branch.name+(showPennant?' junto al banderín triangular de la rama':'')+(welcome?', con '+welcome.name.toLowerCase()+' esperando para recibirle':'')));
+ const visitors=el('campVisitors');visitors.hidden=!camp;
+ if(camp)visitors.textContent='También están '+camp.guests.map(index=>chapters[index].name).join(' y ');
+ else visitors.textContent='';
+ el('art').setAttribute('aria-label',sceneName+(camp?' con '+camp.guests.map(index=>chapters[index].name).join(' y '):'')+' en pixel art, '+(isResponsible?'durante tu primer día en el kraal':'con tu scout vestido de '+branch.name+(showPennant?' junto al banderín triangular de la rama':'')+(welcome?', con '+welcome.name.toLowerCase()+' esperando para recibirle':'')));
  el('chapter').textContent=isResponsible?'PASO A RESPONSABLE':branch.name.toUpperCase()+' · '+(isTransfer?'PASO DE RAMA':'AÑO '+year+' DE 3');
  el('yearMeter').replaceChildren(...[1,2,3].map(value=>make('span','',value<=year?'filled':'')));
  el('role').textContent=isResponsible?(recent?.selected.role||(finalChoice?entry(finalChoice).selected.role:'En transición al kraal')):role?role.selected.role||'Sin cargo':'Por acordar';
@@ -672,6 +702,7 @@ function render(focus=false){
   let label='Continuar';
   if(following===responsibilityTurn)label='Dar el paso a responsable';
   else if(following===definitivePromiseTurn)label='Ir a la Promesa Scout';
+  else if(following===campTurn)label='Ir al campamento';
   else if(following===undefined)label=isResponsible?'Terminar mi historia':'Entrar en '+chapters[state.chapter+1].name;
   else if(timeline[following]==='transition')label='Ir al paso de rama';
   else if(years[following]>year)label='Empezar el año '+(year+1);
@@ -710,7 +741,7 @@ function render(focus=false){
  }));
  if(!met.length)el('friends').append(make('p','Aquí aparecerán las personas que conozcas en las actividades.'));
  const companions=isResponsible?[0,1,2]:event.social?(recent?[recent.selected.friend]:state.order).filter(id=>available.includes(id)):available.sort((a,b)=>points[b]-points[a]).slice(0,3);
- draw(branch,scene,year,isResponsible,showPennant,companions,isTransfer&&recent?recent.index:null,welcome,welcomeColor);
+ draw(branch,scene,year,isResponsible,showPennant,companions,isTransfer&&recent?recent.index:null,welcome,welcomeColor,camp);
  if(focus)el('heading').focus();
 }
 function openJournal(){
@@ -933,8 +964,51 @@ function drawPassage(scene,water,pathChoice){
   }
  }
 }
-function draw(branch,scene,year,isResponsible,showPennant,companions,pathChoice=null,welcome=null,welcomeColor){
- const [sky,far,hill,ground,water]=palettes[scene];
+function drawCamp(theme,chapter,water,night){
+ const tent=(x,y,color,shade)=>{
+  rect(x-12,y,40,3,'#4e654e');
+  shape([[x-12,y],[x,y-17],[x+17,y-18],[x+29,y],[x+11,y]],shade);
+  shape([[x-12,y],[x,y-17],[x+11,y]],color);
+  shape([[x-4,y],[x,y-9],[x+4,y]],'#463f39');
+ };
+ if(chapter===0||chapter===3){
+  for(let y=98;y<180;y+=2){
+   const bank=(chapter===0?270:284)+Math.round(Math.sin(y/17)*6);
+   rect(bank-3,y,323-bank,2,'#b3a980');rect(bank,y,320-bank,2,water);
+   if(y%8===0)rect(bank+6,y,15,1,'#a5cbba');
+  }
+ }
+ if(chapter===0){
+  rect(267,118,36,3,'#735d46');
+  for(let x=267;x<302;x+=5)rect(x,116,4,3,'#c59b67');
+  rect(274,113,2,8,'#866747');rect(295,113,2,8,'#866747');
+ }else if(chapter===1){
+  for(const [x,y,size] of [[223,110,14],[243,105,19],[285,105,17],[305,109,15]])fir(x,y,size);
+  for(const x of [272,291,309]){rect(x,136,2,13,'#5b5142');rect(x-1,135,4,3,'#efc378')}
+ }else if(chapter===2){
+  shape([[205,82],[228,53],[258,78],[283,51],[320,82],[320,104],[205,104]],'#788f9a');
+  shape([[217,67],[228,53],[244,67],[233,64],[228,70],[225,64]],'#e5ebd6');
+  shape([[273,65],[283,51],[301,67],[287,63],[283,69],[280,63]],'#e5ebd6');
+  for(const [x,y,w] of [[271,152,17],[274,147,11],[276,143,6]])rect(x,y,w,4,'#a9aca0');
+ }else if(chapter===3){
+  rect(288,75,12,32,'#e4d7b4');rect(288,83,12,5,'#a76862');rect(284,70,20,6,'#645767');
+  rect(291,70,6,4,'#ffec9a');
+  if(night)shape([[298,70],[320,63],[320,76]],'#b9aa78');
+ }else{
+  shape([[258,121],[265,121],[289,180],[278,180]],'#b1a67b');
+  rect(266,135,2,16,'#5e5745');rect(261,136,13,3,'#c9b080');rect(266,131,12,3,'#d7c18d');
+  rect(292,127,11,3,'#7c8073');rect(295,123,6,4,'#9b9e8d');
+ }
+ const [guest1,guest2]=theme.guests.map(index=>chapters[index].shirt);
+ tent(222,112,guest1,'#5c7764');
+ tent(258,116,guest2,'#5d6e5f');
+ if(night){
+  rect(271,154,22,4,'#42362e');rect(276,151,13,5,'#c4744d');
+  rect(280,146,7,8,'#fbad69');rect(282,144,3,9,'#ffe6a5');
+ }
+}
+function draw(branch,scene,year,isResponsible,showPennant,companions,pathChoice=null,welcome=null,welcomeColor,camp=null){
+ const [sky,far,hill,ground,water]=camp&&scene==='camp'?camp.palette:palettes[scene];
  let seed=93+state.chapter*139;
  const roll=n=>{seed=(1664525*seed+1013904223)>>>0;return (seed>>>12)%n};
  rect(0,0,320,180,sky);
@@ -984,7 +1058,7 @@ function draw(branch,scene,year,isResponsible,showPennant,companions,pathChoice=
   const center=112+Math.round(Math.sin(y/21)*15);
   rect(center-8,y,17,2,'#b2a072');
  }
- if(['mountain','valley','camp','night'].includes(scene)){
+ if(!camp&&['mountain','valley','camp','night'].includes(scene)){
   shape([[216,131],[229,110],[246,109],[261,131]],'#bc7959');
   shape([[216,131],[229,110],[240,131]],'#e5b171');shape([[224,131],[229,119],[235,131]],'#55493c');
  }
@@ -992,7 +1066,7 @@ function draw(branch,scene,year,isResponsible,showPennant,companions,pathChoice=
   rect(248,130,18,6,'#694f41');rect(248,129,5,8,'#ba9363');rect(249,131,3,4,'#866748');
  }
 
- if(scene==='camp'||scene==='night'){
+ if(!camp&&(scene==='camp'||scene==='night')){
   rect(268,144,22,4,'#42362e');rect(273,141,13,5,'#c4744d');
   rect(277,136,7,9,'#fbad69');rect(279,134,3,10,'#ffe6a5');
  }
@@ -1012,6 +1086,7 @@ function draw(branch,scene,year,isResponsible,showPennant,companions,pathChoice=
   rect(154,55,47,24,'#6a5441');rect(157,58,41,18,'#d1a878');rect(169,65,21,2,'#805e47');
  }
  drawPassage(scene,water,pathChoice);
+ if(camp)drawCamp(camp,state.chapter,water,scene==='night');
  const step=state.turn;
  const size=isResponsible?1.64:.82+state.chapter*.15+(year-1)*.045;
  const adult=state.history.find(record=>record.turn===responsibilityTurn);
@@ -1020,7 +1095,7 @@ function draw(branch,scene,year,isResponsible,showPennant,companions,pathChoice=
  const scarf=branchPromiseMade(state.chapter);
  const heroX=welcome&&pathChoice!==null?158:150,heroY=128,heroSkin='#e8b283';
  sprite(heroX,heroY,uniform,heroSkin,'#584436',size,true,scarf);
- const positions=showPennant||welcome?[[heroX-46,119],[heroX-24,147],[heroX-52,140]]:[[85+step*2,119],[116,147],[193,140]];
+ const positions=showPennant||welcome||camp?[[heroX-46,119],[heroX-24,147],[heroX-52,140]]:[[85+step*2,119],[116,147],[193,140]];
  companions.forEach((friendId,index)=>{
   const [x,y]=positions[index];
   const friend=friends[friendId];
@@ -1028,6 +1103,12 @@ function draw(branch,scene,year,isResponsible,showPennant,companions,pathChoice=
   const friendSize=isResponsible?.86:.82+state.chapter*.15+(friendYear-1)*.045;
   if(scene!=='coast'||index<2)sprite(x,y,children,friend.skin,friend.hair,friendSize,false,scarf&&!isResponsible);
  });
+ if(camp){
+  camp.guests.forEach((index,i)=>{
+   const x=i===0?220:247,y=i===0?129:142;
+   sprite(x,y,chapters[index].shirt,i===0?'#dca279':'#966648',i===0?'#4c3a31':'#433731',.87+index*.15,false,true);
+  });
+ }
  if(welcome){
   const arrivalSize=state.chapter===chapters.length-1?1.64:.82+(state.chapter+1)*.15;
   welcome.positions.forEach(([x,y],index)=>{
