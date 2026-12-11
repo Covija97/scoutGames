@@ -6,16 +6,13 @@
 <meta name="theme-color" content="#131f1a">
 <meta name="description" content="Juegos scout en pixel art para explorar, organizar campamentos, resolver misterios y jugar en patrulla.">
 <title>ScoutGames</title>
+<link rel="stylesheet" href="./media/scout-theme.css">
 <link rel="icon" type="image/png" sizes="32x32" href="./media/favicon.png">
 <style>
-*{box-sizing:border-box}
-:root{color-scheme:dark;--background:#131f1a;--panel:#1b2b23;--line:#3a5142;--text:#f7ecd5;--muted:#c0ccbb;--amber:#f6bf73;--mono:ui-monospace,Consolas,monospace}
-body{margin:0;background:var(--background);color:var(--text);font:16px/1.5 system-ui,sans-serif}
 .wrap{width:min(1100px,calc(100% - 36px));margin-inline:auto}
-header{border-bottom:1px solid #33473a}
+header{border-bottom:1px solid var(--header-line)}
 header .wrap{min-height:64px;display:flex;align-items:center}
 .brand{font:800 17px var(--mono);letter-spacing:-.03em;display:inline-flex;align-items:center;gap:11px}
-.brand-icon{width:26px;height:26px;display:grid;place-items:center;background:var(--amber);color:#322417;box-shadow:3px 3px #8b623e}
 main{padding-block:26px 36px}
 .hero{min-height:291px;position:relative;isolation:isolate;display:grid;align-items:center;overflow:hidden;border:1px solid #57705a;background:#22382e}
 .hero canvas{position:absolute;height:100%;width:100%;object-fit:cover;object-position:center 55%;z-index:-2}
@@ -32,8 +29,7 @@ canvas{image-rendering:pixelated}
 .card-copy{display:flex;align-items:flex-start;flex-direction:column;flex:1;padding:13px 15px 16px}
 .game h3{margin:0;font-size:clamp(20px,3vw,26px);letter-spacing:-.055em;line-height:1.16}
 .game p{margin:7px 0 13px;color:var(--muted)}
-.play{display:inline-block;margin-top:auto;padding:7px 12px;border:1px solid var(--amber);box-shadow:0 3px #8d603b;color:#2c2317;background:var(--amber);font-weight:800;text-decoration:none}
-.game:nth-child(2) .play{color:#152b20;background:#b9da9e;border-color:#b9da9e;box-shadow:0 3px #627b57}
+.play{display:inline-block;margin-top:auto;padding:7px 12px;border:1px solid var(--amber);box-shadow:0 3px var(--amber-shadow);color:var(--amber-text);background:var(--amber);font-weight:800;text-decoration:none}
 .play:hover{filter:brightness(1.13)}
 .play:focus-visible{outline:2px solid #fff3cc;outline-offset:4px}
 @media(max-width:620px){
