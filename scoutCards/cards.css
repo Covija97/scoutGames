@@ -103,7 +103,7 @@ button.card[aria-disabled=true]{opacity:.66;cursor:default}
 .played-card .card{width:100%;--card-height:222px;padding:12px}
 .played-card .card strong{font-size:15px}
 .flight-card{position:fixed;z-index:100;pointer-events:none;margin:0;transform-origin:top left}
-#campPick,#modePick,#enemyPick{display:block;width:100%;margin:4px 0 10px}
+#campPick,#modePick{display:block;width:100%;margin:4px 0 10px}
 details{border-top:1px solid var(--line);margin-top:14px;padding-top:10px}
 summary{cursor:pointer;font-weight:700}
 @media(max-width:850px){.board{grid-template-columns:1fr}}
@@ -124,3 +124,10 @@ summary{cursor:pointer;font-weight:700}
 
 .hand.wide-hand{overflow-x:auto;justify-content:flex-start;padding-inline:12px}
 .hand.wide-hand .card{flex:0 0 116px}
+
+#onlineSetup{padding:10px;border:1px solid var(--control-line);background:#22352b}
+#onlineSetup h3{font-size:15px}
+#onlineSetup textarea{display:block;width:100%;margin:4px 0 8px;padding:6px;border:1px solid var(--control-line);border-radius:3px;background:var(--background);color:var(--text);font:13px var(--mono);resize:vertical}
+#onlineSetup .actions{margin:8px 0 10px}
+#onlineSetup button{font-size:13px;padding-inline:8px}
+#onlineStatus:not(:empty){font-size:14px;color:var(--amber)}

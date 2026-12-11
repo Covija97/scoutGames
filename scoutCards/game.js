@@ -53,21 +53,18 @@ const previousRules=[
  {turns:8,goal:{plans:7,gear:7,mood:7},losses:{}},
  {turns:9,goal:{plans:8,gear:8,mood:8},losses:{}}
 ];
-const enemies=[
- {name:'Patrulla Zorro',style:'Principiante. Prioriza los planes y usa hasta 2 de energía por turno.',energy:2,weights:{plans:1.12,gear:1,mood:1}},
- {name:'Patrulla Tejón',style:'Intermedia. Da prioridad a conseguir material.',energy:3,weights:{plans:1,gear:1.18,mood:1}},
- {name:'Patrulla Lince',cycleDuplicates:true,style:'Avanzada. Equilibra los tres recursos para cerrar cuanto antes.',energy:3,weights:{plans:1,gear:1,mood:1}},
- {name:'Patrulla Nutria',style:'Intermedia. Invierte más en mantener alto el ánimo.',energy:3,weights:{plans:1,gear:1,mood:1.24}},
- {name:'Patrulla Búho',cycleDuplicates:true,style:'Avanzada. Da prioridad a protegerse de los imprevistos.',energy:3,weights:{plans:1,gear:1,mood:1},guardBonus:0.9}
-];
 const iconColors={map:'#a1bc64',gear:'#70a9b5',tarp:'#a794c8',flame:'#df974f'};
 const threats={rain:'lluvia',wind:'viento',cold:'frío',fog:'niebla',delay:'retraso'};
 const startEnergy=3;
 const records=read('cards-records-v2',{});
 let match=read('cards-table',null);
+if(match?.mode==='cpu'&&match.runs?.[0]){
+ const run=match.runs[0];
+ match={mode:'solo',runs:[run],active:0,phase:run.result?'finished':match.phase,result:run.result};
+}
 if(!validMatch(match)){
  const previous=read('cards-run',null);
- match=newMatch(camps[previous?.camp]?previous.camp:0,previous?'solo':'cpu');
+ match=newMatch(camps[previous?.camp]?previous.camp:0,'solo');
  if(camps[previous?.camp]&&Array.isArray(previous.hand)&&previous.resources){
   match.runs[0]=previous;
   match.result=previous.result;
@@ -81,11 +78,15 @@ for(const run of match.runs){
 }
 let busy=false;
 const current=()=>match.runs[match.active];
-const opponent=session=>enemies[session.enemy]??enemies[session.runs[0].camp];
-const playerName=index=>match.mode==='cpu'&&index===1?opponent(match).name:'Patrulla '+(index+1);
+const playerName=index=>'Patrulla '+(index+1);
+const link=CardLink;
+let side=null, connected=false, revision=0, awaiting=false;
+const online=()=>match.mode==='online';
+const ownIndex=()=>side==='guest'?1:0;
+const canAct=()=>!online()||connected&&!awaiting&&match.active===ownIndex();
 
 function validMatch(value){
- return value&&['solo','duel','cpu'].includes(value.mode)&&
+ return value&&['solo','duel','online'].includes(value.mode)&&
   value.runs?.length===(value.mode==='solo'?1:2)&&value.runs[value.active]&&
   value.runs.every(run=>camps[run.camp]&&Array.isArray(run.hand)&&run.resources)&&
   ['draw','hand','discard','refill','finished'].includes(value.phase);
@@ -94,13 +95,13 @@ function start(camp,deck,forecast){
  const {turns,goal,initial,losses}=camps[camp];
  return {camp,balanced:true,rules:{turns,goal,losses},turn:1,energy:startEnergy,resources:{...initial},forecast:[...forecast],hand:[],deck:[...deck],discard:[],covered:false,result:null,played:0,turnPlays:0,log:[]};
 }
-function newMatch(camp,mode,enemy=camp){
+function newMatch(camp,mode){
  const deck=shuffle([...cards.keys(),...cards.keys()]);
  const opening=stats.map(stat=>deck.splice(deck.findIndex(id=>cards[id][stat]>=2),1)[0]);
  deck.push(...opening);
  const schedule=camps[camp].forecast;
  const forecast=camp===0?[schedule[0],...shuffle(schedule.slice(1))]:shuffle(schedule);
- return {mode,enemy,runs:Array.from({length:mode==='solo'?1:2},(_,index)=>start(camp,index?[...shuffle(deck.slice(0,-5)),...deck.slice(-5)]:deck,forecast)),active:0,phase:'draw',result:null};
+ return {mode,runs:Array.from({length:mode==='solo'?1:2},(_,index)=>start(camp,index?[...shuffle(deck.slice(0,-5)),...deck.slice(-5)]:deck,forecast)),active:0,phase:'draw',result:null};
 }
 function activeWeather(run){
  const type=run.forecast[run.turn-1],event=weather[type];
@@ -162,47 +163,6 @@ function advance(session){
  }
  session.phase=session.result===null?'draw':'finished';
 }
-function enemyScore(run,enemy){
- const event=activeWeather(run),goal=run.rules.goal;
- const after=stat=>Math.max(0,run.resources[stat]-(event.stat===stat&&!run.covered?event.loss:0));
- if(stats.every(stat=>after(stat)>=goal[stat]))return 1000;
- if(after('mood')===0)return -100;
- return stats.reduce((sum,stat)=>sum+Math.min(after(stat),goal[stat]+1)*enemy.weights[stat],run.covered?(enemy.guardBonus||0):0);
-}
-function enemyPlan(run,enemy){
- let best={score:run.turnPlays?enemyScore(run,enemy):-Infinity,actions:[]};
- const tried=new Set();
- run.hand.forEach((card,index)=>{
-  if(tried.has(card)||cards[card].cost>run.energy)return;
-  tried.add(card);
-  const next={...run,hand:[...run.hand],resources:{...run.resources},discard:[],log:[]};
-  play(next,index);
-  const plan=enemyPlan(next,enemy);
-  if(plan.score>best.score)best={score:plan.score,actions:[index,...plan.actions]};
- });
- return best;
-}
-function playEnemyTurns(session){
- while(session.mode==='cpu'&&session.phase!=='finished'&&session.active===1){
-  const rival=session.runs[1],enemy=opponent(session);
-  const played=[];
-  rival.energy=enemy.energy;
-  drawHand(rival);
-  for(const index of enemyPlan(rival,enemy).actions){
-   played.push(cards[rival.hand[index]].name);
-   play(rival,index);
-  }
-  session.rivalMove=played.length?'Última jugada: '+played.join(', ')+'.':'Terminó su turno sin jugar cartas.';
-  if(enemy.cycleDuplicates){
-   const duplicate=rival.hand.findIndex((id,index)=>rival.hand.indexOf(id)!==index);
-   if(duplicate>=0)rival.discard.push(...rival.hand.splice(duplicate,1));
-  }
-  drawHand(rival);
-  closeTurn(rival);
-  advance(session);
- }
- if(session.mode==='cpu')session.active=0;
-}
 function resultText(run){
  if(match.mode!=='solo'){
   if(match.result==='tie')return '¡Empate! Ambas patrullas abrieron el campamento en la misma ronda.';
@@ -240,13 +200,14 @@ function renderWeather(run,event){
   symbols[event.stat]+' Pierdes '+event.loss+' de '+labels[event.stat].toLowerCase()+' al terminar el turno.':'Tus recursos se mantienen al terminar el turno.';
 }
 function show(message=''){
- const run=current(),camp=camps[run.camp],event=activeWeather(run);
- const duel=match.mode==='duel', hasRival=match.mode!=='solo';
- const drawing=match.phase==='draw', playing=match.phase==='hand', discarding=match.phase==='discard';
- const refilling=match.phase==='refill', finished=match.phase==='finished';
+ const index=online()?ownIndex():match.active;
+ const run=match.runs[index],camp=camps[run.camp],event=activeWeather(run);
+ const duel=match.mode==='duel', hasRival=match.mode!=='solo', action=canAct();
+ const drawing=action&&match.phase==='draw', playing=action&&match.phase==='hand', discarding=action&&match.phase==='discard';
+ const refilling=action&&match.phase==='refill', finished=match.phase==='finished';
  const toDraw=drawCount(run);
  el('campName').textContent=camp.name;
- el('turn').textContent=(duel?playerName(match.active)+' · ':'')+'Turno '+run.turn+'/'+run.rules.turns;
+ el('turn').textContent=(hasRival?playerName(match.active)+' · ':'')+'Turno '+run.turn+'/'+run.rules.turns;
  el('resources').replaceChildren(
   ...stats.map(stat=>resourceBar(stat,run.resources[stat],run.rules.goal[stat])),
   resourceBar('energy',run.energy,startEnergy)
@@ -258,9 +219,8 @@ function show(message=''){
  renderWeather(run,event);
  el('rival').hidden=!hasRival;
  if(hasRival){
-  const rival=match.runs[1-match.active];
-  el('rivalName').textContent=playerName(1-match.active);
-  el('rivalMove').textContent=match.rivalMove||'';
+  const rival=match.runs[1-index];
+  el('rivalName').textContent=playerName(1-index);
   el('rivalScore').replaceChildren(...stats.map(stat=>resourceBar(stat,rival.resources[stat],run.rules.goal[stat])));
   el('rivalCards').replaceChildren(...Array.from({length:rival.result||finished?0:rival.hand.length},()=>{
    const card=document.createElement('span');card.className='card-back';card.textContent='◆';return card;
@@ -272,9 +232,10 @@ function show(message=''){
  el('drawLabel').hidden=!(drawing||refilling);
  el('discardLabel').textContent='Descarte · '+run.discard.length;
  el('discard').classList.toggle('has-cards',run.discard.length>0);
- el('handoff').hidden=!drawing;
- el('handoff').textContent=duel?'Pasa el dispositivo a '+playerName(match.active)+'. Cuando esté lista, que pulse el mazo.':toDraw?'Pulsa el mazo para robar tu mano.':'Pulsa el mazo para empezar el turno.';
- const handVisible=playing||discarding||refilling||drawing&&!duel;
+ const waiting=online()&&!finished&&!action;
+ el('handoff').hidden=!drawing&&!waiting;
+ el('handoff').textContent=waiting?(awaiting?'Enviando tu jugada…':connected?'Turno de '+playerName(match.active)+'.':'Conexión cerrada. Crea una invitación nueva.'):duel?'Pasa el dispositivo a '+playerName(match.active)+'. Cuando esté lista, que pulse el mazo.':toDraw?'Pulsa el mazo para robar tu mano.':'Pulsa el mazo para empezar el turno.';
+ const handVisible=playing||discarding||refilling||drawing&&!duel||online()&&!action&&!finished;
  el('handTitle').textContent=handVisible?'Tu mano · '+run.hand.length+' cartas':'Tu mano';
  el('hand').hidden=!handVisible||!run.hand.length;
  el('hand').classList.remove('dealing');
@@ -283,7 +244,7 @@ function show(message=''){
  const last=match.lastPlayed;
  el('playedTitle').textContent=last&&hasRival?'Última carta · '+playerName(last.player):'Última carta jugada';
  el('playedCard').replaceChildren(...(cards[last?.id]?[cardFace(last.id,'div')]:[]));
- el('endTurn').hidden=discarding||refilling;
+ el('endTurn').hidden=discarding||refilling||waiting;
  el('endTurn').disabled=!playing||!run.turnPlays;
  el('keepHand').hidden=!discarding;
  el('turnRule').hidden=!playing||Boolean(run.turnPlays);
@@ -293,7 +254,7 @@ function show(message=''){
  el('log').replaceChildren(...log);
  el('history').hidden=!log.length;
  showCampChoice();
- write('cards-table',match);
+ if(!online())write('cards-table',match);
 }
 function cardFace(id,tag){
  const card=cards[id],face=document.createElement(tag);
@@ -315,13 +276,14 @@ function cardFace(id,tag){
  return face;
 }
 function buildCard(id,index){
- const card=cards[id],offset=index-(current().hand.length-1)/2;
+ const run=online()?match.runs[ownIndex()]:current();
+ const card=cards[id],offset=index-(run.hand.length-1)/2;
  const button=cardFace(id,'button');
  button.style.setProperty('--angle',offset*5+'deg');
  button.style.setProperty('--drop',Math.abs(offset)*6+'px');
  button.style.setProperty('--delay',index*45+'ms');
- const discardChoice=match.phase==='discard';
- const canPlay=match.phase==='hand', affordable=current().energy>=card.cost;
+ const discardChoice=canAct()&&match.phase==='discard';
+ const canPlay=canAct()&&match.phase==='hand', affordable=run.energy>=card.cost;
  button.disabled=!(canPlay||discardChoice);
  button.setAttribute('aria-label',discardChoice?'Descartar '+card.name:card.name+', '+card.cost+' de energía. '+card.description+' '+details(card).join('. ')+(affordable?'':' · Falta energía.'));
  button.setAttribute('aria-disabled',String(button.disabled||canPlay&&!affordable));
@@ -330,29 +292,25 @@ function buildCard(id,index){
 }
 function showCampChoice(){
  const pick=Number(el('campPick').value),camp=camps[pick];
- const cpu=el('modePick').value==='cpu', enemy=enemies[Number(el('enemyPick').value)];
+
  el('objective').textContent=camp.difficulty+' · '+camp.turns+' turnos. Meta: '+stats.map(stat=>camp.goal[stat]+' '+labels[stat].toLowerCase()).join(' · ')+'.';
  el('difficultyTip').textContent=camp.tip;
- el('enemyOptions').hidden=!cpu;
- el('enemyStyle').textContent=cpu?enemy.style:'';
+ el('onlineSetup').hidden=el('modePick').value!=='online';
+ el('newGame').hidden=el('modePick').value==='online';
  el('record').textContent=records[pick]?'Récord en solitario en este lugar · '+records[pick]+' turnos.':'Completa este campamento en solitario para guardar tu récord.';
 }
 el('campPick').append(...camps.map((camp,index)=>{
  const option=document.createElement('option');option.value=String(index);option.textContent=camp.difficulty+' · '+camp.name;return option;
 }));
-el('enemyPick').append(...enemies.map((enemy,index)=>{
- const option=document.createElement('option');option.value=String(index);option.textContent=enemy.name;return option;
-}));
-el('enemyPick').value=String(enemies.indexOf(opponent(match)));
 el('campPick').value=String(current().camp);
-el('modePick').value=match.mode;
+el('modePick').value=read('cards-table',null)?match.mode:'online';
 el('campPick').onchange=showCampChoice;
 el('modePick').onchange=showCampChoice;
-el('enemyPick').onchange=showCampChoice;
 el('newGame').onclick=()=>{
  if(busy)return;
  if(match.phase!=='finished'&&match.runs.some(run=>run.played||run.turn>1)&&!confirm('¿Abandonar la partida actual y empezar otra?'))return;
- match=newMatch(Number(el('campPick').value),el('modePick').value,Number(el('enemyPick').value));show();
+ link.close();side=null;connected=false;awaiting=false;
+ match=newMatch(Number(el('campPick').value),el('modePick').value);show();
  el('draw').focus();
 };
 function dealAnimation(origin,firstNew,focusNew){
@@ -367,6 +325,7 @@ function dealAnimation(origin,firstNew,focusNew){
  hand.classList.add('dealing');
 }
 el('draw').onclick=async()=>{
+ if(online()){onlineAction('draw');return;}
  if(busy||!['draw','refill'].includes(match.phase))return;
  const origin=el('draw').getBoundingClientRect();
  const run=current(),firstNew=run.hand.length;
@@ -401,6 +360,7 @@ async function animatePlay(button,id){
  } catch {} finally {ghost.remove();}
 }
 async function playCard(index,button){
+ if(online()){onlineAction('play',index);return;}
  if(busy||match.phase!=='hand')return;
  const run=current(),id=run.hand[index],card=cards[id];
  if(!card)return;
@@ -417,6 +377,7 @@ async function playCard(index,button){
  (available[Math.min(index,available.length-1)]||el('endTurn')).focus();
 }
 function chooseDiscard(index){
+ if(online()){onlineAction('discard',index);return;}
  if(busy||match.phase!=='discard')return;
  const run=current(),card=cards[run.hand[index]];
  if(!card)return;
@@ -429,9 +390,11 @@ function prepareRefill(message){
  el('draw').focus();
 }
 el('keepHand').onclick=()=>{
+ if(online()){onlineAction('keep');return;}
  if(!busy&&match.phase==='discard')prepareRefill();
 };
 el('endTurn').onclick=()=>{
+ if(online()){onlineAction('end');return;}
  if(busy||match.phase!=='hand'||!current().turnPlays)return;
  if(!current().hand.length){prepareRefill();return;}
  match.phase='discard';show();
@@ -443,9 +406,106 @@ function finishTurn(){
  if(match.mode==='solo'&&run.balanced&&run.result==='win'&&(!records[run.camp]||run.turn<records[run.camp])){
   records[run.camp]=run.turn;write('cards-records-v2',records);
  }
- advance(match);playEnemyTurns(match);
- if(match.phase==='draw'&&match.mode!=='duel')match.phase='hand';
+ advance(match);
+ if(match.phase==='draw'&&match.mode==='solo')match.phase='hand';
  show();
  (match.phase==='finished'?el('newGame'):match.phase==='draw'?el('draw'):el('hand').children[0])?.focus();
 }
+function applyOnlineAction(player,{action,index}){
+ if(match.active!==player||match.phase==='finished')return false;
+ const run=current(), id=Number.isInteger(index)?run.hand[index]:undefined;
+ if(action==='draw'&&['draw','refill'].includes(match.phase)){
+  drawHand(run);
+  if(match.phase==='refill'){
+   if(!closeTurn(run))return false;
+   advance(match);
+  }else match.phase='hand';
+ }else if(action==='play'&&match.phase==='hand'&&cards[id]&&play(run,index)){
+  match.lastPlayed={id,player};
+ }else if(action==='end'&&match.phase==='hand'&&run.turnPlays){
+  match.phase=run.hand.length?'discard':'refill';
+ }else if(action==='discard'&&match.phase==='discard'&&cards[id]){
+  run.discard.push(...run.hand.splice(index,1));
+  note(run,'Descartas «'+cards[id].name+'».');
+  match.phase='refill';
+ }else if(action==='keep'&&match.phase==='discard'){
+  match.phase='refill';
+ }else return false;
+ revision++;
+ return true;
+}
+function sendState(){
+ const privateRun=match.runs[0];
+ const guestView={...match,runs:[
+  {...privateRun,hand:privateRun.hand.map(()=>null),deck:privateRun.deck.map(()=>null),discard:privateRun.discard.map(()=>null),log:[]},
+  {...match.runs[1],deck:match.runs[1].deck.map(()=>null),discard:match.runs[1].discard.map(()=>null)}
+ ]};
+ link.send({type:'state',revision,match:guestView});
+}
+function onlineAction(action,index){
+ if(!canAct())return;
+ if(side==='host'){
+  if(applyOnlineAction(0,{action,index})){show();sendState();}
+  else if(action==='play')el('message').textContent='No tienes energía suficiente para jugar esta carta.';
+ }else if(link.send({type:'action',revision,action,index})){
+  awaiting=true;show();
+ }
+}
+function status(text){el('onlineStatus').textContent=text;}
+function setUpLink(role){
+ side=role;connected=false;awaiting=false;
+ if(online())show();
+ el('signalOut').value='';
+}
+function connectionTask(button,message,task){
+ button.onclick=async()=>{
+  for(const id of ['invite','join','accept'])el(id).disabled=true;
+  status(message);
+  try {await task();}
+  catch(error){status(error?.message||'No se pudo completar la conexión.');}
+  finally {for(const id of ['invite','join','accept'])el(id).disabled=false;}
+ };
+}
+connectionTask(el('invite'),'Generando invitación…',async()=>{
+ setUpLink('host');
+ const code=await link.invite();
+ if(code){el('signalOut').value=code;status('Copia la invitación y envíala a la otra persona. Después pega su respuesta aquí.');}
+});
+connectionTask(el('join'),'Generando respuesta…',async()=>{
+ setUpLink('guest');
+ const code=await link.join(el('signalIn').value);
+ if(code){el('signalOut').value=code;status('Copia esta respuesta y envíala a quien creó la invitación.');}
+});
+connectionTask(el('accept'),'Conectando…',()=>link.accept(el('signalIn').value));
+el('copyCode').onclick=async()=>{
+ const output=el('signalOut');
+ if(!output.value)return;
+ output.select();
+ try {await navigator.clipboard.writeText(output.value);status('Código copiado.');}
+ catch {status('Código seleccionado. Usa la opción Copiar de tu dispositivo.');}
+};
+link.addEventListener('open',event=>{
+ side=event.detail;connected=true;awaiting=false;
+ status('Conexión abierta. No cierres esta pestaña durante la partida.');
+ if(side==='host'){
+  revision=0;match=newMatch(Number(el('campPick').value),'online');show();sendState();
+ }else link.send({type:'hello'});
+});
+link.addEventListener('problem',event=>{
+ connected=false;awaiting=false;status(event.detail);
+ if(online())show();
+});
+link.addEventListener('message',event=>{
+ const packet=event.detail;
+ if(!connected||!packet||typeof packet!=='object')return;
+ if(side==='host'&&online()){
+  if(packet.type==='action'&&packet.revision===revision&&applyOnlineAction(1,packet))show();
+  if(packet.type==='action'||packet.type==='hello')sendState();
+ }else if(side==='guest'&&packet.type==='state'&&validMatch(packet.match)&&packet.match.mode==='online'&&Number.isInteger(packet.revision)){
+  revision=packet.revision;match=packet.match;awaiting=false;
+  el('modePick').value='online';el('campPick').value=String(current().camp);
+  show();
+ }
+});
+
 show();
