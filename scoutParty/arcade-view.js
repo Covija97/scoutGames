@@ -109,15 +109,27 @@ globalThis.FestivalArcadeView=(()=>{
   avatar(rect,36+simulation.x*32,23+simulation.y*24,color,time);
  }
  function paintPuddles(rect,challenge,simulation,time,color,config){
-  const period=config.waveTicks??20;
-  const wave=Math.floor(time/period),cue=arcade.puddle(challenge.seed,wave,config);
-  const x=58+(cue-time%period)*10;
-  rect(12,82,216,31,'#af9064');rect(12,107,216,4,'#74684a');
-  rect(x,96,23,6,'#518e9f');rect(x+4,98,15,2,'#9cc7c8');
-  const elapsed=time-simulation.jump;
-  const jump=elapsed>=0&&elapsed<=6?4+Math.min(elapsed,6-elapsed)*5:0;
+  const period=config.waveTicks??20,wave=Math.floor(time/period);
+  const art=arcade.games[challenge.kind].art;
+  rect(12,83,216,31,'#af9064');rect(12,107,216,4,'#74684a');
+  for(let i=0;i<34;i++)rect(14+i*29%210,88+i*13%17,3,1,'#c5a479');
+  for(let next=0;next<=1;next++){
+   const cue=(wave+next)*period+arcade.puddle(challenge.seed,wave+next,config);
+   const x=66+(cue-time)*10;
+   if(x<-22||x>245)continue;
+   if(art==='puddle'){
+    rect(x,96,23,6,'#518e9f');rect(x+4,98,15,2,'#9cc7c8');
+   }else{
+    const h=arcade.hurdleHeight(config)+4;
+    rect(x-3,104,22,3,'#6a543f');rect(x,104-h,3,h,'#4c3b31');rect(x+15,104-h,3,h,'#4c3b31');
+    rect(x+1,105-h,15,4,art==='fence'?'#dca465':'#ad8051');
+    rect(x+2,106-h,13,1,'#f3d09a');rect(x+2,110-h,13,2,'#937454');
+   }
+  }
+  const jump=arcade.jumpHeight(time-simulation.jump);
+  rect(61,104,Math.max(7,20-jump/2),3,'#735e47');
   avatar(rect,64,74-jump,color,time,.9);
-  if(simulation.mark&&time-simulation.mark.tick<4)rect(59,64,23,4,simulation.mark.hit?'#b9d984':'#e08873');
+  if(simulation.mark&&time-simulation.mark.tick<4)rect(59,64-Math.round(jump),23,4,simulation.mark.hit?'#b9d984':'#e08873');
  }
  function draw(time){
   const {challenge,inputs,color}=game,rect=painter(el('miniCanvas'));

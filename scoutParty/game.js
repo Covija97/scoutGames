@@ -1,7 +1,7 @@
 'use strict';
-const {el,shuffle,painter,tree}=ScoutGame;
+const {el,shuffle,painter}=ScoutGame;
 const {start,action,view}=CampParty;
-const rooms=createScoutRooms('scoutgames-festival-v5-',3);
+const rooms=createScoutRooms('scoutgames-festival-v6-',3);
 const arcade=FestivalArcadeView;
 const members=new Map();
 const {colors,paint}=FestivalCharacters;
@@ -122,6 +122,33 @@ function teams(){
   return label;
  }));
 }
+const lines={
+ lobby:['¡Bienvenidas al festival! Pasad el código a las patrullas que faltan.','¡Micrófono listo y faroles encendidos! Solo faltan vuestras patrullas.'],
+ roulette:['¡Que gire la ruleta! ¿Qué reto nos deparará el campamento?','¡Agarraos las pañoletas! La siguiente prueba está a punto de salir.','¡Sube la tensión! Vamos a descubrir el siguiente minijuego.','¡Mirad la ruleta! Esta ronda puede cambiarlo todo.'],
+ start:['¡Luces listas, patrullas listas! Mirad la cuenta atrás.','¡El cronómetro está a punto de arrancar! Dadlo todo.','¡Ya estamos todos! Que se prepare el campamento.'],
+ rise:['¡Preparad un redoble! El podio está subiendo.','¡Silencio en el campamento! Vamos a ver quién toma la delantera.','¡Estos pedestales tienen algo que contar! Mirad a lo alto.'],
+ crown:[
+  (winner,old)=>'¡'+winner+' le ha quitado la corona a '+old+'! ¡Tenemos nuevo líder!',
+  (winner,old)=>'¡Vuelco en el podio! La corona de '+old+' ya está en manos de '+winner+'.',
+  (winner,old)=>'¡Increíble remontada! '+winner+' acaba de arrebatarle la corona a '+old+'.'
+ ]
+};
+function line(kind){const options=lines[kind];return options[((state?.round||1)-1)%options.length];}
+function announceRecap(revealed){
+ if(!revealed){say(line('rise'),'intriga');return;}
+ const report=podium.report();
+ if(report?.changed){say(line('crown')(report.current,report.previous),'sorpresa');return;}
+ if(report?.tied){say('¡Empate en lo alto! '+report.current+' conserva la corona, pero el podio está al rojo vivo.','intriga');return;}
+ if(report?.current){
+  const messages=[
+   '¡'+report.current+' lidera el festival con '+report.points+' puntos!',
+   '¡Aplausos para '+report.current+'! Sigue en lo más alto con '+report.points+' puntos.',
+   '¡Mirad ese pedestal! '+report.current+' tiene '+report.points+' puntos y va en cabeza.'
+  ];
+  say(messages[(state.round-1)%messages.length],'alegria');return;
+ }
+ say('El podio sigue vacío de puntos. ¡La próxima prueba puede ser vuestra!','intriga');
+}
 function render(){
  el('entry').hidden=Boolean(state);el('room').hidden=!state;
  el('next').hidden=true;el('readyButton').hidden=true;el('challenge').hidden=true;
@@ -145,20 +172,20 @@ function render(){
  }
  if(phase==='lobby'){
   el('phase').textContent='Sala del torneo';
-  say('Ya estamos en el campamento. Compartid el código o el QR para reunir a las patrullas.');
+  say(line('lobby'),'alegria');
   status(notice||(players.length>=2?'Todo listo. Elige las rondas y empieza el torneo.':'Comparte el código para que se una otra persona.'));
   startButton('Empezar torneo');return;
  }
  if(phase==='finished'){
   el('phase').textContent='Clasificación final';
-  say('¡Se acabó el festival! Ahí tenéis la clasificación de las patrullas.');
+  say('¡El festival se despide con un último aplauso! Así queda la clasificación.','alegria');
   const best=Math.max(...players.map(p=>p.points));
   const names=players.filter(p=>p.points===best).map(p=>p.name);
   status(names.length===1?'Gana '+names[0]+' con '+best+' puntos.':'Empate entre '+names.join(', ')+' con '+best+' puntos.');
   startButton('Jugar otro torneo');return;
  }
  if(phase==='roulette'){
-  el('phase').textContent='Sorteando minijuego';say('¡Ronda '+state.round+'! Vamos a sortear la siguiente prueba.');status('El reto empieza en cuanto termine el sorteo.');return;
+  el('phase').textContent='Sorteando minijuego';say('¡Ronda '+state.round+'! '+line('roulette'),'intriga');status('El reto empieza en cuanto termine el sorteo.');return;
  }
  el('challenge').hidden=false;
  const {challenge}=state, mini=FestivalArcade.games[challenge.kind];
@@ -169,7 +196,7 @@ function render(){
  if(phase==='ready'){
   el('phase').textContent='Preparaos para jugar';el('miniClock').textContent='';
   el('challengeHint').textContent='';
-  say('La prueba es «'+mini.title+'». '+mini.hint+' Pulsad «Listo» cuando hayáis terminado de leer.');
+  say('La prueba es «'+mini.title+'». '+mini.hint+' Pulsad «Listo» cuando hayáis terminado de leer.','neutral');
   const ready=el('readyButton');ready.hidden=false;ready.disabled=waiting||state.ready;
   ready.textContent=state.ready?'Listo ✓':'Listo';
   status(state.readyCount+'/'+players.length+' personas listas.');
@@ -177,7 +204,7 @@ function render(){
  }
  if(phase==='recap'){
   el('phase').textContent='Resultados de la ronda';
-  say(revealed?'¡Buen trabajo, patrullas! Ahí tenéis el marcador.':'¡Atención al podio, patrullas! Vamos a descubrir cómo queda la clasificación.');el('miniClock').textContent='';
+  announceRecap(revealed);el('miniClock').textContent='';
   if(!revealed){el('challengeHint').textContent='';status('Suben los pedestales…');return;}
   el('challengeHint').textContent='Puntuaciones por equipo';
   el('miniScores').replaceChildren(...state.results.map(entry=>{
@@ -190,7 +217,7 @@ function render(){
   return;
  }
  el('phase').textContent='Minijuego';
- say('¡Todas las patrullas están listas! Atentos a la cuenta atrás.');
+ say(line('start'),'alegria');
  el('challengeHint').textContent=mini.hint;
  if(!state.submitted)arcade.show(state.round,challenge,inputs=>request('answer',inputs),colors[players.findIndex(p=>p.id===me)]);
  status((state.submitted?'Has terminado. ':'')+state.answered+'/'+players.length+' han terminado.');
@@ -279,18 +306,14 @@ rooms.addEventListener('problem',event=>{
  if(!state)exit(event.detail);
  else status(event.detail);
 });
-function say(line){if(el('presenterLine').textContent!==line)el('presenterLine').textContent=line;}
+function say(line,mood='neutral'){
+ if(el('presenterLine').textContent!==line)el('presenterLine').textContent=line;
+ el('presenter').dataset.mood=mood;
+}
 function drawScene(frame=0){
- const rect=painter(el('scene'));
- rect(0,0,160,110,'#528177');rect(0,58,160,52,'#678755');
- for(let i=0;i<75;i++)rect((i*37)%160,61+(i*19)%48,3,1,i%2?'#83a063':'#52764d');
- rect(114,12,16,15,'#f5d399');
- [12,35,131,150].forEach((x,i)=>tree(rect,x,72+i%2*8));
- for(let row=0;row<20;row++)rect(75-row,49+row,row*2+1,1,'#e0ad6d');
- rect(71,62,8,7,'#645040');
- paint(el('tejo'),'#f4cb75',{host:true,frame});
- rect(75,101,21,3,'#574535');rect(82,93,7,9,'#ed954e');
+ FestivalSky.draw(el('scene'),podium.altitude(),frame);
+ paint(el('tejo'),'#f4cb75',{host:true,frame,mood:el('presenter').dataset.mood});
 }
 drawScene();renderCatalog();render();
 let sceneFrame=0;
-setInterval(()=>{if(!document.hidden)drawScene(matchMedia('(prefers-reduced-motion: reduce)').matches?0:++sceneFrame);},190);
+setInterval(()=>{if(!document.hidden)drawScene(matchMedia('(prefers-reduced-motion: reduce)').matches?0:++sceneFrame);},85);

@@ -14,6 +14,16 @@ globalThis.FestivalArcade=(()=>{
  function clearings(seed,wave,x,y){return (x+y*2+(rand(seed,wave)>>>6))%3;}
  function wanted(seed,wave){return (rand(seed,wave)>>>14)%3;}
  function puddle(seed,wave,{triggerMin=9,triggerRange=8}={}){return triggerMin+((rand(seed,wave)>>>10)%triggerRange);}
+ function jumpHeight(age){
+  if(!Number.isFinite(age)||age<0)return 0;
+  const velocity=8.8,gravity=2.45;
+  return Math.max(0,velocity*age-gravity*age*age/2);
+ }
+ function hurdleHeight(config){
+  if(config.jumpGrace===3)return 13;
+  if(config.jumpGrace===4)return 10;
+  return 7;
+ }
  function meter(tick){const step=tick%24;return step<12?step:24-step;}
  function zone(seed,index){return 1+rand(seed,index)%9;}
  function simulate({kind:game,seed},inputs,until){
@@ -50,8 +60,8 @@ globalThis.FestivalArcade=(()=>{
      const cue=Math.floor(tick/cueTicks),direction=signal(seed,cue);
      const inverse={up:'down',down:'up',left:'right',right:'left'};
      out.attempt=cue+1;mark(tick,command===(config.opposite?inverse[direction]:direction));
-    }else if(kind==='puddles'&&command==='hit'&&tick-lastHit>=7){
-     lastHit=tick;out.jump=tick;
+    }else if(kind==='puddles'&&command==='hit'&&!jumpHeight(tick-out.jump)){
+     out.jump=tick;
     }else if(kind==='lantern'&&command==='hit'&&tick-lastHit>=(config.hitGap??7)){
      lastHit=tick;
      const hit=Math.abs(meter(tick)-zone(seed,out.attempt))<=(config.window??1);
@@ -64,7 +74,7 @@ globalThis.FestivalArcade=(()=>{
     mark(tick,safe);
    }
    if(kind==='puddles'&&tick%waveTicks===puddle(seed,Math.floor(tick/waveTicks),config)){
-    const safe=out.jump!==undefined&&tick-out.jump>=1&&tick-out.jump<=(config.jumpGrace??5);
+    const safe=jumpHeight(tick-out.jump)>=hurdleHeight(config);
     mark(tick,safe);
    }
    if(kind==='river'&&tick%waveTicks===waveTicks-1){
@@ -83,5 +93,5 @@ globalThis.FestivalArcade=(()=>{
   }
   return simulate(challenge,inputs,length-1).score;
  }
- return {games,length,tickMs,simulate,grade,wave,meter,zone,signal,clearings,wanted,puddle};
+ return {games,length,tickMs,simulate,grade,wave,meter,zone,signal,clearings,wanted,puddle,jumpHeight,hurdleHeight};
 })();

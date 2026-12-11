@@ -4,9 +4,11 @@ globalThis.FestivalPodium=(()=>{
  const {colors,paint}=FestivalCharacters;
  const slots=new Map();
  let recap=0,lifting=false,timer=0,leader=null,crown=null;
+ let announcement=null,skyFrom=0,skyTo=0,skyStart=0;
  function reset(){
   clearTimeout(timer);
   slots.clear();recap=0;lifting=false;leader=null;crown=null;
+  announcement=null;skyFrom=0;skyTo=0;skyStart=0;
   el('podium').classList.remove('lifting');
   el('podium').replaceChildren();
  }
@@ -20,13 +22,50 @@ globalThis.FestivalPodium=(()=>{
   pedestal.append(rank,name,score);node.append(avatar,pedestal);el('podium').append(node);
   return {node,avatar,pedestal,name,rank,score};
  }
+ function makeCrown(){
+  const canvas=document.createElement('canvas');
+  const pixels=[
+   '......OOO......',
+   'OO....OHO....OO',
+   'OHO..OGGGO..OHO',
+   'OGGOOGGGGGOOGGO',
+   '.OGGGHGGGHGGGO.',
+   '.OGGJGGGGGJGGO.',
+   '..OGGGGJGGGGO..',
+   '..OHHHHHHHHHO..',
+   '..OOOOOOOOOOO..'
+  ];
+  const palette={O:'#52351f',G:'#efb739',H:'#ffe586',J:'#bc5e9d'};
+  canvas.className='podium-crown';canvas.width=15;canvas.height=9;
+  canvas.setAttribute('role','img');canvas.setAttribute('aria-label','Lidera la clasificación');
+  const paint=ScoutGame.painter(canvas);
+  pixels.forEach((row,y)=>[...row].forEach((pixel,x)=>{
+   if(palette[pixel])paint(x,y,1,1,palette[pixel]);
+  }));
+  return canvas;
+ }
+ function altitude(){
+  const time=Math.max(0,Math.min(1,(performance.now()-skyStart)/1300));
+  return skyFrom+(skyTo-skyFrom)*(1-(1-time)**3);
+ }
+ function moveSky(people,animate){
+  const target=Math.max(0,...people.map(p=>p.points||0));
+  if(target===skyTo)return;
+  skyFrom=animate?altitude():target;skyTo=target;skyStart=performance.now();
+ }
  function placeCrown(people,animate){
   const high=Math.max(0,...people.map(p=>p.points||0));
   const first=high?people.find(p=>p.id===leader&&p.points===high)||people.find(p=>p.points===high):null;
+  if(announcement===null&&recap){
+   const previous=people.find(p=>p.id===leader);
+   announcement={previous:previous?.name,current:first?.name,points:high,
+    changed:Boolean(first&&previous&&first.id!==previous.id),
+    tied:high>0&&people.filter(p=>p.points===high).length>1};
+  }
   if(!first){crown?.remove();leader=null;return;}
   if(first.id===leader&&crown?.isConnected)return;
   const from=crown?.isConnected?crown.getBoundingClientRect():null;
-  if(!crown){crown=document.createElement('span');crown.className='podium-crown';crown.textContent='👑';crown.setAttribute('aria-label','Lidera la clasificación');}
+  if(!crown)crown=makeCrown();
   slots.get(first.id).avatar.append(crown);leader=first.id;
   if(from&&animate){
    const to=crown.getBoundingClientRect();
@@ -62,8 +101,9 @@ globalThis.FestivalPodium=(()=>{
   const people=state.players;
   updateSlots(people);
   if(state.phase==='recap'&&state.round!==recap){
-   recap=state.round;
+   recap=state.round;announcement=null;
    const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+   moveSky(people,!reduced);
    if(!reduced){
     lifting=true;el('podium').classList.add('lifting');
     void el('podium').offsetHeight;
@@ -76,8 +116,8 @@ globalThis.FestivalPodium=(()=>{
    }
   }
   if(lifting)return false;
-  heights(people);labels(people);placeCrown(people,false);
+  moveSky(people,false);heights(people);labels(people);placeCrown(people,false);
   return true;
  }
- return {reset,update};
+ return {reset,update,altitude,report:()=>announcement};
 })();
