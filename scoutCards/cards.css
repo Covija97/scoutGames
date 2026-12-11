@@ -26,7 +26,7 @@ button.deck:disabled{opacity:.83}
 .card-back{background:repeating-linear-gradient(135deg,#355641 0 3px,#294838 3px 6px);box-shadow:2px 2px #c09972,4px 4px #624936,6px 6px #b58b65}
 .discard>span{border:1px dashed #d1b188;background:#193228}
 .discard.has-cards>span{border-style:solid;background:#4f6250}
-.rival-hand{display:flex;justify-content:center;gap:3px;margin:0 0 8px}
+.rival-hand{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;margin:0 0 8px}
 .rival-hand .card-back{width:24px;height:33px;font-size:12px;box-shadow:none}
 .rival-hand .card-back:nth-child(odd){transform:translateY(-2px)}
 .player{border-radius:0 0 4px 4px;padding-top:12px}
@@ -45,7 +45,7 @@ button.deck:disabled{opacity:.83}
 }
 .hand::before{left:16%;transform:rotate(21deg)}
 .hand::after{right:16%;transform:scaleX(-1) rotate(21deg)}
-button.card{
+.card{
  position:relative;display:grid;grid-template-rows:auto auto 1fr;gap:5px;flex:0 1 124px;min-width:0;min-height:var(--card-height);
  text-align:left;padding:8px 7px;background:#efe2c4;color:#293528;
  border:1px solid #594d3b;border-top:4px solid var(--card-color);align-items:start;
@@ -53,20 +53,25 @@ button.card{
  transition:transform .19s ease,background .19s ease;transform-origin:center 85%;
 }
 button.card+button.card{margin-left:-3px}
-button.card:hover:not(:disabled),button.card[aria-pressed=true]{
+button.card:hover:not([aria-disabled=true]){
  background:#fff0cd;color:#293528;border-color:var(--card-color);border-top-width:4px;
  transform:translateY(-15px);z-index:8;box-shadow:0 3px 7px #141c15ca;
 }
-button.card:disabled{opacity:.68}
+button.card[aria-disabled=true]{opacity:.66;cursor:default}
 .card canvas{width:38px;height:auto;background:#334b3c;border-radius:2px}
 .card strong{font:800 clamp(10px,1.35vw,15px)/1.12 var(--mono);overflow-wrap:anywhere}
 .card span{color:#405345;font:12px/1.2 system-ui}
 .card b{position:absolute;right:6px;top:6px;color:#563b24;font:800 13px var(--mono)}
-.hand.dealing .card{animation:deal .35s ease-out both;animation-delay:var(--delay,0ms)}
+.hand.dealing .dealt-card{animation:deal .35s ease-out both;animation-delay:var(--delay,0ms)}
 @keyframes deal{
  from{opacity:0;transform:translate(var(--from-x),var(--from-y)) rotate(10deg) scale(.5)}
 }
-.flight-card{position:fixed!important;z-index:100;pointer-events:none;margin:0!important}
+.played-area{display:grid;justify-items:center;gap:7px;padding:8px 12px 12px;background:var(--felt);border-inline:1px solid #597258;border-top:1px dashed #829474}
+.played-area h3{font-size:14px;color:var(--muted)}
+.played-card{width:112px;height:112px;border-radius:4px;outline:1px dashed #c3ae80;outline-offset:3px}
+.played-card .card{width:100%;min-height:100%;height:100%;--card-height:112px}
+.played-card .card span{display:block}
+.flight-card{position:fixed;z-index:100;pointer-events:none;margin:0;transform-origin:top left}
 #campPick,#modePick{display:block;width:100%;margin:4px 0 10px}
 details{border-top:1px solid var(--line);margin-top:14px;padding-top:10px}
 summary{cursor:pointer;font-weight:700}
@@ -80,4 +85,7 @@ summary{cursor:pointer;font-weight:700}
  button.card{padding-inline:4px}.card canvas{width:30px}
  .card span{display:none}
 }
-@media(prefers-reduced-motion:reduce){button.card{transition:none}.hand.dealing .card{animation:none}}
+@media(prefers-reduced-motion:reduce){button.card{transition:none}.hand.dealing .dealt-card{animation:none}}
+
+.hand.wide-hand{overflow-x:auto;justify-content:flex-start;padding-inline:12px}
+.hand.wide-hand .card{flex:0 0 96px}
