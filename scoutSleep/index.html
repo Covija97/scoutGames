@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#131f1a">
+<meta name="description" content="Un juego scout de deducción para 5 a 9 personas conectadas por código de sala.">
+<link rel="icon" type="image/png" href="../media/favicon.png">
+<link rel="stylesheet" href="../media/scout-theme.css">
+<link rel="stylesheet" href="../media/scout-games.css">
+<link rel="stylesheet" href="camp.css">
+<title>El campamento duerme · ScoutGames</title>
+<script src="../media/scout-games.js" defer></script>
+<script src="../media/scout-rooms.js" defer></script>
+<script src="rules.js" defer></script>
+<script src="game.js" defer></script>
+</head>
+<body>
+<header><div class="wrap"><h1 class="brand"><span class="brand-icon" aria-hidden="true">◆</span> El campamento duerme</h1><a class="back-button" href="../">Volver a ScoutGames</a></div></header>
+<main class="wrap">
+<p class="intro">Anochece y alguien conspira junto a las tiendas. Descubrid a los Zorros antes de que tomen el campamento. De 5 a 9 personas.</p>
+<div class="board">
+ <section class="panel stage" aria-labelledby="phase">
+  <canvas id="scene" width="320" height="100" aria-hidden="true"></canvas>
+  <div class="pad">
+   <h2 id="phase">Entra en una sala</h2>
+   <div id="entry">
+    <label for="name">Tu apodo</label><input id="name" maxlength="24" autocomplete="nickname" placeholder="Ej. Piña">
+    <div class="actions"><button id="create" class="primary">Crear sala</button></div>
+    <form id="joinForm"><label for="code">Código de sala</label><div class="actions"><input id="code" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="A1B2C3"><button id="join" type="submit">Unirse</button></div></form>
+   </div>
+   <p id="publicNote" hidden></p>
+   <p id="status" role="status"></p>
+   <div id="choices" class="actions choices" aria-label="Personas que puedes elegir"></div>
+   <div class="actions"><button id="next" class="primary" hidden></button></div>
+  </div>
+ </section>
+ <aside class="panel pad">
+  <section id="room" hidden>
+   <div class="split"><h2>Patrulla</h2><strong id="count"></strong></div>
+   <div class="actions"><strong id="roomCode"></strong><button id="copy">Copiar código</button></div>
+   <ul id="players" class="players"></ul>
+   <details id="privateCard" hidden><summary>Ver mi rol secreto</summary><h3 id="myRole"></h3><p id="roleHint"></p><p id="allies" hidden></p><p id="clue" class="gold" hidden></p></details>
+   <button id="leave">Salir de la sala</button>
+  </section>
+  <details open><summary>Cómo se juega</summary>
+   <ol class="log"><li>Entrad con el mismo código. Quien crea la sala empieza cuando hay al menos cinco personas.</li><li>De noche, los Zorros eligen a quién apartar. El Guardián protege a alguien y el Vigía investiga en secreto.</li><li>De día, debatid en persona o en una llamada y votad en el juego. En caso de empate, nadie sale.</li><li>El campamento gana al descubrir a todos los Zorros. Los Zorros ganan si quedan tantos como las demás personas activas.</li></ol>
+  </details>
+ </aside>
+</div>
+<noscript>Activa JavaScript para jugar.</noscript>
+</main>
+</body>
+</html>

@@ -74,6 +74,10 @@ canvas{image-rendering:pixelated}
     <canvas id="trivia" width="360" height="120" aria-hidden="true"></canvas>
     <div class="card-copy"><h3>Ruta de las insignias</h3><p>Tira el dado, recorre el tablero y llena tu quesito respondiendo preguntas. En solitario o en línea para 2 a 4 personas.</p><a class="play" href="./scoutTrivia/" aria-label="Jugar a Ruta de las insignias">Jugar</a></div>
    </article>
+   <article class="game">
+    <canvas id="sleep" width="360" height="120" aria-hidden="true"></canvas>
+    <div class="card-copy"><h3>El campamento duerme</h3><p>Descubre quién sabotea el campamento en un juego de roles secretos para 5 a 9 personas.</p><a class="play" href="./scoutSleep/" aria-label="Jugar a El campamento duerme">Jugar</a></div>
+   </article>
   </div>
  </section>
 </main>
@@ -84,7 +88,8 @@ const colors={
  story:['#e8b880','#f8d891','#9b8b7b','#647e72','#5a795d','#81a06c','#cdb080'],
  cards:['#c7dab1','#fff0b0','#8b997f','#62766b','#64845e','#87a76d','#c6a575'],
  phrases:['#516971','#f4c989','#698086','#486666','#557b58','#739160','#c19b6f'],
- trivia:['#c9dda5','#f8eab7','#809b8d','#52746a','#688552','#8cad69','#c3a475']
+ trivia:['#c9dda5','#f8eab7','#809b8d','#52746a','#688552','#8cad69','#c3a475'],
+ sleep:['#303c55','#e3e3b8','#506174','#425d61','#465a4a','#5d7053','#9e896f']
 };
 function landscape(id){
  const canvas=document.getElementById(id);
@@ -148,7 +153,11 @@ function landscape(id){
   const x=random(w),y=Math.floor(h*.58)+random(Math.floor(h*.36));
   if(x<w*.15||x>w*.9||y<h*.68)tree(x,y,4+random(id==='hero'?12:8));
  }
- if(id==='trivia'){
+ if(id==='sleep'){
+  tent(166,92,'#c38d68','#7e6555');tent(237,96,'#9baf83','#606c57');
+  rect(212,103,23,4,'#52483c');rect(220,95,9,10,'#ee804b');rect(223,91,4,9,'#ffcb73');
+  scout(199,83,'#d7c16f','#514037',7);scout(245,91,'#7fa8bd','#503b38',8);
+ }else if(id==='trivia'){
   const marks=['#b8cba5','#a6c4ca','#d8bd9d','#ceb5c5','#d8cea7'];
   rect(130,20,104,82,'#334b3a');rect(134,23,96,75,'#617e51');
   for(let row=0;row<5;row++)for(let col=0;col<5;col++){
@@ -201,7 +210,7 @@ function landscape(id){
   rect(x+49,y-29,2,23,'#634c42');rect(x+51,y-29,15,8,'#edbc73');rect(x+56,y-27,3,4,'#4b7053');
  }
 }
-['hero','manager','story','cards','phrases','trivia'].forEach(landscape);
+['hero','manager','story','cards','phrases','trivia','sleep'].forEach(landscape);
 </script>
 </body>
 </html>

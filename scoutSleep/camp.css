@@ -1,0 +1,16 @@
+.stage canvas{border-bottom:1px solid var(--line);background:#263a48}
+#entry label{display:block;color:var(--muted);font-weight:650;margin-top:12px}
+#entry input{max-width:100%;width:210px;min-height:44px;padding:8px 10px;border:1px solid var(--control-line);background:#14271e;color:var(--text);border-radius:3px;font:inherit}
+#entry .actions{margin-top:5px}
+#entry #code{width:128px;text-transform:uppercase;letter-spacing:.08em;font-family:var(--mono)}
+#publicNote{border-left:3px solid var(--amber);background:#293d31;padding:10px 12px}
+#status,#roomCode{color:var(--amber)}
+#roomCode{font:800 21px var(--mono);letter-spacing:.08em}
+.players{padding:0;list-style:none;margin:12px 0}
+.players li{padding:7px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.players .out{color:var(--muted)}
+details{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+#privateCard{margin-bottom:13px}
+#myRole{margin-top:10px}
+summary{cursor:pointer;font-weight:700}
+.choices button{flex:1 1 43%;overflow-wrap:anywhere}
