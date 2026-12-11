@@ -366,7 +366,7 @@ function say(line,mood='neutral',title=''){
 }
 function drawScene(frame=0){
  FestivalSky.draw(el('scene'),podium.altitude(),frame);
- paint(el('tejo'),'#f4cb75',{host:true,frame,mood:el('presenter').dataset.mood});
+ paint(el('tejo'),'#f4cb75',{host:true,frame,mood:el('presenter').dataset.mood,talking:frame>0&&FestivalVoice.talking()});
  podium.paintFinal(frame);
 }
 drawScene();renderCatalog();render();

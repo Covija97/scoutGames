@@ -84,7 +84,8 @@ summary{cursor:pointer;font-weight:700}
 
 .presenter{padding:10px 12px;margin:12px 0;border-left:3px solid var(--amber);background:#294234;border-radius:4px}
 .presenter-header{display:flex;align-items:center;justify-content:space-between;gap:4px 10px;flex-wrap:wrap}
-.presenter-header button{padding:4px 8px;font-size:12px}
+.presenter-audio{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.presenter-audio button,.presenter-audio select{padding:4px 8px;font-size:12px}
 .presenter-header button[aria-pressed="true"]{border-color:var(--amber)}
 .presenter strong{color:var(--amber);font:800 14px var(--mono)}
 .presenter p{margin:5px 0 0}

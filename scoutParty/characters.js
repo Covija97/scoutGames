@@ -16,7 +16,7 @@ globalThis.FestivalCharacters=(()=>{
   '...rr....rr...'
  ];
  const scarfColors={p:'#814caa',d:'#58336f',k:'#ae78cd',r:'#fff7ef'};
- function draw(rect,x,y,shirt,{host=false,scale=1,frame=0,mood='neutral',pose='idle',direction=1}={}){
+ function draw(rect,x,y,shirt,{host=false,scale=1,frame=0,mood='neutral',pose='idle',direction=1,talking=false}={}){
   const paint=(a,b,w,h,color)=>{
   const left=direction<0?26-a-w:a;
   const x1=Math.round(x+left*scale),y1=Math.round(y+b*scale);
@@ -50,11 +50,14 @@ globalThis.FestivalCharacters=(()=>{
    paint(7,14+tear,2,2,'#83d8f6');paint(18,13+(tear+2)%4,2,2,'#bdeaff');
   }else if(pose==='cheer'){
    paint(9,15,8,3,'#86443e');paint(10,15,6,1,'#fff1d2');
+  }else if(host&&talking){
+   const width=frame%2?5:3,left=13-Math.floor(width/2);
+   paint(left,15,width,4,'#85443b');paint(left+1,17,width-2,1,'#c87362');
   }else if(host&&mood==='sorpresa'){
    paint(12,15,3,4,'#85443b');paint(13,16,1,2,'#382d30');
   }else if(host&&mood==='alegria'){
    paint(10,15,7,3,'#83463b');paint(11,15,5,1,'#fff1d2');paint(11,17,5,1,'#c87362');
-  }else paint(11,16,5,frame%3===0&&host?2:1,'#8e473f');
+  }else paint(11,16,5,1,'#8e473f');
   paint(2,20,22,12,dark);paint(4,21,18,10,host?'#41485f':shirt);const stride=pose==='run'?[1,0,-1,0][frame%4]:pose==='jump'?1:0;
   paint(3-stride*2,25-stride*2,3,5,skin);paint(20+stride*2,25+stride*2,3,5,skin);
   if(pose==='cheer'){

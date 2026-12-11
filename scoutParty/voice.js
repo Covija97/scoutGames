@@ -2,11 +2,15 @@
 globalThis.FestivalVoice=(()=>{
  const button=document.getElementById('presenterVoice');
  const status=document.getElementById('presenterVoiceStatus');
+ const style=document.getElementById('presenterVoiceStyle');
  const Audio=window.AudioContext||window.webkitAudioContext;
- const preference='scoutgames-festival-voice';
+ const preference='scoutgames-festival-voice',stylePreference=preference+'-style';
  let enabled=true,active=false,current=null,context=null,resume=null,synthesizer=null,source=null;
- let generation=0,tail=Promise.resolve();
- try{enabled=localStorage.getItem(preference)!=='off';}catch{}
+ let generation=0,tail=Promise.resolve(),startedAt=0;
+ try{
+  enabled=localStorage.getItem(preference)!=='off';
+  if(localStorage.getItem(stylePreference)==='castellano')style.value='castellano';
+ }catch{}
 
  function refresh(){
   button.setAttribute('aria-pressed',String(active));
@@ -31,26 +35,35 @@ globalThis.FestivalVoice=(()=>{
   status.textContent='No se ha podido cargar el audio de Tejo. Pulsa «Activar voz» para reintentarlo.';
   status.hidden=false;
  }
+ async function narration(text){
+  const synthesize=await loadVoice();
+  const message=text.replaceAll('«=»','el signo igual').replaceAll('«↔»','la flecha de doble sentido')
+   .replace(/[\u0000<>]/g,' ');
+  const chunks=synthesize(message);
+  const length=chunks.reduce((total,part)=>total+part.length,0);
+  if(!length)throw new Error('No se generó audio');
+  const buffer=context.createBuffer(1,length,16000),samples=buffer.getChannelData(0);
+  let offset=0;
+  for(const chunk of chunks){
+   for(const sample of chunk)samples[offset++]=sample/32768;
+  }
+  return buffer;
+ }
  function play({text,mood},queue=false){
   if(!queue)stop();
   const ticket=generation;
   tail=tail.then(async()=>{
+   await resume;
    if(ticket!==generation)return;
-   const [synthesize]=await Promise.all([loadVoice(),resume]);
+   const spoken=style.value==='castellano';
+   const buffer=spoken?await narration(text):FestivalCharacterVoice.render(context,text,mood);
    if(ticket!==generation)return;
-   const message=text.replaceAll('«=»','el signo igual').replaceAll('«↔»','la flecha de doble sentido')
-    .replace(/[\u0000<>]/g,' ');
-   const chunks=synthesize(message);
-   const length=chunks.reduce((total,part)=>total+part.length,0);
-   if(!length)throw new Error('No se generó audio');
-   const buffer=context.createBuffer(1,length,16000),samples=buffer.getChannelData(0);
-   let offset=0;
-   for(const chunk of chunks){
-    for(const sample of chunk)samples[offset++]=sample/32768;
-   }
    const next=context.createBufferSource();
-   next.buffer=buffer;next.playbackRate.value=mood==='neutral'?1:1.04;
-   next.detune.value=mood==='sorpresa'?100:mood==='intriga'?-95:0;
+   next.buffer=buffer;
+   if(spoken){
+    next.playbackRate.value=mood==='neutral'?1:1.04;
+    next.detune.value=mood==='sorpresa'?100:mood==='intriga'?-95:0;
+   }
    next.connect(context.destination);
    status.hidden=true;
    await new Promise(done=>{
@@ -59,9 +72,20 @@ globalThis.FestivalVoice=(()=>{
      if(source===next)source=null;
      done();
     };
-    next.start();source=next;
+    next.start();source=next;startedAt=context.currentTime;
    });
   }).catch(()=>playbackError(ticket));
+ }
+ function talking(){
+  if(!source)return false;
+  const {buffer}=source;
+  const speed=source.playbackRate.value*2**(source.detune.value/1200);
+  const sample=Math.floor((context.currentTime-startedAt)*speed*buffer.sampleRate);
+  const data=buffer.getChannelData(0);
+  for(let offset=0;offset<320&&sample+offset<data.length;offset+=13){
+   if(Math.abs(data[sample+offset])>.055)return true;
+  }
+  return false;
  }
  function activate(){
   if(!Audio||!enabled||active)return;
@@ -81,7 +105,11 @@ globalThis.FestivalVoice=(()=>{
   if(active)play(current,queue);
  }
  if(Audio){
-  button.hidden=false;
+  button.hidden=false;style.hidden=false;
+  style.onchange=()=>{
+   try{localStorage.setItem(stylePreference,style.value);}catch{}
+   if(active&&current){status.hidden=true;play(current);}
+  };
   button.onclick=()=>{
    enabled=!active;
    try{localStorage.setItem(preference,enabled?'on':'off');}catch{}
@@ -90,5 +118,5 @@ globalThis.FestivalVoice=(()=>{
   };
   window.addEventListener('pagehide',stop);
  }
- return {activate,announce};
+ return {activate,announce,talking};
 })();

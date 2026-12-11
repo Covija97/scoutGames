@@ -7,20 +7,21 @@
 <link rel="icon" href="../media/favicon.png">
 <link rel="stylesheet" href="../media/scout-theme.css">
 <link rel="stylesheet" href="../media/scout-games.css">
-<link rel="stylesheet" href="party.css?v=pedestales">
+<link rel="stylesheet" href="party.css?v=voz-de-personaje">
 <title>Festival de minijuegos · ScoutGames</title>
 <script src="../media/scout-games.js" defer></script>
 <script src="../media/scout-rooms.js" defer></script>
 <script src="catalog.js?v=40-pruebas" defer></script>
-<script src="characters.js?v=panoleta-frontal" defer></script>
+<script src="characters.js?v=voz-de-personaje" defer></script>
 <script src="podium.js?v=pedestales" defer></script>
 <script src="sky.js?v=bosque-ilustrado" defer></script>
 <script src="art.js?v=40-pruebas" defer></script>
 <script src="arcade.js?v=40-pruebas" defer></script>
 <script src="rules.js?v=ruleta-mixta" defer></script>
-<script src="arcade-view.js?v=ruleta-y-voz" defer></script>
-<script src="voice.js?v=voz-integrada" defer></script>
-<script src="game.js?v=ruleta-y-voz" defer></script>
+<script src="arcade-view.js?v=voz-de-personaje" defer></script>
+<script src="character-voice.js?v=1" defer></script>
+<script src="voice.js?v=voz-de-personaje" defer></script>
+<script src="game.js?v=voz-de-personaje" defer></script>
 </head>
 <body>
 <header><div class="wrap"><h1 class="brand"><span class="brand-icon" aria-hidden="true">◆</span> Festival de minijuegos</h1><a class="back-button" href="../">Volver a ScoutGames</a></div></header>
@@ -40,7 +41,13 @@
    <div id="presenter" class="presenter">
     <div class="presenter-header">
      <strong>Tejo · Presentador</strong>
-     <button id="presenterVoice" type="button" aria-label="Voz del presentador" aria-pressed="false" hidden>Activar voz</button>
+     <div class="presenter-audio">
+      <select id="presenterVoiceStyle" aria-label="Estilo de voz de Tejo" hidden>
+       <option value="personaje">Voz de personaje</option>
+       <option value="castellano">Voz en castellano</option>
+      </select>
+      <button id="presenterVoice" type="button" aria-label="Voz del presentador" aria-pressed="false" hidden>Activar voz</button>
+     </div>
     </div>
     <p id="presenterTitle" class="presenter-title" hidden></p>
     <p id="presenterLine">¡Bienvenidos al festival! Preparad vuestro apodo y entrad en una sala.</p>

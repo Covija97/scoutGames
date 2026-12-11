@@ -19,6 +19,7 @@ globalThis.FestivalArcadeView=(()=>{
  document.addEventListener('keydown',event=>{
   const command=keyMap[event.key];
   if(!command||!game||game.sent||!arcade.games[game.challenge.kind].keys.includes(command))return;
+  if(event.target.closest?.('input,select,textarea'))return;
   if(command==='hit'&&event.target.closest?.('button:not(#miniControls button),a,summary'))return;
   event.preventDefault();input(command);
  });
