@@ -84,8 +84,8 @@ function renderCatalog(){
   const section=document.createElement('section'), heading=document.createElement('h3'),list=document.createElement('ul');
   heading.textContent=group.name;list.className='catalog-list';
   for(const game of Object.values(games).filter(entry=>entry.group===group.id)){
-   const card=document.createElement('li'), title=document.createElement('strong'), hint=document.createElement('p'), inspiration=document.createElement('small');
-   title.textContent=game.title;hint.textContent=game.hint;
+   const card=document.createElement('li'), title=document.createElement('p'), hint=document.createElement('p'), inspiration=document.createElement('small');
+   title.className='catalog-title';title.textContent=game.title;hint.textContent=game.hint;
    inspiration.textContent='Inspiración: '+game.reference;
    card.append(FestivalArt.preview(game),title,hint,inspiration);list.append(card);
   }
@@ -134,10 +134,30 @@ const lines={
  ]
 };
 function line(kind){const options=lines[kind];return options[((state?.round||1)-1)%options.length];}
+function pointText(points){return points+' '+(points===1?'punto':'puntos');}
+function chaseLine(){
+ if(state.round<2)return '';
+ const [leader,next]=[...state.players].sort((a,b)=>b.points-a.points);
+ const gap=leader.points-next.points;
+ if(!gap)return ' Hay empate en cabeza. ¿Quién se pondrá por delante?';
+ const choices=[
+  ' ¿Será capaz '+next.name+' de recortar '+pointText(gap)+' y alcanzar a '+leader.name+'?',
+  ' '+next.name+' está a '+pointText(gap)+' de '+leader.name+'. ¿Veremos una remontada en esta ronda?',
+  ' '+pointText(gap)+(gap===1?' separa a ':' separan a ')+next.name+' de la corona de '+leader.name+'.'
+ ];
+ return choices[(state.round-1)%choices.length];
+}
 function announceRecap(revealed){
  if(!revealed){say(line('rise'),'intriga');return;}
  const report=podium.report();
  if(report?.changed){say(line('crown')(report.current,report.previous),'sorpresa');return;}
+ if(report?.closing){
+  const {name,cut,gap}=report.closing;
+  const endings=gap?
+   ['Ya está a '+pointText(gap)+' de '+report.current+'.','Ahora solo le separan '+pointText(gap)+' de la corona.','¿Le dará alcance en la siguiente prueba? Está a '+pointText(gap)+'.']:
+   ['¡Acaba de empatar con '+report.current+'!','¡La corona se decide en la próxima ronda!','¡Se acabó la ventaja de '+report.current+'!'];
+  say('¡'+name+' ha recortado '+pointText(cut)+'! '+endings[(state.round-1)%endings.length],'sorpresa');return;
+ }
  if(report?.tied){say('¡Empate en lo alto! '+report.current+' conserva la corona, pero el podio está al rojo vivo.','intriga');return;}
  if(report?.current){
   const messages=[
@@ -178,25 +198,31 @@ function render(){
  }
  if(phase==='finished'){
   el('phase').textContent='Clasificación final';
-  say('¡El festival se despide con un último aplauso! Así queda la clasificación.','alegria');
+
   const best=Math.max(...players.map(p=>p.points));
   const names=players.filter(p=>p.points===best).map(p=>p.name);
-  status(names.length===1?'Gana '+names[0]+' con '+best+' puntos.':'Empate entre '+names.join(', ')+' con '+best+' puntos.');
+  const winner=names[0],margin=best-Math.max(0,...players.filter(p=>p.name!==winner).map(p=>p.points));
+  const ending=names.length>1?'¡Qué final tan igualado! '+names.join(' y ')+' comparten la victoria con '+pointText(best)+'.':
+   margin===1?'¡Por un solo punto! '+winner+' se lleva la corona en un final de foto.':
+   margin>=6?'¡Vaya festival, '+winner+'! Una ventaja de '+pointText(margin)+' y la corona en lo más alto.':
+   '¡Que caiga el confeti! '+winner+' cierra el festival con '+pointText(best)+' y se lleva la corona.';
+  say(ending,'alegria');
+  status(names.length===1?'Gana '+names[0]+' con '+pointText(best)+'.':'Empate entre '+names.join(', ')+' con '+pointText(best)+'.');
   startButton('Jugar otro torneo');return;
  }
  if(phase==='roulette'){
-  el('phase').textContent='Sorteando minijuego';say('¡Ronda '+state.round+'! '+line('roulette'),'intriga');status('El reto empieza en cuanto termine el sorteo.');return;
+  el('phase').textContent='Sorteando minijuego';say('¡Ronda '+state.round+'! '+line('roulette')+chaseLine(),'intriga');status('El reto empieza en cuanto termine el sorteo.');return;
  }
  el('challenge').hidden=false;
  const {challenge}=state, mini=FestivalArcade.games[challenge.kind];
- el('challengeTitle').textContent=mini.title;
+ el('challengeTitle').textContent=mini.title;el('challengeTitle').hidden=phase==='ready';
  el('miniScores').hidden=phase!=='recap'||!revealed;
  el('miniClock').hidden=phase!=='challenge';
  el('miniCanvas').hidden=phase!=='challenge';el('miniControls').hidden=phase!=='challenge';
  if(phase==='ready'){
   el('phase').textContent='Preparaos para jugar';el('miniClock').textContent='';
   el('challengeHint').textContent='';
-  say('La prueba es «'+mini.title+'». '+mini.hint+' Pulsad «Listo» cuando hayáis terminado de leer.','neutral');
+  say(mini.hint,'neutral',mini.title);
   const ready=el('readyButton');ready.hidden=false;ready.disabled=waiting||state.ready;
   ready.textContent=state.ready?'Listo ✓':'Listo';
   status(state.readyCount+'/'+players.length+' personas listas.');
@@ -292,6 +318,7 @@ rooms.addEventListener('message',event=>{
  }else if(role==='guest'&&id===guestHost){
   if(packet.type==='notice'){exit(packet.text);return;}
   if(packet.type==='state'&&packet.view&&Array.isArray(packet.view.players)){
+   if(state?.phase==='finished'&&packet.view.phase==='roulette'&&packet.view.round===1)resetTimers();
    state=packet.view;code=packet.code;notice=packet.notice;waiting=false;render();
   }
  }
@@ -306,13 +333,18 @@ rooms.addEventListener('problem',event=>{
  if(!state)exit(event.detail);
  else status(event.detail);
 });
-function say(line,mood='neutral'){
+function say(line,mood='neutral',title=''){
+ const heading=el('presenterTitle');
+ heading.hidden=!title;
+ if(heading.textContent!==title)heading.textContent=title;
+ el('presenterReady').hidden=!title;
  if(el('presenterLine').textContent!==line)el('presenterLine').textContent=line;
  el('presenter').dataset.mood=mood;
 }
 function drawScene(frame=0){
  FestivalSky.draw(el('scene'),podium.altitude(),frame);
  paint(el('tejo'),'#f4cb75',{host:true,frame,mood:el('presenter').dataset.mood});
+ podium.paintFinal(frame);
 }
 drawScene();renderCatalog();render();
 let sceneFrame=0;

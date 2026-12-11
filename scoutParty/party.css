@@ -81,3 +81,26 @@ summary{cursor:pointer;font-weight:700}
 .festival-scene .presenter[data-mood="sorpresa"]::before{border-color:#e4b66d;background:#414535}
 .festival-scene .presenter[data-mood="alegria"] strong{color:#ffdc91}
 .festival-scene .presenter[data-mood="intriga"] strong{color:#dcd0fa}
+
+.final-confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:3}
+.final-confetti span{
+ position:absolute;left:var(--x);top:-8px;width:5px;height:7px;background:var(--color);
+ animation:confetti-fall var(--speed) var(--delay) ease-in 3 both
+}
+.final-confetti span:nth-child(3n){width:7px;height:4px}
+@keyframes confetti-fall{
+ 0%{transform:translate(0,-10px) rotate(0deg);opacity:0}
+ 12%{opacity:1}
+ 85%{opacity:1}
+ 100%{transform:translate(var(--drift),340px) rotate(385deg);opacity:0}
+}
+.podium-avatar.celebrating{animation:podium-cheer .63s ease-in-out 8}
+@keyframes podium-cheer{0%,100%{transform:translateY(0)}45%{transform:translateY(-13px)}}
+@media(prefers-reduced-motion:reduce){
+ .final-confetti span{animation:none;top:var(--rest)}
+ .podium-avatar.celebrating{animation:none}
+}
+
+.presenter .presenter-title{margin:8px 0 0;color:var(--text);font:800 clamp(17px,3vw,22px)/1.2 var(--mono)}
+.presenter .presenter-ready{margin-top:8px;color:var(--muted);font-size:13px}
+.catalog-list .catalog-title{font:800 15px/1.2 var(--mono);color:var(--text)}

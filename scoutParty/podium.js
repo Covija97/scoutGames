@@ -2,15 +2,16 @@
 globalThis.FestivalPodium=(()=>{
  const {el}=ScoutGame;
  const {colors,paint}=FestivalCharacters;
- const slots=new Map();
+ const slots=new Map(),shownScores=new Map();
  let recap=0,lifting=false,timer=0,leader=null,crown=null;
- let announcement=null,skyFrom=0,skyTo=0,skyStart=0;
+ let announcement=null,skyFrom=0,skyTo=0,skyStart=0,finale=null;
  function reset(){
-  clearTimeout(timer);
-  slots.clear();recap=0;lifting=false;leader=null;crown=null;
+  clearTimeout(timer);finale=null;
+  slots.clear();shownScores.clear();recap=0;lifting=false;leader=null;crown=null;
   announcement=null;skyFrom=0;skyTo=0;skyStart=0;
   el('podium').classList.remove('lifting');
   el('podium').replaceChildren();
+  el('confetti').replaceChildren();
  }
  function makeSlot(person,index){
   const node=document.createElement('div'),avatar=document.createElement('div'),canvas=document.createElement('canvas');
@@ -20,7 +21,7 @@ globalThis.FestivalPodium=(()=>{
   paint(canvas,colors[index]);avatar.append(canvas);
   pedestal.className='plinth';name.className='podium-name';rank.className='podium-rank';score.className='podium-points';
   pedestal.append(rank,name,score);node.append(avatar,pedestal);el('podium').append(node);
-  return {node,avatar,pedestal,name,rank,score};
+  return {node,avatar,canvas,pedestal,name,rank,score,color:colors[index]};
  }
  function makeCrown(){
   const canvas=document.createElement('canvas');
@@ -58,10 +59,16 @@ globalThis.FestivalPodium=(()=>{
   const first=high?people.find(p=>p.id===leader&&p.points===high)||people.find(p=>p.points===high):null;
   if(announcement===null&&recap){
    const previous=people.find(p=>p.id===leader);
-   announcement={previous:previous?.name,current:first?.name,points:high,
+   const closing=first&&previous?.id===first.id?people.filter(p=>p.id!==first.id).map(person=>{
+    const before=(shownScores.get(first.id)??0)-(shownScores.get(person.id)??0);
+    const gap=high-person.points;
+    return {name:person.name,cut:before-gap,gap};
+   }).filter(result=>result.cut>0).sort((a,b)=>a.gap-b.gap||b.cut-a.cut)[0]:null;
+   announcement={previous:previous?.name,current:first?.name,points:high,closing,
     changed:Boolean(first&&previous&&first.id!==previous.id),
     tied:high>0&&people.filter(p=>p.points===high).length>1};
   }
+  for(const person of people)shownScores.set(person.id,person.points||0);
   if(!first){crown?.remove();leader=null;return;}
   if(first.id===leader&&crown?.isConnected)return;
   const from=crown?.isConnected?crown.getBoundingClientRect():null;
@@ -96,6 +103,32 @@ globalThis.FestivalPodium=(()=>{
    slot.score.textContent=points+' '+(points===1?'punto':'puntos');
   }
  }
+ function finish(people){
+  if(finale)return;
+  const high=Math.max(...people.map(person=>person.points));
+  finale=people.map(person=>({slot:slots.get(person.id),winner:person.points===high}));
+  for(const entry of finale){
+   entry.slot.avatar.classList.add(entry.winner?'celebrating':'weeping');
+  }
+  const palette=['#ffd27a','#eda095','#a6d982','#a1b6ed','#e3a8df','#f4e4aa'];
+  el('confetti').replaceChildren(...Array.from({length:44},(_,index)=>{
+   const piece=document.createElement('span');
+   piece.style.setProperty('--x',(index*37%100)+'%');
+   piece.style.setProperty('--rest',(8+index*29%80)+'%');
+   piece.style.setProperty('--drift',(index%2?-1:1)*(12+index%7*7)+'px');
+   piece.style.setProperty('--delay',(index%11)*105+'ms');
+   piece.style.setProperty('--speed',(2600+index%8*155)+'ms');
+   piece.style.setProperty('--color',palette[index%palette.length]);
+   return piece;
+  }));
+  paintFinal(0);
+ }
+ function paintFinal(frame){
+  if(!finale)return;
+  for(const {slot,winner} of finale){
+   paint(slot.canvas,slot.color,{frame,pose:winner?'cheer':'weep'});
+  }
+ }
  function update(state,onReveal){
   if(!state){reset();return true;}
   const people=state.players;
@@ -117,7 +150,8 @@ globalThis.FestivalPodium=(()=>{
   }
   if(lifting)return false;
   moveSky(people,false);heights(people);labels(people);placeCrown(people,false);
+  if(state.phase==='finished')finish(people);
   return true;
  }
- return {reset,update,altitude,report:()=>announcement};
+ return {reset,update,altitude,paintFinal,report:()=>announcement};
 })();

@@ -7,19 +7,19 @@
 <link rel="icon" href="../media/favicon.png">
 <link rel="stylesheet" href="../media/scout-theme.css">
 <link rel="stylesheet" href="../media/scout-games.css">
-<link rel="stylesheet" href="party.css?v=festival-cielo">
+<link rel="stylesheet" href="party.css?v=parrafos">
 <title>Festival de patrullas · ScoutGames</title>
 <script src="../media/scout-games.js" defer></script>
 <script src="../media/scout-rooms.js" defer></script>
 <script src="catalog.js" defer></script>
-<script src="characters.js?v=traje" defer></script>
-<script src="podium.js?v=festival-cielo" defer></script>
+<script src="characters.js?v=final-fiesta" defer></script>
+<script src="podium.js?v=final-fiesta" defer></script>
 <script src="sky.js" defer></script>
 <script src="art.js?v=festival-cielo" defer></script>
-<script src="arcade.js?v=gravedad" defer></script>
+<script src="arcade.js?v=carrera" defer></script>
 <script src="rules.js?v=catalogo" defer></script>
-<script src="arcade-view.js?v=festival-cielo" defer></script>
-<script src="game.js?v=festival-cielo" defer></script>
+<script src="arcade-view.js?v=carrera" defer></script>
+<script src="game.js?v=parrafos" defer></script>
 </head>
 <body>
 <header><div class="wrap"><h1 class="brand"><span class="brand-icon" aria-hidden="true">◆</span> Festival de patrullas</h1><a class="back-button" href="../">Volver a ScoutGames</a></div></header>
@@ -34,8 +34,14 @@
      <canvas id="tejo" width="38" height="44" role="img" aria-label="Tejo, presentador con micrófono"></canvas>
      <div id="podium" class="festival-podium" aria-label="Podio de las patrullas"></div>
     </div>
+    <div id="confetti" class="final-confetti" aria-hidden="true"></div>
    </div>
-   <div id="presenter" class="presenter"><strong>Tejo · Presentador</strong><p id="presenterLine">¡Bienvenidas, patrullas! Preparad vuestro apodo y entrad en una sala.</p></div>
+   <div id="presenter" class="presenter">
+    <strong>Tejo · Presentador</strong>
+    <p id="presenterTitle" class="presenter-title" hidden></p>
+    <p id="presenterLine">¡Bienvenidas, patrullas! Preparad vuestro apodo y entrad en una sala.</p>
+    <p id="presenterReady" class="presenter-ready" hidden>Pulsad «Listo» cuando hayáis terminado de leer.</p>
+   </div>
   </div>
   <div class="pad">
    <div class="split"><h2 id="phase">Torneo</h2><strong id="round" class="gold"></strong></div>

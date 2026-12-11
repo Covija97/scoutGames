@@ -29,7 +29,7 @@ globalThis.FestivalArcade=(()=>{
  function simulate({kind:game,seed},inputs,until){
   const {engine:kind,config}=games[game];
   const waveTicks=config.waveTicks??(kind==='river'?12:20),cueTicks=config.cueTicks??10;
-  const out={score:0,x:2,y:1,lane:2,target:point(seed,0),attempt:0,mark:null,streak:0};
+  const out={score:0,x:2,y:1,lane:2,target:point(seed,0),attempt:0,mark:null,lastMove:-10,heading:1,streak:0};
   const move=(value,limit)=>config.wrap?(value+limit)%limit:Math.max(0,Math.min(limit-1,value));
   function mark(tick,hit,gain=1){
    out.streak=hit?out.streak+1:0;
@@ -49,7 +49,11 @@ globalThis.FestivalArcade=(()=>{
      const delta={up:[0,-1],left:[-1,0],down:[0,1],right:[1,0]}[command];
      if(!delta)continue;
      lastAction=tick;
-     out.x=move(out.x+delta[0],6);out.y=move(out.y+delta[1],4);
+     const x=move(out.x+delta[0],6),y=move(out.y+delta[1],4);
+     if(x!==out.x||y!==out.y){
+      out.lastMove=tick;if(delta[0])out.heading=delta[0];
+      out.x=x;out.y=y;
+     }
      if(kind==='acorns'&&out.target.x===out.x&&out.target.y===out.y){
       out.score+=config.fastBonus&&tick%config.shift<config.shift/2?2:1;
       nextTarget();
