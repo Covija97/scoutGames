@@ -129,27 +129,15 @@ function makePawn(team,marker){
  number.textContent=String(team+1);token.append(number);
  return token;
 }
-const diceFaces=[
- [4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]
-];
-const landingAngles=[[0,0],[0,-90],[-90,0]];
-const cube=el('dieCube');
-diceFaces.forEach((dots,index)=>{
- const face=document.createElement('span');
- face.className='die-face';face.dataset.value=index+1;
- face.append(...Array.from({length:9},(_,i)=>{
-  const pip=document.createElement('i');
-  if(dots.includes(i))pip.className='pip';
-  return pip;
- }));
- cube.append(face);
+const diceFaces=[[4],[0,8],[0,4,8]];
+const pips=Array.from({length:9},()=>{
+ const pip=document.createElement('span');pip.setAttribute('aria-hidden','true');
+ el('die').append(pip);return pip;
 });
 function showDie(face){
- const die=el('die');
- die.hidden=!face;
- if(!face)return;
- const [x,y]=landingAngles[face-1];
- cube.style.setProperty('--end-x',x+'deg');cube.style.setProperty('--end-y',y+'deg');
+ el('die').hidden=!face;
+ el('die').setAttribute('aria-label',rolling?'Dado rodando':'Dado: '+face);
+ pips.forEach((pip,index)=>pip.classList.toggle('pip',Boolean(diceFaces[face-1]?.includes(index))));
 }
 function updateBoard(){
  const player=state?.players[state.active], selected=player?.position;
@@ -227,9 +215,7 @@ function show(){
  const phase=state?.phase, question=state?.question;
  el('roll').hidden=phase!=='roll'||!canTakeTurn();el('continue').hidden=phase!=='feedback'||!canTakeTurn();
  el('quiz').hidden=!question;
- if(!rolling)showDie();
- el('dieResult').hidden=!state?.die||rolling;
- el('dieResult').textContent=state?.die?'Dado: '+state.die:'';
+ if(!rolling)showDie(state?.die);
  el('start').textContent=state&&!multiplayer?'Nueva partida en solitario':'Jugar en solitario';
  if(!state){el('status').textContent=multiplayer?'Esperando a que empiece la partida en la sala.':'Juega en solitario o crea una sala en línea.';return;}
  const name='Patrulla '+teams[state.active].name;
@@ -257,14 +243,13 @@ async function animateDie(){
 
  rolling=true;el('roll').disabled=true;el('start').disabled=true;
  el('status').textContent='El dado está rodando…';
- const die=el('die'),face=state.die;
- el('dieResult').hidden=true;
+ const die=el('die');
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
-  if(el('roll')===document.activeElement)el('terrain').scrollIntoView({block:'nearest',behavior:'instant'});
+  let face=1;
   showDie(face);die.classList.add('rolling');
-  await new Promise(resolve=>setTimeout(resolve,720));
-  die.classList.remove('rolling');
-  await new Promise(resolve=>setTimeout(resolve,280));
+  const cycle=setInterval(()=>{face=face%3+1;showDie(face);},90);
+  await new Promise(resolve=>setTimeout(resolve,560));
+  clearInterval(cycle);die.classList.remove('rolling');
  }
  rolling=false;el('roll').disabled=false;el('start').disabled=false;
  show();
