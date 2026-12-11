@@ -1,0 +1,12 @@
+.forecast{margin:16px 0;padding:12px;border:1px solid var(--control-line);background:#22352b;border-left:3px solid var(--amber)}
+.forecast p:last-child{margin-bottom:0}
+.hand{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:9px;margin-top:10px}
+button.card{position:relative;display:grid;grid-template-rows:auto auto 1fr;gap:7px;min-height:147px;text-align:left;background:var(--panel);padding:10px;border-top:3px solid var(--card-color);align-items:start}
+button.card:hover:not(:disabled){background:var(--control);border-color:var(--card-color)}
+.card canvas{width:44px;height:40px;background:var(--control)}
+.card strong{font:800 15px/1.2 var(--mono);padding-right:17px}
+.card span{color:var(--muted);font:13px/1.35 system-ui}
+.card b{position:absolute;right:9px;top:10px;color:var(--amber);font:800 14px var(--mono)}
+#campPick{display:block;width:100%;margin-top:4px}
+details{border-top:1px solid var(--line);margin-top:14px;padding-top:10px}
+summary{cursor:pointer;font-weight:700}

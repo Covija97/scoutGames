@@ -49,7 +49,7 @@ canvas{image-rendering:pixelated}
 <main class="wrap">
  <section class="hero" aria-labelledby="title">
   <canvas id="hero" width="520" height="172" aria-hidden="true"></canvas>
-  <div class="hero-copy"><h1 id="title">ScoutGames</h1><p>Seis maneras de vivir el escultismo en pixel art.</p></div>
+  <div class="hero-copy"><h1 id="title">ScoutGames</h1><p>Siete maneras de vivir el escultismo en pixel art.</p></div>
  </section>
  <section aria-labelledby="games-title">
   <h2 class="games-heading" id="games-title">Elige tu juego</h2>
@@ -78,6 +78,10 @@ canvas{image-rendering:pixelated}
     <canvas id="challenge" width="360" height="120" aria-hidden="true"></canvas>
     <div class="card-copy"><h3>Rumbo al gran juego</h3><p>Compite en memoria, orientación, relevos y mensajes cifrados. Juega a solas o por turnos.</p><a class="play" href="./scoutChallenge/" aria-label="Jugar a Rumbo al gran juego">Jugar</a></div>
    </article>
+   <article class="game">
+    <canvas id="cards" width="360" height="120" aria-hidden="true"></canvas>
+    <div class="card-copy"><h3>Cartas de campamento</h3><p>Juega tu mano, planta cara a los imprevistos y reúne lo necesario para abrir el campamento.</p><a class="play" href="./scoutCards/" aria-label="Jugar a Cartas de campamento">Jugar</a></div>
+   </article>
   </div>
  </section>
 </main>
@@ -88,7 +92,8 @@ const colors={
  story:['#e8b880','#f8d891','#9b8b7b','#647e72','#5a795d','#81a06c','#cdb080'],
  route:['#bddbb6','#f9e3a8','#879891','#58754f','#739351','#94ae6a','#cfad6f'],
  river:['#b8d7dc','#f8eab9','#8298a7','#5c757c','#60845b','#86a668','#cdb080'],
- challenge:['#e7c585','#ffe6ab','#a18c7b','#657963','#6e9257','#91ad6d','#c9aa72']
+ challenge:['#e7c585','#ffe6ab','#a18c7b','#657963','#6e9257','#91ad6d','#c9aa72'],
+ cards:['#c7dab1','#fff0b0','#8b997f','#62766b','#64845e','#87a76d','#c6a575']
 };
 function landscape(id){
  const canvas=document.getElementById(id);
@@ -167,6 +172,22 @@ function landscape(id){
   for(let x=90;x<206;x+=6)rect(x,87,4,10,'#c99c68');
   scout(208,79,'#df9f5d','#604230',6);scout(228,84,'#e9cb68','#473c32',7);scout(250,79,'#7eb7dc','#513b33',8);
   rect(270,94,15,12,'#855a42');rect(272,96,11,8,'#c5925f');
+ }else if(id==='cards'){
+  const covers=[['#a8c882',131,47],['#89bacc',167,37],['#efba72',203,47]];
+  covers.forEach(([color,x,y],i)=>{
+   rect(x+4,y+4,35,48,'#38463a');
+   rect(x,y,35,48,'#3b4637');rect(x+2,y+2,31,44,'#ecdbad');
+   rect(x+5,y+5,25,24,color);rect(x+7,y+35,20,2,'#ac8a63');
+   rect(x+7,y+39,13,2,'#ac8a63');
+   if(i===0){
+    rect(x+10,y+10,15,13,'#fff0c8');rect(x+14,y+11,2,11,'#6c8356');rect(x+19,y+13,2,7,'#6c8356');
+   }else if(i===1){
+    rect(x+10,y+13,15,10,'#45615a');rect(x+14,y+10,7,3,'#45615a');rect(x+12,y+16,11,5,'#c7dec3');
+   }else{
+    polygon([[x+10,y+22],[x+14,y+14],[x+17,y+18],[x+20,y+10],[x+25,y+22]],'#ab5247');
+    rect(x+16,y+20,5,3,'#ffec9f');
+   }
+  });
  }else if(id==='challenge'){
   ['#df9f5d','#e9cb68','#7eb7dc','#d8897d','#8dc484'].forEach((shirt,i)=>{
    const x=140+i*24;
@@ -187,7 +208,7 @@ function landscape(id){
   rect(x+49,y-29,2,23,'#634c42');rect(x+51,y-29,15,8,'#edbc73');rect(x+56,y-27,3,4,'#4b7053');
  }
 }
-['hero','manager','story','route','river','challenge'].forEach(landscape);
+['hero','manager','story','route','river','challenge','cards'].forEach(landscape);
 const winter = document.getElementById('mystery').getContext('2d');
 if (winter) {
  const block=(x,y,w,h,color)=>{winter.fillStyle=color;winter.fillRect(x,y,w,h)};

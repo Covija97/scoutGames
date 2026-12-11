@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#131f1a">
+<link rel="stylesheet" href="../media/scout-theme.css">
+<link rel="stylesheet" href="../media/scout-games.css">
+<link rel="stylesheet" href="cards.css">
+<link rel="icon" type="image/png" href="../media/favicon.png">
+<title>Cartas de campamento · ScoutGames</title>
+<script src="../media/scout-games.js" defer></script>
+<script src="game.js" defer></script>
+</head>
+<body>
+<header><div class="wrap"><h1 class="brand"><span class="brand-icon" aria-hidden="true">◆</span> Cartas de campamento</h1><a class="back-button" href="../" aria-label="Volver a ScoutGames">Volver</a></div></header>
+<main class="wrap">
+<p class="intro">Reúne planes, material y ánimo para abrir el campamento. Robas cinco cartas en cada turno, pero solo tienes tres puntos de energía para jugarlas.</p>
+<div class="board">
+<section class="panel pad">
+<div class="split"><h2 id="campName"></h2><strong id="turn" class="gold"></strong></div>
+<div class="markers" id="resources" aria-label="Recursos"></div>
+<div class="forecast"><h3 id="weatherTitle"></h3><p id="weatherText"></p><p id="ward" class="gold" hidden>Imprevisto cubierto este turno.</p></div>
+<h3 id="handTitle">Tu mano</h3>
+<div id="hand" class="hand" aria-labelledby="handTitle"></div>
+<div class="actions"><button id="endTurn" class="primary">Terminar turno</button></div>
+<p id="message" role="status"></p>
+</section>
+<aside class="panel pad">
+<h2>Elige campamento</h2>
+<p id="objective"></p>
+<label for="campPick">Lugar</label>
+<select id="campPick"></select>
+<div class="actions"><button id="newGame">Empezar partida</button></div>
+<p class="muted" id="record"></p>
+<details><summary>Cómo se juega</summary>
+<ol class="log"><li>Juega cualquier carta que puedas pagar. Sus efectos se aplican al momento.</li><li>Al terminar el turno se aplica el imprevisto, a menos que hayas jugado una carta que lo cubra.</li><li>La mano se descarta y robas cinco cartas. Cuando el mazo se vacía se baraja el descarte.</li><li>Ganas si alcanzas los tres objetivos tras resolver el imprevisto. Si el ánimo queda a cero al cerrar un turno, o se acaba el tiempo, pierdes.</li></ol></details>
+<details id="history"><summary>Diario de la partida</summary><ol id="log" class="log"></ol></details>
+</aside>
+</div>
+<noscript>Activa JavaScript para jugar.</noscript>
+</main>
+</body>
+</html>
