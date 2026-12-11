@@ -106,6 +106,29 @@ header .controls{grid-column:3;grid-row:1}
  header .header-actions{display:flex;grid-column:1;grid-row:2;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;min-width:0}
  header .controls{justify-content:center}
 }
+
+[hidden]{display:none!important}
+.season-overview{padding:10px 11px 11px;border-top:1px solid var(--line)}
+.season-overview h2{font-size:15px;margin-bottom:6px}
+.goal-grid,.camp-calendar{display:grid;gap:6px}
+.goal-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.goal{min-width:0;padding:5px 7px;background:#23372b;border-top:2px solid #536a54}
+.goal strong,.goal span{display:block}.goal span{color:var(--muted);font-size:12px}
+.goal meter{width:100%;height:8px;margin-top:3px;display:block;accent-color:var(--amber)}
+.camp-calendar{grid-template-columns:repeat(4,minmax(0,1fr));list-style:none;padding:0;margin:8px 0 0}
+.camp-calendar li{min-width:0;background:#19291f;border-left:2px solid var(--line);padding:4px 5px;font-size:12px;line-height:1.35;overflow-wrap:anywhere}
+.camp-calendar li[aria-current=true]{border-color:var(--amber);background:#30453a}
+.camp-calendar small{display:block;color:var(--muted);font-size:11px}
+.week-effects{font-size:13px;margin:6px 0}
+.plan-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.plan-navigation{margin:0 0 8px}.plan-navigation button{font-size:13px;padding:4px 8px}
+.project,.journal-older{padding:6px 8px;margin:8px 0 10px;background:#23362b;border-left:2px solid var(--line);font-size:13px}
+.project summary,.journal-older summary{cursor:pointer;font-weight:750}.project summary{color:var(--amber)}
+.project ul{margin:5px 0;padding-left:17px}.project p{font-size:12px;margin:0}
+.project-task-done{color:#a7d5a5}
+.action small.joint{color:#b4d7a4}
+#plan-title:focus{outline:none}
+@media(max-width:440px){.camp-calendar{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -121,6 +144,7 @@ header .controls{grid-column:3;grid-row:1}
    <section class="panel camp-panel" aria-label="Campamento y recursos">
     <div class="map"><canvas id="camp" width="384" height="216" role="img" aria-label="Campamento scout en un valle con tiendas, pinos y un río"></canvas><div class="tag"><span id="mapLabel"></span><small id="location"></small></div></div>
     <div class="stats" id="stats"></div>
+    <div class="season-overview"><h2>Objetivos de la temporada</h2><div id="goals" class="goal-grid"></div><ol id="campCalendar" class="camp-calendar" aria-label="Campamentos de la temporada"></ol></div>
    </section>
    <section id="view-group" class="panel pane management" aria-labelledby="group-settings">
     <h2 id="group-settings">Tu grupo scout</h2>
@@ -129,16 +153,21 @@ header .controls{grid-column:3;grid-row:1}
     <div id="leaders" class="leaders"></div><button id="invite">Incorporar responsable</button>
    </section>
    <section id="view-journal" class="panel pane journal" aria-labelledby="journal-title">
-    <h2 id="journal-title">Bitácora</h2><div id="log" aria-live="polite"></div><button id="help" type="button">Reglas y objetivo</button>
-    <dialog id="rules"><h2>Reglas y objetivo</h2><p>Cada rama puede hacer una actividad por semana. Recibes 35 monedas al cerrar la semana.</p><p>El grupo puede organizar hasta dos recaudaciones por semana. Cada rama consigue la insignia de una actividad la primera vez que la hace.</p><p>Al volver del gran campamento de verano, reúne 20 scouts, 75 de ánimo y 10 insignias.</p><form method="dialog"><button>Cerrar</button></form></dialog>
+    <h2 id="journal-title">Bitácora</h2><div id="log" aria-live="polite"></div><details id="olderLog" class="journal-older" hidden><summary>Ver entradas anteriores</summary><div id="logMore"></div></details><button id="help" type="button">Reglas y objetivo</button>
+    <dialog id="rules"><h2>Reglas y objetivo</h2><p>Cada rama puede hacer una actividad por semana. Recibes 35 monedas al cerrar la semana.</p><p>El grupo puede organizar hasta dos recaudaciones por semana. Cada rama consigue la insignia de una actividad la primera vez que la hace.</p><p>Cada rama tiene un proyecto de tres actividades. Si dos ramas eligen la misma actividad conjunta en una semana, el grupo gana una recompensa extra.</p><p>Al volver del gran campamento de verano, reúne 20 scouts, 75 de ánimo y 10 insignias.</p><form method="dialog"><button>Cerrar</button></form></dialog>
    </section>
   </div>
   <section id="view-plan" class="panel pane plan" aria-labelledby="plan-title">
-   <h2 id="plan-title">Plan semanal</h2>
-   <p id="calendar" class="calendar"></p><div id="slots" class="week"></div>
+   <h2 id="plan-title" tabindex="-1">Plan semanal</h2>
+   <p id="calendar" class="calendar"></p><div id="slots" class="week"></div><p id="weekEffects" class="week-effects"></p>
    <div id="event" class="event" aria-live="polite" hidden></div><div id="result" class="result" hidden role="status"></div>
    <div id="challenge" class="challenge"></div>
-   <div class="plan-controls"><label>Rama<select id="activityBranch"></select></label></div>
+   <div class="plan-controls">
+    <label>Rama<select id="activityBranch"></select></label>
+    <label>Filtrar actividades<select id="activityFilter"><option value="all">Todas</option><option value="project">Proyecto de rama</option><option value="joint">Conjuntas</option><option value="join">Nuevos scouts</option><option value="gear">Material</option><option value="badges">Insignias nuevas</option><option value="money">Recaudación</option><option value="mood">Ánimo</option></select></label>
+   </div>
+   <div class="plan-navigation"><button id="nextBranch" type="button">Siguiente rama pendiente</button></div>
+   <details id="project" class="project"><summary id="projectTitle"></summary><ul id="projectTasks"></ul><p id="projectReward"></p></details>
    <div class="actions" id="actions"></div>
   </section>
  </div>
@@ -188,10 +217,22 @@ const activities=[
  {name:'Voluntariado en el huerto',icon:'🌿',cost:4,mood:6,badges:1,branch:4},
  {name:'Encuentro de equipos de Rutas',icon:'🤝',cost:10,mood:10,join:1,branch:4},
  {name:'Puesta a punto del equipo común',icon:'🛠️',cost:9,gear:14,mood:3,branch:4},
- {name:'Canje y venta de material donado',icon:'📦',cost:2,money:12,gear:4,branch:4}
+
+ {name:'Canje y venta de material donado',icon:'📦',cost:2,money:12,gear:4,branch:4},
+ {name:'Gymkana entre ramas',icon:'🧩',cost:5,mood:6,joint:{mood:9,badges:1}},
+ {name:'Taller de material compartido',icon:'🧰',cost:6,gear:6,joint:{gear:8,money:5}},
+ {name:'Feria de familias',icon:'🎪',cost:9,mood:4,join:1,joint:{money:12,mood:5}}
 ];
-const challenges=[5,2,13,16,19,29,1,25,32,8,9,10,11];
+const projects=[
+ {name:'Amigos del estanque',tasks:[6,15,17],reward:{mood:9,money:13}},
+ {name:'Una Caza para la Manada',tasks:[7,19,21],reward:{gear:10,badges:1}},
+ {name:'Patrulla preparada',tasks:[8,23,25],reward:{gear:12,badges:1}},
+ {name:'Travesía de la Avanzada',tasks:[9,27,30],reward:{mood:10,money:15}},
+ {name:'Dejar huella en el barrio',tasks:[10,31,33],reward:{money:18,badges:1}}
+];
+const previousChallenges=[5,2,13,16,19,29,1,25,32,8,9,10,11];
 const challengeReward=8;
+const challengePool=[0,1,2,4,5,6,7,8,9,10,11,12,13,16,17,19,20,21,23,24,25,27,29,30,31,32,33,35,36,37];
 const weeklyFundraisers=2;
 const camps={
  4:{title:'Campamento de Navidad',place:'Refugio de la Sierra',scene:'winter',cost:22,gear:8},
@@ -219,20 +260,39 @@ const incidents={
  visit:{title:'Invitación de otro grupo',detail:'Un grupo vecino quiere compartir una tarde de juegos.',choices:[
   {text:'Preparar una merienda para todos',cost:8,mood:13},{text:'Llevar un juego de presentación',mood:5}]},
  venue:{title:'Han reservado vuestra zona del parque',detail:'Una fiesta del barrio ocupa vuestro espacio habitual.',choices:[
-  {text:'Reservar una pista cerca',cost:9,mood:3},{text:'Trasladarse al otro extremo del parque',mood:-3}]}
+  {text:'Reservar una pista cerca',cost:9,mood:3},{text:'Trasladarse al otro extremo del parque',mood:-3}]},
+ market:{title:'El barrio os ofrece un puesto',detail:'Podéis aprovechar la feria para daros a conocer o para recaudar fondos.',choices:[
+  {text:'Llevar un juego abierto a las familias',cost:7,mood:10},{text:'Vender lo que habéis preparado',money:12,mood:-3}]},
+ tools:{title:'Un grupo vecino presta herramientas',detail:'Podéis dedicar la tarde a reparar el equipo con su ayuda.',choices:[
+  {text:'Compartir una jornada de taller',cost:5,gear:14},{text:'Preparar un intercambio para otro día',mood:4}]},
+ clean:{title:'Invitación a cuidar el parque',detail:'El vecindario quiere arreglar una zona del parque antes de la próxima reunión.',choices:[
+  {text:'Aportar material y ayudar en la jornada',cost:8,mood:9,badges:1},{text:'Ayudar a colocar señales para el paseo',mood:4}]},
+ pantry:{title:'Hay que ajustar la merienda',detail:'Parte de la compra no ha llegado a tiempo.',choices:[
+  {text:'Comprar lo que falta cerca',cost:10,mood:4},{text:'Repartir lo disponible y adaptar los turnos',mood:-4}]}
 };
 const previousIncidents={2:'rain',3:'absence',5:'wetGear',7:'bus',9:'zip',11:'conflict',13:'heat'};
 function drawIncident(week,seen){
  if(Math.random()>=0.6)return null;
  const eligible=Object.keys(incidents).filter(id=>{
   if(seen.includes(id))return false;
-  if(id==='rain'||id==='venue')return !camps[week];
+  if(['rain','venue','market','clean'].includes(id))return !camps[week];
   if(id==='wetGear')return Boolean(camps[week-1]);
   if(id==='bus')return Boolean(camps[week+1]||camps[week+2]);
   if(id==='heat')return camps[week]?.scene==='summer';
   return true;
  });
  return eligible.length?eligible[Math.floor(Math.random()*eligible.length)]:null;
+}
+function drawChallenge(season){
+ const pool=challengePool.filter(id=>!season.seenChallenges.includes(id));
+ const feasible=pool.filter(id=>{
+  const activity=activities[id];
+  const units=activity.branch===undefined?season.units.map((_,i)=>i):[activity.branch];
+  return season.gear>=-(activity.gear||0)&&units.some(i=>season.leads.filter(branch=>branch===i).length*5>=season.units[i].scouts+(activity.join||0));
+ });
+ const ready=feasible.length?feasible:pool.length?pool:challengePool;
+ const choice=ready[Math.floor(Math.random()*ready.length)];
+ season.seenChallenges.push(choice);return choice;
 }
 function currentIncident(){
  return state.eventResolved?null:incidents[state.incidentId];
@@ -247,7 +307,8 @@ function pendingEvent(){
  const summer=camp.scene==='summer';
  return {title:camp.title,detail:'Elige el programa de todo el grupo.',kind:'camp',choices:[
   {text:summer?'Expedición de verano':'Programa completo',cost:camp.cost,mood:summer?26:18,gear:-camp.gear,badges:summer?3:2},
-  {text:summer?'Campamento de verano en la base':'Campamento sencillo',mood:summer?12:8,badges:1}
+  {text:summer?'Campamento de verano en la base':'Campamento sencillo',mood:summer?12:8,badges:1},
+  {text:summer?'Encuentro con el grupo vecino':'Campamento de servicio',cost:summer?22:14,mood:summer?14:10,gear:summer?-6:-4,badges:2}
  ]};
 }
 function renderEvent(){
@@ -258,8 +319,7 @@ function renderEvent(){
  const detail=document.createElement('p');detail.textContent=event.detail;
  const buttons=event.choices.map((choice,index)=>{
   const button=document.createElement('button');
-  const effects=[[-(choice.cost||0),'monedas'],[choice.mood,'ánimo'],[choice.gear,'material'],[choice.badges,'insignias']]
-   .filter(([amount])=>amount).map(([amount,label])=>(amount>0?'+':'')+amount+' '+label);
+  const effects=effectsText(choice);
   button.textContent=choice.text+(effects.length?' · '+effects.join(' · '):'');
   button.disabled=choiceBlocked(event,choice);
   button.onclick=()=>resolveEvent(index);
@@ -273,17 +333,17 @@ function choiceBlocked(event,{cost=0,gear=0}){
 function resolveEvent(index){
  const event=pendingEvent(),choice=event?.choices[index];
  if(state.done||!choice||choiceBlocked(event,choice))return;
- const {text,cost=0,mood=0,gear=0,badges=0,absence}=choice;
- state.money-=cost;state.mood=clamp(state.mood+mood);state.gear=clamp(state.gear+gear);state.badges+=badges;
+ const {text,absence}=choice;
+ applyEffects(choice);
  if(absence)state.absence=state.leads.findIndex(branch=>branch>=0);
- if(event.kind==='camp')state.campDone=true;
+ if(event.kind==='camp'){state.campDone=true;state.completedCamps.push(state.week)}
  else state.eventResolved=true;
  record(event.title+' · '+text+'.');update();
 }
 
 const fresh=()=>({
  week:1,incidentId:null,seenIncidents:[],money:52,scouts:8,mood:62,gear:75,badges:0,used:{},log:['El grupo acaba de llegar a Valle Pino.'],done:false,
- version:4,name:'Valle Pino',scarf:'#ffbf65',scarfAccent:'#922e51',branch:0,eventResolved:false,campDone:false,absence:-1,units:branches.map((_,i)=>({scouts:i<3?2:1,badges:0,earned:[]})),
+ version:5,challengeId:null,seenChallenges:[],completedCamps:[],name:'Valle Pino',scarf:'#ffbf65',scarfAccent:'#922e51',branch:0,eventResolved:false,campDone:false,absence:-1,units:branches.map((_,i)=>({scouts:i<3?2:1,badges:0,earned:[],played:[],projectDone:false})),
  leads:[0,1,2,3,4],challengeDone:false
 });
 const key='valle-pino-v1';
@@ -291,6 +351,7 @@ function startSeason(){
  const season=fresh();
  season.incidentId=drawIncident(season.week,[]);
  if(season.incidentId)season.seenIncidents.push(season.incidentId);
+ season.challengeId=drawChallenge(season);
  return season;
 }
 function load(){
@@ -306,10 +367,17 @@ function load(){
    hydrated.used=Object.fromEntries(saved.used.slice(0,branches.length).map((activity,slot)=>[slot,activity]));
    hydrated.legacyDone=saved.done;
   }
-  if(saved.version!==4){
-   hydrated.version=4;
+  if(!saved.version||saved.version<4){
    hydrated.incidentId=previousIncidents[saved.week]||null;
    hydrated.seenIncidents=Object.keys(previousIncidents).filter(week=>Number(week)<=saved.week).map(week=>previousIncidents[week]);
+  }
+  if(saved.version!==5){
+   hydrated.version=5;
+   hydrated.challengeId=previousChallenges[saved.week-1];
+   hydrated.seenChallenges=previousChallenges.slice(0,saved.week);
+   hydrated.completedCamps=Object.keys(camps).map(Number).filter(week=>week<saved.week||week===saved.week&&saved.campDone);
+   hydrated.units=hydrated.units.map((unit,index)=>({...unit,projectDone:false,
+    played:[...new Set([...(unit.earned||[]),hydrated.used[index]].filter(id=>id!==undefined))]}));
   }
   return hydrated;
  }catch{return startSeason()}
@@ -318,11 +386,22 @@ let state=load();
 const el=id=>document.getElementById(id);
 el('help').onclick=()=>el('rules').showModal();
 function renderLog(){
- el('log').replaceChildren(...state.log.map(line=>{const p=document.createElement('p');p.textContent=line;return p}));
+ const paragraph=line=>{const p=document.createElement('p');p.textContent=line;return p};
+ el('log').replaceChildren(...state.log.slice(0,5).map(paragraph));
+ el('olderLog').hidden=state.log.length<=5;
+ el('logMore').replaceChildren(...state.log.slice(5).map(paragraph));
 }
 const clamp=v=>Math.max(0,Math.min(100,v));
+function effectsText({cost=0,mood,gear,badges,money=0,join}){
+ return [[join,'scouts'],[mood,'ánimo'],[badges,'insignias'],[gear,'material'],[money-cost,'monedas']]
+  .filter(([amount])=>amount).map(([amount,label])=>(amount>0?'+':'')+amount+' '+label);
+}
+function applyEffects({cost=0,gear=0,mood=0,money=0,badges=0}){
+ state.money+=money-cost;state.gear=clamp(state.gear+gear);state.mood=clamp(state.mood+mood);state.badges+=badges;
+}
+function projectCompleted(branch){return projects[branch].tasks.filter(id=>state.units[branch].played.includes(id)).length}
 const capacity=i=>state.leads.filter((branch,index)=>branch===i&&index!==state.absence).length*5;
-function record(message){state.log.unshift(message);state.log=state.log.slice(0,5)}
+function record(message){state.log.unshift(message);state.log=state.log.slice(0,16)}
 function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{}}
 function identity(){
  const camp=camps[state.week];
@@ -337,8 +416,9 @@ function update(){
  el('week').textContent='SEMANA '+state.week+' / '+(state.legacyDone?8:lastWeek);
  const term=state.week===lastWeek?'Verano':'Trimestre '+Math.ceil(state.week/4);
  el('calendar').textContent=term+' · '+(camps[state.week]?.title||'Reunión en el Parque del Robledal');
- el('slots').textContent=Object.keys(state.used).length+' / '+branches.length+' ramas activas · '+state.badges+' insignias';
- const challenge=activities[challenges[state.week-1]];
+ el('slots').textContent=Object.keys(state.used).length+' / '+branches.length+' ramas con actividad · '+state.badges+' insignias';
+ el('weekEffects').textContent=state.done?'':'Al cerrar: +'+weeklyIncome+' monedas · −'+(6+3*state.units.filter((unit,i)=>unit.scouts>capacity(i)).length)+' ánimo · −5 material';
+ const challenge=activities[state.challengeId];
  const challengeBranch=challenge.branch===undefined?'':' · '+branches[challenge.branch].name;
  el('challenge').textContent=state.challengeDone?'¡Reto conseguido!':'Reto semanal · '+challenge.name+challengeBranch+' (+'+challengeReward+' monedas).';
  el('stats').replaceChildren(...[['Monedas',state.money],['Scouts',state.scouts],['Ánimo',state.mood+'%'],['Material',state.gear+'%']].map(([label,value])=>{
@@ -347,13 +427,42 @@ function update(){
   const span=document.createElement('span');span.textContent=label;card.append(strong,span);return card;
  }));
  renderLog();
- renderActions();renderTeam();renderEvent();
+ renderActions();renderTeam();renderEvent();renderSeasonOverview();
  const pending=state.done?null:pendingEvent();
  el('advance').disabled=state.done||Boolean(pending);
  el('result').hidden=!state.done;
  const won=state.scouts>=(state.legacyDone?12:20)&&state.mood>=75&&state.badges>=(state.legacyDone?3:10);
- el('result').textContent=state.done?(won?'¡Temporada completada! Ganaste la distinción '+state.name+'.':'Terminó la temporada. Revisa los objetivos para la próxima ronda.'):'';
+ el('result').textContent=state.done?((won?'¡Temporada completada! Ganaste la distinción '+state.name+'.':'Terminó la temporada.')+' Proyectos completados: '+state.units.filter(unit=>unit.projectDone).length+' de '+projects.length+'.'):'';
  identity();
+}
+function renderSeasonOverview(){
+ const goals=[['Scouts',state.scouts,state.legacyDone?12:20],['Ánimo',state.mood,75],['Insignias',state.badges,state.legacyDone?3:10]];
+ el('goals').replaceChildren(...goals.map(([label,value,target])=>{
+  const card=document.createElement('div');card.className='goal';
+  const title=document.createElement('span');title.textContent=label;
+  const count=document.createElement('strong');count.textContent=value+' / '+target;
+  const meter=document.createElement('meter');meter.max=target;meter.value=Math.min(value,target);meter.setAttribute('aria-label',label);
+  card.append(title,count,meter);return card;
+ }));
+ const labels=['Navidad','Primavera','Fin de trimestre','Verano'];
+ el('campCalendar').replaceChildren(...Object.keys(camps).map((id,index)=>{
+  const week=Number(id),item=document.createElement('li');
+  item.textContent=labels[index];
+  if(week===state.week&&!state.done)item.setAttribute('aria-current','true');
+  const status=document.createElement('small');
+  status.textContent=state.completedCamps.includes(week)?'Realizado':week===state.week?'Esta semana':'Semana '+week;
+  item.append(status);return item;
+ }));
+}
+function renderProject(){
+ const branch=state.branch,project=projects[branch],unit=state.units[branch];
+ el('projectTitle').textContent=project.name+' · '+projectCompleted(branch)+' / '+project.tasks.length;
+ el('projectTasks').replaceChildren(...project.tasks.map(id=>{
+  const item=document.createElement('li');item.textContent=activities[id].name;
+  if(unit.played.includes(id)){item.className='project-task-done';item.textContent='✓ '+item.textContent}
+  return item;
+ }));
+ el('projectReward').textContent=(unit.projectDone?'Recompensa recibida · ':'Recompensa · ')+effectsText(project.reward).join(' · ');
 }
 function activityBadge(i){
  const activity=activities[i],unit=state.units[state.branch];
@@ -370,25 +479,44 @@ function reason(activity){
  if(activity.join&&capacity(state.branch)<state.units[state.branch].scouts+activity.join)return 'Faltan plazas en esta rama';
  return '';
 }
+function nextPendingBranch(){
+ const order=branches.map((_,i)=>(state.branch+i+1)%branches.length);
+ return order.find(i=>i!==state.branch&&!Object.hasOwn(state.used,i));
+}
 function renderActions(){
+ const filter=el('activityFilter').value||'all';
+ const project=projects[state.branch];
+ const eligible=({activity,i})=>filter==='project'?project.tasks.includes(i):
+  filter==='badges'?activityBadge(i)>0:filter==='joint'?Boolean(activity.joint):
+   filter==='all'||Number(activity[filter])>0;
  const buildButton=({activity,i})=>{
-   const {icon,name,cost,mood,gear,money,join}=activity;
-   const badges=activityBadge(i);
-   const effects=[[join,'scouts'],[mood,'ánimo'],[badges,'insignia'],[gear,'material'],[money,'monedas']].filter(([amount])=>amount).map(([amount,label])=>(amount>0?'+':'')+amount+' '+label);
-   if(activity.badges&&!badges)effects.push('Insignia conseguida');
-   const blocked=reason(activity);
-   const button=document.createElement('button');button.className='action';button.disabled=Boolean(blocked);
-   button.innerHTML='<span aria-hidden="true">'+icon+'</span><span><strong>'+name+'</strong><small>'+effects.join(' · ')+(blocked?' · '+blocked:'')+'</small></span><b>'+cost+' ◈</b>';
-   button.onclick=()=>play(i);return button;
+  const {icon,name,cost,joint}=activity,badges=activityBadge(i);
+  const effects=effectsText({...activity,cost:0,badges});
+  if(activity.badges&&!badges)effects.push('Insignia conseguida');
+  const blocked=reason(activity);
+  const button=document.createElement('button');button.className='action';button.disabled=Boolean(blocked);
+  button.innerHTML='<span aria-hidden="true">'+icon+'</span><span><strong>'+name+'</strong><small>'+effects.join(' · ')+(blocked?' · '+blocked:'')+'</small></span><b>'+cost+' ◈</b>';
+  if(joint){
+   const times=Object.values(state.used).filter(id=>id===i).length;
+   const note=document.createElement('small');note.className='joint';
+   note.textContent=times>=2?'Colaboración completada':(times===1?'Ya hay una rama · ':'Con dos ramas · ')+effectsText(joint).join(' · ');
+   button.children[1].append(note);
+  }
+  button.onclick=()=>play(i);return button;
  };
-  const groups=[[branches[state.branch].name,state.branch],['Actividades comunes',undefined]];
-  el('actions').replaceChildren(...groups.map(([name,branch])=>{
-   const section=document.createElement('section'),heading=document.createElement('h3');
-   section.className='activity-section';heading.textContent=name;section.append(heading);
-   activities.forEach((activity,i)=>{if(activity.branch===branch)section.append(buildButton({activity,i}))});
-   return section;
-  }));
-
+ const visible=activities.map((activity,i)=>({activity,i})).filter(eligible);
+ const groups=[[branches[state.branch].name,state.branch],['Actividades comunes',undefined]];
+ const sections=groups.flatMap(([name,branch])=>{
+  const matches=visible.filter(({activity})=>activity.branch===branch);
+  if(!matches.length)return [];
+  const section=document.createElement('section'),heading=document.createElement('h3');
+  section.className='activity-section';heading.textContent=name;section.append(heading,...matches.map(buildButton));
+  return [section];
+ });
+ const empty=document.createElement('p');empty.textContent='No hay actividades de este tipo para '+branches[state.branch].name+'.';
+ el('actions').replaceChildren(...(sections.length?sections:[empty]));
+ el('nextBranch').disabled=state.done||nextPendingBranch()===undefined;
+ renderProject();
 }
 function option(label,value){const item=document.createElement('option');item.value=value;item.textContent=label;return item}
 function renderTeam(){
@@ -406,7 +534,8 @@ function renderTeam(){
   const activity=activities[state.used[i]];
   turn.textContent=activity?.name||'Pendiente';
   const places=document.createElement('small');places.textContent=capacity(i)<unit.scouts?'Falta apoyo':capacity(i)+' plazas';
-  card.append(title,counts,places,turn);return card;
+  const project=document.createElement('small');project.textContent=unit.projectDone?'Proyecto completo':'Proyecto '+projectCompleted(i)+' / '+projects[i].tasks.length;
+  card.append(title,counts,places,turn,project);return card;
  }));
  renderLeaders();
 }
@@ -425,13 +554,23 @@ function renderLeaders(){
 function play(i){
  const activity=activities[i];
  if(!activity||(activity.branch!==undefined&&activity.branch!==state.branch)||reason(activity))return;
- const {name,cost,mood=0,gear=0,money=0,join=0}=activity;
+ const {name,join=0}=activity;
  const unit=state.units[state.branch],badges=activityBadge(i);
  if(badges)(unit.earned??=[]).push(i);
- unit.scouts+=join;unit.badges+=badges;state.scouts+=join;state.badges+=badges;
- state.money+=money-cost;state.mood=clamp(state.mood+mood);state.gear=clamp(state.gear+gear);
- state.used[state.branch]=i;record('Semana '+state.week+' · '+name+(join||badges?' · '+branches[state.branch].name:'')+'.');
- if(challenges[state.week-1]===i&&!state.challengeDone){state.challengeDone=true;state.money+=challengeReward;record('Reto cumplido. El grupo recibe '+challengeReward+' monedas.')}
+ unit.scouts+=join;unit.badges+=badges;state.scouts+=join;
+ applyEffects({...activity,badges});
+ if(!unit.played.includes(i))unit.played.push(i);
+ state.used[state.branch]=i;record('Semana '+state.week+' · '+name+' · '+branches[state.branch].name+'.');
+ const project=projects[state.branch];
+ if(!unit.projectDone&&projectCompleted(state.branch)===project.tasks.length){
+  unit.projectDone=true;applyEffects(project.reward);unit.badges+=project.reward.badges||0;
+  record('Proyecto completado · '+project.name+'. '+effectsText(project.reward).join(' · ')+'.');
+ }
+ if(activity.joint&&Object.values(state.used).filter(id=>id===i).length===2){
+  applyEffects(activity.joint);
+  record('¡Dos ramas colaboraron! '+name+' · '+effectsText(activity.joint).join(' · ')+'.');
+ }
+ if(state.challengeId===i&&!state.challengeDone){state.challengeDone=true;state.money+=challengeReward;record('Reto cumplido. El grupo recibe '+challengeReward+' monedas.')}
  update();
 }
 el('activityBranch').append(...branches.map(({name},i)=>option(name,i)));
@@ -444,6 +583,12 @@ function selectBranch(index){
  save();renderActions();renderTeam();
 }
 el('activityBranch').onchange=event=>selectBranch(Number(event.target.value));
+el('activityFilter').onchange=renderActions;
+el('nextBranch').onclick=()=>{
+ const index=nextPendingBranch();
+ if(state.done||index===undefined)return;
+ selectBranch(index);el('activityBranch').focus();
+};
 el('groupName').oninput=event=>{state.name=event.target.value.trim()||'Valle Pino';save();identity()};
 el('groupName').onblur=()=>{el('groupName').value=state.name};
 el('scarf').oninput=event=>{state.scarf=event.target.value;save();draw()};
@@ -463,11 +608,12 @@ el('advance').onclick=()=>{
   state.eventResolved=false;state.campDone=false;state.absence=-1;
   state.incidentId=drawIncident(state.week,state.seenIncidents);
   if(state.incidentId)state.seenIncidents.push(state.incidentId);
+  state.challengeId=drawChallenge(state);
   record('Empieza la semana '+state.week+'. +'+weeklyIncome+' monedas.');
  }
  update();
 };
-el('restart').onclick=()=>{if(confirm('¿Empezar una partida nueva? Se perderá el progreso actual.')){state=startSeason();setControls();update()}};
+el('restart').onclick=()=>{if(confirm('¿Empezar una partida nueva? Se perderá el progreso actual.')){state=startSeason();el('activityFilter').value='all';setControls();update()}};
 const ctx=el('camp').getContext('2d');
 const rect=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)};
 function shape(points,color){ctx.fillStyle=color;ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fill()}
