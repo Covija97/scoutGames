@@ -1,0 +1,22 @@
+.trail-board{display:grid;grid-template:repeat(4,1fr)/repeat(4,1fr);aspect-ratio:1;gap:7px;max-width:510px;margin:auto;padding:11px;background:#3c5a40;border:5px solid #735438;border-radius:4px}
+.board-center{grid-area:2/2/4/4;display:grid;align-content:center;min-width:0;background:#304b36;border:1px solid #8a9b69}
+.board-center canvas{width:100%;image-rendering:pixelated}
+.space{position:relative;display:grid;place-items:center;min-width:0;border:2px solid #28382f;border-radius:4px;color:#21312a;background:var(--space);text-align:center;box-shadow:0 3px #253c2e;padding:3px}
+.space strong{font:800 clamp(10px,2.4vw,14px) var(--mono);overflow-wrap:anywhere}
+.space .icon{display:block;font-size:clamp(16px,4vw,28px)}
+.space.last{outline:2px solid #fff1ae;outline-offset:1px}
+.pawns{position:absolute;bottom:2px;right:2px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:2px}
+.pawn,.token{display:inline-grid;place-items:center;width:20px;height:20px;border:2px solid #171d19;border-radius:4px;background:var(--pawn);color:#18231c;font:800 11px var(--mono)}
+#entry label{display:block;color:var(--muted);font-weight:650;margin-top:12px}
+#entry input{max-width:100%;width:210px;min-height:44px;padding:8px 10px;border:1px solid var(--control-line);background:#14271e;color:var(--text);border-radius:3px;font:inherit}
+#entry #code{width:128px;text-transform:uppercase;letter-spacing:.08em;font-family:var(--mono)}
+#roomCode,#status{color:var(--amber)}
+#roomCode{font:800 20px var(--mono);letter-spacing:.08em}
+.players{padding:0;list-style:none;margin:12px 0}
+.players li{display:flex;align-items:center;gap:6px;padding:7px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.players li[aria-current]{color:var(--amber)}
+.players small{margin-left:auto;white-space:nowrap}
+#answers button{flex:1 1 43%}
+#question.memory-sequence{font:800 clamp(18px,4vw,25px) var(--mono);color:var(--amber)}
+details{padding-top:10px;margin-top:12px;border-top:1px solid var(--line)}
+summary{cursor:pointer;font-weight:700}

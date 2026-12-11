@@ -78,6 +78,10 @@ canvas{image-rendering:pixelated}
     <canvas id="sleep" width="360" height="120" aria-hidden="true"></canvas>
     <div class="card-copy"><h3>El campamento duerme</h3><p>Descubre quién sabotea el campamento en un juego de roles secretos para 5 a 9 personas.</p><a class="play" href="./scoutSleep/" aria-label="Jugar a El campamento duerme">Jugar</a></div>
    </article>
+   <article class="game">
+    <canvas id="party" width="360" height="120" aria-hidden="true"></canvas>
+    <div class="card-copy"><h3>Festival de patrullas</h3><p>Tira el dado, reúne bellotas y compite en minijuegos. Para 2 a 4 personas online.</p><a class="play" href="./scoutParty/" aria-label="Jugar a Festival de patrullas">Jugar</a></div>
+   </article>
   </div>
  </section>
 </main>
@@ -89,7 +93,8 @@ const colors={
  cards:['#c7dab1','#fff0b0','#8b997f','#62766b','#64845e','#87a76d','#c6a575'],
  phrases:['#516971','#f4c989','#698086','#486666','#557b58','#739160','#c19b6f'],
  trivia:['#c9dda5','#f8eab7','#809b8d','#52746a','#688552','#8cad69','#c3a475'],
- sleep:['#303c55','#e3e3b8','#506174','#425d61','#465a4a','#5d7053','#9e896f']
+ sleep:['#303c55','#e3e3b8','#506174','#425d61','#465a4a','#5d7053','#9e896f'],
+ party:['#abd0b0','#ffe3a2','#779881','#5b795c','#678454','#80a269','#c2a277']
 };
 function landscape(id){
  const canvas=document.getElementById(id);
@@ -153,7 +158,15 @@ function landscape(id){
   const x=random(w),y=Math.floor(h*.58)+random(Math.floor(h*.36));
   if(x<w*.15||x>w*.9||y<h*.68)tree(x,y,4+random(id==='hero'?12:8));
  }
- if(id==='sleep'){
+ if(id==='party'){
+  rect(130,24,107,78,'#3b5139');rect(134,28,99,70,'#57774d');
+  for(let y=0;y<4;y++)for(let x=0;x<4;x++){
+   if(x>0&&x<3&&y>0&&y<3)continue;
+   rect(139+x*23,33+y*16,20,13,['#dec38e','#b6cba3','#c3aac9','#a4c5cc','#e2b294'][(y+x)%5]);
+  }
+  rect(169,60,10,10,'#f8e6bf');rect(171,62,2,2,'#48382e');rect(175,66,2,2,'#48382e');
+  rect(185,55,7,10,'#eeaa61');rect(198,61,7,10,'#94d4ae');
+ }else if(id==='sleep'){
   tent(166,92,'#c38d68','#7e6555');tent(237,96,'#9baf83','#606c57');
   rect(212,103,23,4,'#52483c');rect(220,95,9,10,'#ee804b');rect(223,91,4,9,'#ffcb73');
   scout(199,83,'#d7c16f','#514037',7);scout(245,91,'#7fa8bd','#503b38',8);
@@ -210,7 +223,7 @@ function landscape(id){
   rect(x+49,y-29,2,23,'#634c42');rect(x+51,y-29,15,8,'#edbc73');rect(x+56,y-27,3,4,'#4b7053');
  }
 }
-['hero','manager','story','cards','phrases','trivia','sleep'].forEach(landscape);
+['hero','manager','story','cards','phrases','trivia','sleep','party'].forEach(landscape);
 </script>
 </body>
 </html>
