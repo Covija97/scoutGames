@@ -15,26 +15,38 @@
 <body>
 <header><div class="wrap"><h1 class="brand"><span class="brand-icon" aria-hidden="true">◆</span> Cartas de campamento</h1><a class="back-button" href="../" aria-label="Volver a ScoutGames">Volver</a></div></header>
 <main class="wrap">
-<p class="intro">Reúne planes, material y ánimo para abrir el campamento. Robas cinco cartas en cada turno, pero solo tienes tres puntos de energía para jugarlas.</p>
+<p class="intro">Roba cinco cartas y usa tres puntos de energía por turno para preparar el campamento y hacer frente a los imprevistos.</p>
 <div class="board">
-<section class="panel pad">
-<div class="split"><h2 id="campName"></h2><strong id="turn" class="gold"></strong></div>
-<div class="markers" id="resources" aria-label="Recursos"></div>
-<div class="forecast"><h3 id="weatherTitle"></h3><p id="weatherText"></p><p id="ward" class="gold" hidden>Imprevisto cubierto este turno.</p></div>
-<h3 id="handTitle">Tu mano</h3>
-<div id="hand" class="hand" aria-labelledby="handTitle"></div>
-<div class="actions"><button id="endTurn" class="primary">Terminar turno</button></div>
-<p id="message" role="status"></p>
+<section class="panel table" aria-labelledby="campName">
+ <div class="table-top split"><h2 id="campName"></h2><strong id="turn" class="gold"></strong></div>
+ <div id="rival" class="seat" hidden><div id="rivalCards" class="rival-hand" aria-hidden="true"></div><strong id="rivalName"></strong><p id="rivalScore"></p></div>
+ <div class="table-center">
+  <div class="forecast"><h3 id="weatherTitle"></h3><p id="weatherText"></p><p id="ward" class="gold" hidden>Imprevisto cubierto este turno.</p></div>
+  <div class="piles">
+   <button id="draw" class="deck"><span class="card-back" aria-hidden="true">◆</span><strong id="drawLabel"></strong></button>
+   <div id="discard" class="discard" aria-label="Descarte"><span aria-hidden="true">◇</span><small id="discardLabel"></small></div>
+  </div>
+ </div>
+ <div class="seat player">
+  <h3 id="handTitle">Tu mano</h3>
+  <div class="markers" id="resources" aria-label="Recursos"></div>
+  <div id="handoff" class="handoff" hidden></div>
+  <div id="hand" class="hand" aria-labelledby="handTitle"></div>
+  <div class="actions player-actions"><button id="playCard" class="primary">Jugar carta</button><button id="endTurn">Terminar turno</button></div>
+  <p id="message" role="status"></p>
+ </div>
 </section>
 <aside class="panel pad">
-<h2>Elige campamento</h2>
+<h2>Nueva partida</h2>
 <p id="objective"></p>
 <label for="campPick">Lugar</label>
 <select id="campPick"></select>
+<label for="modePick">Modo</label>
+<select id="modePick"><option value="solo">En solitario</option><option value="duel">Dos personas</option></select>
 <div class="actions"><button id="newGame">Empezar partida</button></div>
 <p class="muted" id="record"></p>
 <details><summary>Cómo se juega</summary>
-<ol class="log"><li>Juega cualquier carta que puedas pagar. Sus efectos se aplican al momento.</li><li>Al terminar el turno se aplica el imprevisto, a menos que hayas jugado una carta que lo cubra.</li><li>La mano se descarta y robas cinco cartas. Cuando el mazo se vacía se baraja el descarte.</li><li>Ganas si alcanzas los tres objetivos tras resolver el imprevisto. Si el ánimo queda a cero al cerrar un turno, o se acaba el tiempo, pierdes.</li></ol></details>
+<ol class="log"><li>Pulsa el mazo para robar al principio de tu turno. Selecciona una carta y pulsa «Jugar carta» para pagar su energía y aplicar su efecto.</li><li>Al terminar se aplica el imprevisto, a menos que una carta lo haya cubierto. La mano que te quede va al descarte. Si el mazo se vacía, se baraja el descarte.</li><li>Abres el campamento si alcanzas los tres objetivos tras resolver el imprevisto. Si el ánimo llega a cero o se acaba el tiempo, tu patrulla queda fuera.</li><li>Entre dos personas gana quien abra primero su campamento. Si las dos patrullas lo consiguen en la misma ronda, hay empate. Pasa el dispositivo con las cartas ocultas.</li></ol></details>
 <details id="history"><summary>Diario de la partida</summary><ol id="log" class="log"></ol></details>
 </aside>
 </div>
