@@ -58,6 +58,7 @@ const threats={rain:'lluvia',wind:'viento',cold:'frío',fog:'niebla',delay:'retr
 const startEnergy=3;
 const records=read('cards-records-v2',{});
 let match=read('cards-table',null);
+let initialDeal=false;
 if(['cpu','duel'].includes(match?.mode)&&match.runs?.[0]){
  const run=match.runs[match.active]||match.runs[0];
  match={mode:'solo',runs:[run],active:0,phase:run.result?'finished':match.phase,result:run.result};
@@ -69,12 +70,15 @@ if(!validMatch(match)){
   match.runs[0]=previous;
   match.result=previous.result;
   match.phase=previous.result?'finished':previous.hand.length?'hand':'draw';
- }
+ }else initialDeal=true;
 }
 for(const run of match.runs){
  run.rules??=previousRules[run.camp];
  while(run.forecast.length<run.rules.turns)run.forecast.push('clear');
  run.turnPlays??=run.log.some(entry=>cards.some(card=>entry.startsWith('Turno '+run.turn+' · '+card.name)))?1:0;
+}
+if(match.phase==='draw'&&match.runs[0].turn===1&&!match.runs[0].played){
+ drawHand(match.runs[0]);match.phase='hand';initialDeal=true;
 }
 let busy=false;
 const current=()=>match.runs[match.active];
@@ -101,7 +105,9 @@ function newMatch(camp,mode){
  deck.push(...opening);
  const schedule=camps[camp].forecast;
  const forecast=camp===0?[schedule[0],...shuffle(schedule.slice(1))]:shuffle(schedule);
- return {mode,runs:Array.from({length:mode==='solo'?1:2},(_,index)=>start(camp,index?[...shuffle(deck.slice(0,-5)),...deck.slice(-5)]:deck,forecast)),active:0,phase:'draw',result:null};
+ const runs=Array.from({length:mode==='solo'?1:2},(_,index)=>start(camp,index?[...shuffle(deck.slice(0,-5)),...deck.slice(-5)]:deck,forecast));
+ runs.forEach(drawHand);
+ return {mode,runs,active:0,phase:'hand',result:null};
 }
 function activeWeather(run){
  const type=run.forecast[run.turn-1],event=weather[type];
@@ -161,7 +167,7 @@ function advance(session){
   }
   if(session.result===null&&!session.runs[1-session.active].result)session.active=1-session.active;
  }
- session.phase=session.result===null?'draw':'finished';
+ session.phase=session.result===null?(drawCount(session.runs[session.active])?'draw':'hand'):'finished';
 }
 function resultText(run){
  if(match.mode!=='solo'){
@@ -316,8 +322,8 @@ el('newGame').onclick=()=>{
  if(busy)return;
  if(match.phase!=='finished'&&match.runs.some(run=>run.played||run.turn>1)&&!confirm('¿Abandonar la partida actual y empezar otra?'))return;
  link.close();side=null;connected=false;awaiting=false;
- match=newMatch(Number(el('campPick').value),el('modePick').value);show();
- el('draw').focus();
+ match=newMatch(Number(el('campPick').value),el('modePick').value);
+ showOpeningHand(true);
 };
 function revealCardTarget(target){
  const box=target.getBoundingClientRect();
@@ -365,6 +371,10 @@ function dealAnimation(origin,firstNew,focusNew,hand=el('hand')){
  return Promise.all(Array.from(hand.children).slice(firstNew).map((card,index)=>
   flyCard(origin,card,{delay:index*45,land:card})
  ));
+}
+function showOpeningHand(focus=false){
+ show();
+ dealAnimation(el('deckFace').getBoundingClientRect(),0,focus);
 }
 el('draw').onclick=async()=>{
  if(online()){onlineAction('draw');return;}
@@ -544,8 +554,11 @@ link.addEventListener('open',event=>{
  side=event.detail;connected=true;awaiting=false;
  status('Conexión abierta. No cierres esta pestaña durante la partida.');
  if(side==='host'){
-  revision=0;match=newMatch(Number(el('campPick').value),'online');show();sendState();
- }else link.send({type:'hello'});
+  revision=0;match=newMatch(Number(el('campPick').value),'online');showOpeningHand(true);sendState();
+ }else {
+  revision=-1;
+  link.send({type:'hello'});
+ }
 });
 link.addEventListener('problem',event=>{
  connected=false;awaiting=false;status(event.detail);
@@ -559,11 +572,14 @@ link.addEventListener('message',event=>{
   if(packet.type==='action'||packet.type==='hello')sendState();
  }else if(side==='guest'&&packet.type==='state'&&validMatch(packet.match)&&packet.match.mode==='online'&&Number.isInteger(packet.revision)){
   if(online()&&packet.revision<revision)return;
-  const move=online()&&packet.revision>revision?packet.match.lastMove:null;
+  const opening=revision<0;
+  const move=!opening&&online()&&packet.revision>revision?packet.match.lastMove:null;
   revision=packet.revision;match=packet.match;awaiting=false;
   el('modePick').value='online';el('campPick').value=String(current().camp);
-  presentOnlineMove(move);
+  if(opening)showOpeningHand();
+  else presentOnlineMove(move);
  }
 });
 
-show();
+if(initialDeal)showOpeningHand();
+else show();
