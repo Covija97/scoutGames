@@ -1,3 +1,4 @@
+:root{--card-map:#a1bc64;--card-gear:#70a9b5;--card-tarp:#a794c8;--card-flame:#df974f}
 .board{grid-template-columns:minmax(0,2.4fr) minmax(0,1fr)}
 .table{
  --felt:#254536;
@@ -19,7 +20,8 @@
 .piles{display:flex;align-items:center;gap:14px}
 button.deck,.discard{display:grid;justify-items:center;gap:7px;min-width:80px;text-align:center;color:var(--text);font:700 12px var(--mono)}
 button.deck{padding:6px;border-color:#78906c;background:#223a2d}
-button.deck:disabled{opacity:.83}
+button.deck:disabled{opacity:1}
+button.deck{min-height:110px}
 .card-back,.discard>span{
  display:grid;place-items:center;width:45px;height:60px;border:2px solid #e8c48a;border-radius:3px;color:var(--amber);font-size:21px;
 }
@@ -33,7 +35,7 @@ button.deck:disabled{opacity:.83}
 .player .markers,.player-actions{justify-content:center}
 .handoff{min-height:155px;display:grid;place-items:center;color:var(--amber);padding:16px;font:700 16px/1.35 var(--mono)}
 .hand{
- --card-height:145px;
+ --card-height:210px;
  isolation:isolate;position:relative;
  display:flex;justify-content:center;padding:32px 0 25px;min-height:calc(var(--card-height) + 52px);
 }
@@ -46,7 +48,7 @@ button.deck:disabled{opacity:.83}
 .hand::before{left:16%;transform:rotate(21deg)}
 .hand::after{right:16%;transform:scaleX(-1) rotate(21deg)}
 .card{
- position:relative;display:grid;grid-template-rows:auto auto 1fr;gap:5px;flex:0 1 124px;min-width:0;min-height:var(--card-height);
+ position:relative;display:grid;grid-template-rows:auto auto auto 1fr;gap:5px;flex:0 1 124px;min-width:0;min-height:var(--card-height);
  text-align:left;padding:8px 7px;background:#efe2c4;color:#293528;
  border:1px solid #594d3b;border-top:4px solid var(--card-color);align-items:start;
  box-shadow:1px 3px 4px #0e201ba6;transform:translateY(var(--drop,0px)) rotate(var(--angle,0deg));
@@ -59,18 +61,39 @@ button.card:hover:not([aria-disabled=true]){
 }
 button.card[aria-disabled=true]{opacity:.66;cursor:default}
 .card canvas{width:38px;height:auto;background:#334b3c;border-radius:2px}
-.card strong{font:800 clamp(10px,1.35vw,15px)/1.12 var(--mono);overflow-wrap:anywhere}
+.card strong{font:800 13px/1.12 var(--mono);overflow-wrap:anywhere}
 .card span{color:#405345;font:12px/1.2 system-ui}
 .card b{position:absolute;right:6px;top:6px;color:#563b24;font:800 13px var(--mono)}
+.card .card-effects{display:grid;align-content:start;gap:3px}
+.card .card-effects span{display:block;color:#27382e;font-weight:700}
+.card-description{min-height:2.4em}
+.resource-bars{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:7px;margin:9px auto 4px;max-width:570px;text-align:left}
+.resource-bar{min-width:0;display:grid;grid-template-columns:1fr auto;gap:3px 4px;padding:4px 6px;background:#1a3026;border:1px solid #5b765f;border-radius:4px;color:var(--text);font:700 12px/1.2 system-ui}
+.resource-value{font-variant-numeric:tabular-nums;color:var(--muted)}
+.resource-bar progress{appearance:none;display:block;grid-column:1/-1;width:100%;height:7px;border:0;border-radius:9px;background:#101e18;color:var(--meter-color);accent-color:var(--meter-color)}
+.resource-bar progress::-webkit-progress-bar{background:#101e18;border-radius:9px}
+.resource-bar progress::-webkit-progress-value{background:var(--meter-color);border-radius:9px}
+.resource-bar progress::-moz-progress-bar{background:var(--meter-color);border-radius:9px}
+.resource-bar.plans{--meter-color:#acd47d}
+.resource-bar.gear{--meter-color:#81c1d9}
+.resource-bar.mood{--meter-color:#ed9f8c}
+.resource-bar.energy{--meter-color:#f6bf73}
+.card-legend{list-style:none;padding:0;margin:9px 0 0;font-size:14px}
+.card-legend li+li{margin-top:5px}
+.card-legend span{display:inline-block;width:12px;height:12px;margin-right:6px;border-radius:2px;background:var(--legend-color)}
+.map-color{--legend-color:var(--card-map)}
+.gear-color{--legend-color:var(--card-gear)}
+.flame-color{--legend-color:var(--card-flame)}
+.tarp-color{--legend-color:var(--card-tarp)}
 .hand.dealing .dealt-card{animation:deal .35s ease-out both;animation-delay:var(--delay,0ms)}
 @keyframes deal{
  from{opacity:0;transform:translate(var(--from-x),var(--from-y)) rotate(10deg) scale(.5)}
 }
 .played-area{display:grid;justify-items:center;gap:7px;padding:8px 12px 12px;background:var(--felt);border-inline:1px solid #597258;border-top:1px dashed #829474}
 .played-area h3{font-size:14px;color:var(--muted)}
-.played-card{width:112px;height:112px;border-radius:4px;outline:1px dashed #c3ae80;outline-offset:3px}
-.played-card .card{width:100%;min-height:100%;height:100%;--card-height:112px}
-.played-card .card span{display:block}
+.played-card{width:170px;min-height:222px;border-radius:4px;outline:1px dashed #c3ae80;outline-offset:3px}
+.played-card .card{width:100%;--card-height:222px;padding:12px}
+.played-card .card strong{font-size:15px}
 .flight-card{position:fixed;z-index:100;pointer-events:none;margin:0;transform-origin:top left}
 #campPick,#modePick{display:block;width:100%;margin:4px 0 10px}
 details{border-top:1px solid var(--line);margin-top:14px;padding-top:10px}
@@ -81,11 +104,11 @@ summary{cursor:pointer;font-weight:700}
  .table-center,.piles{gap:7px}
  button.deck,.discard{min-width:52px;font-size:10px}
  .piles .card-back,.discard>span{width:32px;height:44px;font-size:16px}
- .hand{--card-height:110px;padding-top:23px}
- button.card{padding-inline:4px}.card canvas{width:30px}
- .card span{display:none}
+ .resource-bars{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .hand{overflow-x:auto;justify-content:flex-start;padding-inline:12px}
+ .hand .card{flex:0 0 116px}
 }
 @media(prefers-reduced-motion:reduce){button.card{transition:none}.hand.dealing .dealt-card{animation:none}}
 
 .hand.wide-hand{overflow-x:auto;justify-content:flex-start;padding-inline:12px}
-.hand.wide-hand .card{flex:0 0 96px}
+.hand.wide-hand .card{flex:0 0 116px}

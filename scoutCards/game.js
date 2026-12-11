@@ -2,7 +2,8 @@
 
 const {el,shuffle,painter,read,write}=ScoutGame;
 const stats=['plans','gear','mood'];
-const labels={plans:'Planes',gear:'Material',mood:'Ánimo'};
+const labels={plans:'Planes',gear:'Material',mood:'Ánimo',energy:'Energía'};
+const symbols={plans:'🗺️',gear:'🎒',mood:'😊',energy:'⚡'};
 const icons={
  map:['........','..##..#.','.##.###.','.#.+..#.','.#++..#.','.#..++#.','.###.##.','........'],
  gear:['........','...##...','..#..#..','.######.','.#++++#.','.#.##.#.','.######.','........'],
@@ -10,20 +11,20 @@ const icons={
  tarp:['........','...##...','..####..','.##++##.','.#++++#.','.#.##.#.','##.##.##','........']
 };
 const cards=[
- {name:'Leer el mapa',type:'map',cost:1,plans:2},
- {name:'Marcar el sendero',type:'map',cost:2,plans:4,gear:-1,guard:'fog'},
- {name:'Consejo de patrulla',type:'map',cost:2,plans:2,mood:2,guard:'delay'},
- {name:'Señales de pista',type:'map',cost:1,plans:1,mood:1,guard:'fog'},
- {name:'Revisar el almacén',type:'gear',cost:1,gear:2},
- {name:'Reparar las tiendas',type:'gear',cost:2,gear:4,guard:'wind'},
- {name:'Pedir prestado',type:'gear',cost:1,gear:3,mood:-1},
- {name:'Montar el toldo',type:'tarp',cost:1,gear:1,guard:'rain'},
- {name:'Refugio de lona',type:'tarp',cost:2,gear:2,mood:2,guard:'rain'},
- {name:'Chocolate caliente',type:'flame',cost:1,mood:2,guard:'cold'},
- {name:'Preparar la velada',type:'flame',cost:2,mood:4,guard:'delay'},
- {name:'Compartir la merienda',type:'flame',cost:1,mood:1,energy:1},
- {name:'Asegurar las cuerdas',type:'tarp',cost:1,gear:1,mood:1,guard:'wind'},
- {name:'Ronda de cuentos',type:'flame',cost:2,mood:3,plans:1,guard:'cold'}
+ {name:'Leer el mapa',type:'map',description:'Traza el camino hasta el campamento.',cost:1,plans:2},
+ {name:'Marcar el sendero',type:'map',description:'Señaliza el camino entre la niebla.',cost:2,plans:4,gear:-1,guard:'fog'},
+ {name:'Consejo de patrulla',type:'map',description:'Reúne a la patrulla y reparte tareas.',cost:2,plans:2,mood:2,guard:'delay'},
+ {name:'Señales de pista',type:'map',description:'Deja marcas para que nadie se pierda.',cost:1,plans:1,mood:1,guard:'fog'},
+ {name:'Revisar el almacén',type:'gear',description:'Haz recuento de las herramientas.',cost:1,gear:2},
+ {name:'Reparar las tiendas',type:'gear',description:'Refuerza las costuras y los vientos.',cost:2,gear:4,guard:'wind'},
+ {name:'Pedir prestado',type:'gear',description:'Pide equipo a la patrulla vecina.',cost:1,gear:3,mood:-1},
+ {name:'Montar el toldo',type:'tarp',description:'Cubre las mochilas antes del chaparrón.',cost:1,gear:1,guard:'rain'},
+ {name:'Refugio de lona',type:'tarp',description:'Prepara un rincón seco para el grupo.',cost:2,gear:2,mood:2,guard:'rain'},
+ {name:'Chocolate caliente',type:'flame',description:'Sirve algo caliente a toda la patrulla.',cost:1,mood:2,guard:'cold'},
+ {name:'Preparar la velada',type:'flame',description:'Ensaya un número para la fogata.',cost:2,mood:4,guard:'delay'},
+ {name:'Compartir la merienda',type:'flame',description:'Reparte la merienda y recobra fuerzas.',cost:1,mood:1,energy:1},
+ {name:'Asegurar las cuerdas',type:'tarp',description:'Sujeta las lonas antes de que sople el viento.',cost:1,gear:1,mood:1,guard:'wind'},
+ {name:'Ronda de cuentos',type:'flame',description:'Anima la noche con una historia.',cost:2,mood:3,plans:1,guard:'cold'}
 ];
 const weather={
  rain:{name:'Llega la lluvia',stat:'gear',loss:2},
@@ -43,11 +44,11 @@ const enemies=[
  {name:'Patrulla Tejón',energy:3,weights:{plans:1,gear:1.18,mood:1}},
  {name:'Patrulla Lince',energy:3,weights:{plans:1,gear:1,mood:1}}
 ];
+const iconColors={map:'#a1bc64',gear:'#70a9b5',tarp:'#a794c8',flame:'#df974f'};
 const threats={rain:'lluvia',wind:'viento',cold:'frío',fog:'niebla',delay:'retraso'};
 const startEnergy=3;
 const initialResources={plans:0,gear:3,mood:4};
 const records=read('cards-records',{});
-const colors={map:'#a1bc64',gear:'#70a9b5',tarp:'#a794c8',flame:'#df974f'};
 let match=read('cards-table',null);
 if(!validMatch(match)){
  const previous=read('cards-run',null);
@@ -60,6 +61,7 @@ if(!validMatch(match)){
 }
 for(const run of match.runs){
  while(run.forecast.length<camps[run.camp].turns)run.forecast.push('clear');
+ run.turnPlays??=run.log.some(entry=>cards.some(card=>entry.startsWith('Turno '+run.turn+' · '+card.name)))?1:0;
 }
 let busy=false;
 const current=()=>match.runs[match.active];
@@ -72,7 +74,7 @@ function validMatch(value){
   ['draw','hand','finished'].includes(value.phase);
 }
 function start(camp,deck,forecast){
- return {camp,turn:1,energy:startEnergy,resources:{...initialResources},forecast:[...forecast],hand:[],deck:[...deck],discard:[],covered:false,result:null,played:0,log:[]};
+ return {camp,turn:1,energy:startEnergy,resources:{...initialResources},forecast:[...forecast],hand:[],deck:[...deck],discard:[],covered:false,result:null,played:0,turnPlays:0,log:[]};
 }
 function newMatch(camp,mode){
  const deck=shuffle([...cards.keys(),...cards.keys()]);
@@ -92,7 +94,7 @@ function play(run,position){
  for(const stat of stats)run.resources[stat]=Math.max(0,run.resources[stat]+(card[stat]||0));
  const protectedNow=card.guard===run.forecast[run.turn-1]&&!run.covered;
  if(protectedNow)run.covered=true;
- run.played++;
+ run.played++;run.turnPlays++;
  note(run,card.name+(protectedNow?' cubre el imprevisto.':'.'));
  return true;
 }
@@ -105,14 +107,16 @@ function drawHand(run){
  }
 }
 function closeTurn(run){
+ if(run.result||!run.turnPlays)return false;
  const event=activeWeather(run);
  if(event.loss&&!run.covered){
   run.resources[event.stat]=Math.max(0,run.resources[event.stat]-event.loss);
   note(run,event.name+' · −'+event.loss+' '+labels[event.stat].toLowerCase()+'.');
  }
- if(reached(run)){run.result='win';return;}
- if(run.resources.mood===0||run.turn>=camps[run.camp].turns){run.result='loss';return;}
- run.turn++;run.energy=startEnergy;run.covered=false;
+ if(reached(run)){run.result='win';return true;}
+ if(run.resources.mood===0||run.turn>=camps[run.camp].turns){run.result='loss';return true;}
+ run.turn++;run.energy=startEnergy;run.covered=false;run.turnPlays=0;
+ return true;
 }
 function advance(session){
  const run=session.runs[session.active];
@@ -142,7 +146,7 @@ function enemyScore(run,enemy){
  return stats.reduce((sum,stat)=>sum+Math.min(after(stat),goal[stat]+1)*enemy.weights[stat],0);
 }
 function enemyPlan(run,enemy){
- let best={score:enemyScore(run,enemy),actions:[]};
+ let best={score:run.turnPlays?enemyScore(run,enemy):-Infinity,actions:[]};
  const tried=new Set();
  run.hand.forEach((card,index)=>{
   if(tried.has(card)||cards[card].cost>run.energy)return;
@@ -180,19 +184,29 @@ function resultText(run){
   run.resources.mood===0?'El ánimo se agotó antes de abrir el campamento.':'Se acabaron los turnos. El marcador indica qué recursos te faltaron.';
 }
 function details(card){
- const lines=stats.filter(stat=>card[stat]).map(stat=>(card[stat]>0?'+':'−')+Math.abs(card[stat])+' '+labels[stat].toLowerCase());
- if(card.energy)lines.push('+1 energía');
- if(card.guard)lines.push('Cubre '+threats[card.guard]);
- return lines.join(' · ');
+ const lines=[...stats,'energy'].filter(stat=>card[stat]).map(stat=>symbols[stat]+' '+(card[stat]>0?'+':'−')+Math.abs(card[stat])+' '+labels[stat].toLowerCase());
+ if(card.guard)lines.push('🛡️ Cubre '+threats[card.guard]);
+ return lines;
+}
+function resourceBar(stat,value,target){
+ const item=document.createElement('div'), label=document.createElement('span'), fill=document.createElement('progress'), amount=document.createElement('span');
+ item.className='resource-bar '+stat;
+ label.textContent=symbols[stat]+' '+labels[stat];
+ fill.max=target;fill.value=Math.min(value,target);
+ fill.setAttribute('aria-label',labels[stat]+': '+value+' de '+target);
+ amount.className='resource-value';amount.textContent=value+'/'+target;
+ item.append(label,amount,fill);
+ return item;
 }
 function show(message=''){
  const run=current(),camp=camps[run.camp],event=activeWeather(run);
  const duel=match.mode==='duel', hasRival=match.mode!=='solo', drawing=match.phase==='draw', playing=match.phase==='hand', finished=match.phase==='finished';
  el('campName').textContent=camp.name;
  el('turn').textContent=(duel?playerName(match.active)+' · ':'')+'Turno '+run.turn+'/'+camp.turns;
- el('resources').replaceChildren(...[
-  ...stats.map(stat=>labels[stat]+' '+run.resources[stat]+'/'+camp.goal[stat]),'Energía '+run.energy+'/'+startEnergy
- ].map(text=>{const span=document.createElement('span');span.textContent=text;return span;}));
+ el('resources').replaceChildren(
+  ...stats.map(stat=>resourceBar(stat,run.resources[stat],camp.goal[stat])),
+  resourceBar('energy',run.energy,startEnergy)
+ );
  el('weatherTitle').textContent=event.name;
  el('weatherText').textContent=event.loss?'Al terminar el turno · −'+event.loss+' '+labels[event.stat].toLowerCase()+'.':'No se pierde ningún recurso este turno.';
  el('ward').hidden=!run.covered;
@@ -201,26 +215,30 @@ function show(message=''){
   const rival=match.runs[1-match.active];
   el('rivalName').textContent=playerName(1-match.active);
   el('rivalMove').textContent=match.rivalMove||'';
-  el('rivalScore').textContent=stats.map(stat=>labels[stat]+' '+rival.resources[stat]).join(' · ');
+  el('rivalScore').replaceChildren(...stats.map(stat=>resourceBar(stat,rival.resources[stat],camp.goal[stat])));
   el('rivalCards').replaceChildren(...Array.from({length:rival.result||finished?0:rival.hand.length},()=>{
    const card=document.createElement('span');card.className='card-back';card.textContent='◆';return card;
   }));
  }
  el('draw').disabled=!drawing;
- el('drawLabel').textContent=drawing?(drawCount(run)===5?'Robar 5 cartas':'Robar 1 carta'):'Mazo · '+run.deck.length;
+ el('deckCount').textContent='Mazo · '+run.deck.length;
+ el('drawLabel').textContent=drawing?(drawCount(run)===5?'Robar 5 cartas':'Robar 1 carta'):'';
+ el('drawLabel').hidden=!drawing;
  el('discardLabel').textContent='Descarte · '+run.discard.length;
  el('discard').classList.toggle('has-cards',run.discard.length>0);
  el('handoff').hidden=!drawing;
  el('handoff').textContent=duel?'Pasa el dispositivo a '+playerName(match.active)+'. Cuando esté lista, que pulse el mazo.':'Pulsa el mazo para robar tu mano.';
- el('handTitle').textContent=playing?'Tu mano · '+run.hand.length+' cartas':'Tu mano';
- el('hand').hidden=!playing||!run.hand.length;
+ const handVisible=playing||drawing&&!duel;
+ el('handTitle').textContent=handVisible?'Tu mano · '+run.hand.length+' cartas':'Tu mano';
+ el('hand').hidden=!handVisible||!run.hand.length;
  el('hand').classList.remove('dealing');
  el('hand').classList.toggle('wide-hand',run.hand.length>5);
- el('hand').replaceChildren(...(playing?run.hand.map(buildCard):[]));
+ el('hand').replaceChildren(...(handVisible?run.hand.map(buildCard):[]));
  const last=match.lastPlayed;
  el('playedTitle').textContent=last&&hasRival?'Última carta · '+playerName(last.player):'Última carta jugada';
  el('playedCard').replaceChildren(...(cards[last?.id]?[cardFace(last.id,'div')]:[]));
- el('endTurn').disabled=!playing;
+ el('endTurn').disabled=!playing||!run.turnPlays;
+ el('turnRule').hidden=!playing||Boolean(run.turnPlays);
  el('message').textContent=finished?resultText(run):message;
  const log=(!duel||playing||finished?run.log:[]).map(text=>{const li=document.createElement('li');li.textContent=text;return li;});
  el('log').replaceChildren(...log);
@@ -230,16 +248,21 @@ function show(message=''){
 }
 function cardFace(id,tag){
  const card=cards[id],face=document.createElement(tag);
- const canvas=document.createElement('canvas'), name=document.createElement('strong'), text=document.createElement('span'), cost=document.createElement('b');
+ const canvas=document.createElement('canvas'), name=document.createElement('strong'), description=document.createElement('span');
+ const effects=document.createElement('span'), cost=document.createElement('b');
  face.className='card';
- face.style.setProperty('--card-color',colors[card.type]);
+ face.style.setProperty('--card-color','var(--card-'+card.type+')');
  canvas.width=22;canvas.height=20;canvas.setAttribute('aria-hidden','true');
  const rect=painter(canvas);
  icons[card.type].forEach((row,y)=>[...row].forEach((pixel,x)=>{
-  if(pixel!=='.')rect(3+x*2,2+y*2,2,2,pixel==='#'?colors[card.type]:'#fff0cd');
+  if(pixel!=='.')rect(3+x*2,2+y*2,2,2,pixel==='#'?iconColors[card.type]:'#fff0cd');
  }));
- name.textContent=card.name;text.textContent=details(card);cost.textContent=card.cost;
- face.append(canvas,name,text,cost);
+ name.textContent=card.name;
+ description.className='card-description';description.textContent=card.description;
+ effects.className='card-effects';
+ effects.append(...details(card).map(text=>{const line=document.createElement('span');line.textContent=text;return line;}));
+ cost.textContent='⚡'+card.cost;
+ face.append(canvas,name,description,effects,cost);
  return face;
 }
 function buildCard(id,index){
@@ -248,8 +271,9 @@ function buildCard(id,index){
  button.style.setProperty('--angle',offset*5+'deg');
  button.style.setProperty('--drop',Math.abs(offset)*6+'px');
  button.style.setProperty('--delay',index*45+'ms');
- const affordable=current().energy>=card.cost;
- button.setAttribute('aria-label',card.name+', '+card.cost+' de energía. '+details(card)+(affordable?'':' · Falta energía.'));
+ const canPlay=match.phase==='hand', affordable=current().energy>=card.cost;
+ button.disabled=!canPlay;
+ button.setAttribute('aria-label',card.name+', '+card.cost+' de energía. '+card.description+' '+details(card).join('. ')+(affordable?'':' · Falta energía.'));
  button.setAttribute('aria-disabled',String(!affordable));
  button.onclick=()=>playCard(index,button);
  return button;
@@ -280,6 +304,7 @@ el('draw').onclick=()=>{
  const drawn=run.hand.length-firstNew;
  show(drawn===1?'Has robado una carta.':drawn?'Has robado cinco cartas.':'El mazo está vacío.');
  const hand=el('hand');
+ hand.children[firstNew]?.focus();
  Array.from(hand.children).slice(firstNew).forEach(button=>{
   button.classList.add('dealt-card');
   const target=button.getBoundingClientRect();
@@ -287,7 +312,6 @@ el('draw').onclick=()=>{
   button.style.setProperty('--from-y',origin.top-target.top+'px');
  });
  hand.classList.add('dealing');
- hand.children[firstNew]?.focus();
 };
 async function animatePlay(button,id){
  if(matchMedia('(prefers-reduced-motion: reduce)').matches||!button.animate)return;
@@ -322,7 +346,8 @@ async function playCard(index,button){
 }
 el('endTurn').onclick=()=>{
  if(busy||match.phase!=='hand')return;
- const run=current();closeTurn(run);
+ const run=current();
+ if(!closeTurn(run))return;
  if(match.mode==='solo'&&run.result==='win'&&(!records[run.camp]||run.turn<records[run.camp])){
   records[run.camp]=run.turn;write('cards-records',records);
  }
