@@ -110,9 +110,10 @@ button.card[aria-disabled=true]{opacity:.66;cursor:default}
  .opening-deal .hand .card-description,.opening-deal .hand .card-effects{display:none}
 }
 .card-in-flight{visibility:hidden}
-.flight-card{position:fixed;z-index:100;pointer-events:none;margin:0;transform-origin:top left;animation:card-flight .32s ease-out var(--flight-delay,0ms) both}
+.flight-card{position:fixed;z-index:100;pointer-events:none;margin:0;transform-origin:top left;animation:card-flight .44s ease-out var(--flight-delay,0ms) both}
 @keyframes card-flight{
  from{transform:translate(0,0) scale(1)}
+ 48%{transform:translate(calc(var(--flight-x)*.48),calc(var(--flight-y)*.48 - 22px)) rotate(-7deg) scale(1.13)}
  to{transform:translate(var(--flight-x),var(--flight-y)) scale(var(--flight-sx),var(--flight-sy))}
 }
 .card-arrived{animation:card-arrived .42s ease-out}
@@ -146,3 +147,6 @@ summary{cursor:pointer;font-weight:700}
 #onlineSetup .actions{margin:8px 0 10px}
 #onlineSetup button{font-size:13px;padding-inline:8px}
 #onlineStatus:not(:empty){font-size:14px;color:var(--amber)}
+
+#roomCode{font:800 19px var(--mono);letter-spacing:.08em;color:var(--amber)}
+#roomPlayers{padding-left:20px;margin-block:8px}

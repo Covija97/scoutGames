@@ -80,14 +80,13 @@ for(const run of match.runs){
 if(match.phase==='draw'&&match.runs[0].turn===1&&!match.runs[0].played){
  drawHand(match.runs[0]);match.phase='hand';initialDeal=true;
 }
-let busy=false,openingDeal=false,nextSnapshot=null;
+let busy=false,openingDeal=false;
 const current=()=>match.runs[match.active];
 const playerName=index=>'Patrulla '+(index+1);
-const link=CardLink;
-let side=null, connected=false, revision=0, awaiting=false;
+let side=null,connected=false,awaiting=false,inRoom=false;
 const online=()=>match.mode==='online';
 const ownIndex=()=>side==='guest'?1:0;
-const canAct=()=>!online()||connected&&!awaiting&&match.active===ownIndex();
+const canAct=()=>!inRoom&&!online()||online()&&connected&&!awaiting&&match.active===ownIndex();
 
 function validMatch(value){
  return value&&['solo','online'].includes(value.mode)&&
@@ -238,13 +237,13 @@ function show(message=''){
  el('drawLabel').hidden=!(drawing||refilling);
  el('discardLabel').textContent='Descarte · '+run.discard.length;
  el('discard').classList.toggle('has-cards',run.discard.length>0);
- const waiting=online()&&!finished&&!action;
+ const waiting=(online()||inRoom)&&!finished&&!action;
  el('handoff').hidden=!drawing&&!waiting;
- el('handoff').textContent=waiting?(awaiting?'Enviando tu jugada…':connected?'Turno de '+playerName(match.active)+'.':'Conexión cerrada. Crea una sala nueva.'):toDraw?'Pulsa el mazo para robar tu mano.':'Pulsa el mazo para empezar el turno.';
+ el('handoff').textContent=waiting?(awaiting?'Enviando tu jugada…':online()?'Turno de '+playerName(match.active)+'.':'Esperando a que empiece la partida en la sala.'):toDraw?'Pulsa el mazo para robar tu mano.':'Pulsa el mazo para empezar el turno.';
  const handVisible=playing||discarding||refilling||drawing||online()&&!action&&!finished;
  let stage;
  if(finished)stage='Partida terminada';
- else if(waiting)stage=awaiting?'Enviando jugada':connected?'Turno de '+playerName(match.active):'Conexión cerrada';
+ else if(waiting)stage=awaiting?'Enviando jugada':online()?'Turno de '+playerName(match.active):'Sala online';
  else if(discarding)stage='Descarta una carta (opcional)';
  else if(drawing||refilling)stage=toDraw?'Roba del mazo':refilling?'Cierra el turno':'Empieza el turno';
  else stage='Juega cartas';
@@ -299,7 +298,7 @@ function buildCard(id,index){
  button.disabled=!(canPlay||discardChoice);
  button.setAttribute('aria-label',discardChoice?'Descartar '+card.name:card.name+', '+card.cost+' de energía. '+card.description+' '+details(card).join('. ')+(affordable?'':' · Falta energía.'));
  button.setAttribute('aria-disabled',String(button.disabled||canPlay&&!affordable));
- button.onclick=()=>discardChoice?chooseDiscard(index):playCard(index,button);
+ button.onclick=()=>discardChoice?chooseDiscard(index,button):playCard(index,button);
  return button;
 }
 function showCampChoice(){
@@ -307,8 +306,8 @@ function showCampChoice(){
 
  el('objective').textContent=camp.difficulty+' · '+camp.turns+' turnos. Meta: '+stats.map(stat=>camp.goal[stat]+' '+labels[stat].toLowerCase()).join(' · ')+'.';
  el('difficultyTip').textContent=camp.tip;
- el('onlineSetup').hidden=el('modePick').value!=='online';
- el('newGame').hidden=el('modePick').value==='online';
+ el('onlineSetup').hidden=!inRoom&&el('modePick').value!=='online';
+ el('newGame').hidden=inRoom||el('modePick').value==='online';
  el('record').textContent=records[pick]?'Récord en solitario en este lugar · '+records[pick]+' turnos.':'Completa este campamento en solitario para guardar tu récord.';
 }
 el('campPick').append(...camps.map((camp,index)=>{
@@ -319,10 +318,9 @@ el('modePick').value=read('cards-table',null)?match.mode:'online';
 el('campPick').onchange=showCampChoice;
 el('modePick').onchange=showCampChoice;
 el('newGame').onclick=()=>{
- if(busy)return;
+ if(busy||inRoom)return;
  if(match.phase!=='finished'&&match.runs.some(run=>run.played||run.turn>1)&&!confirm('¿Abandonar la partida actual y empezar otra?'))return;
- link.close();side=null;connected=false;awaiting=false;
- match=newMatch(Number(el('campPick').value),el('modePick').value);
+ match=newMatch(Number(el('campPick').value),'solo');
  showOpeningHand(true);
 };
 function revealCardTarget(target){
@@ -358,7 +356,7 @@ async function flyCard(from,target,{id,delay=0,land}={}){
  document.body.append(ghost);
  land?.classList.add('card-in-flight');
  await new Promise(resolve=>{
-  const fallback=setTimeout(resolve,380+delay);
+  const fallback=setTimeout(resolve,510+delay);
   ghost.addEventListener('animationend',()=>{clearTimeout(fallback);resolve();},{once:true});
  });
  ghost.remove();land?.classList.remove('card-in-flight');
@@ -388,9 +386,7 @@ async function showOpeningHand(focus=false){
   table.classList.remove('opening-deal');
   openingDeal=false;busy=false;
  }
- const snapshot=nextSnapshot;nextSnapshot=null;
- if(snapshot)receiveOnlineState(snapshot);
- else show();
+ show();
  if(hand.children[0]){
   revealCardTarget(hand.children[0]);
   if(focus&&canAct())hand.children[0].focus({preventScroll:true});
@@ -433,11 +429,16 @@ async function playCard(index,button){
  const available=el('hand').children;
  (available[Math.min(index,available.length-1)]||el('endTurn')).focus({preventScroll:true});
 }
-function chooseDiscard(index){
+async function chooseDiscard(index,button){
  if(online()){onlineAction('discard',index);return;}
  if(busy||match.phase!=='discard')return;
- const run=current(),card=cards[run.hand[index]];
+ const run=current(),id=run.hand[index],card=cards[id];
  if(!card)return;
+ const origin=button.getBoundingClientRect(),target=el('discardFace');
+ busy=true;
+ revealCardTarget(target);button.classList.add('card-in-flight');
+ try {await flyCard(origin,target,{id});}
+ finally {button.classList.remove('card-in-flight');busy=false;}
  run.discard.push(...run.hand.splice(index,1));
  note(run,'Descartas «'+card.name+'».');
  prepareRefill('Has descartado «'+card.name+'». Pulsa el mazo para reponer tu mano.');
@@ -487,127 +488,36 @@ function applyOnlineAction(player,{action,index}){
  }else if(action==='discard'&&match.phase==='discard'&&cards[id]){
   run.discard.push(...run.hand.splice(index,1));
   note(run,'Descartas «'+cards[id].name+'».');
-  match.phase='refill';
+  move.id=id;match.phase='refill';
  }else if(action==='keep'&&match.phase==='discard'){
   match.phase='refill';
  }else return false;
  match.lastMove=move;
- revision++;
  return true;
 }
-function presentOnlineMove(move){
+async function presentOnlineMove(move){
  if(!move){show();return;}
  const own=move.player===ownIndex(),hand=el(own?'hand':'rivalCards');
  const startCard=hand.children[move.index]||(!own?el('rivalName'):null);
- const origin=move.action==='draw'?el('deckFace').getBoundingClientRect():
-  startCard?.getBoundingClientRect();
- show();
- if(move.action==='draw'&&move.drawn){
-  dealAnimation(origin,Math.max(0,hand.children.length-move.drawn),own&&canAct(),hand);
- }else if(move.action==='play'&&cards[move.id]){
-  const target=el('playedCard');
-  revealCardTarget(target);
-  flyCard(origin,target,{id:move.id,land:target.children[0]});
- }else if(move.action==='discard'){
-  flyCard(origin,el('discard'));
- }
+ const origin=move.action==='draw'?el('deckFace').getBoundingClientRect():startCard?.getBoundingClientRect();
+ busy=true;
+ try{
+  show();
+  if(move.action==='draw'&&move.drawn){
+   await dealAnimation(origin,Math.max(0,hand.children.length-move.drawn),own&&canAct(),hand);
+  }else if(move.action==='play'&&cards[move.id]){
+   const target=el('playedCard');
+   revealCardTarget(target);
+   await flyCard(origin,target,{id:move.id,land:target.children[0]});
+  }else if(move.action==='discard'){
+   const target=el('discardFace');
+   revealCardTarget(target);
+   await flyCard(origin,target,{id:own?move.id:undefined});
+  }
+ }finally{busy=false;}
  if(own&&move.action==='play'&&canAct())(hand.children[Math.min(move.index,hand.children.length-1)]||el('endTurn')).focus({preventScroll:true});
+ if(own&&move.action==='discard'&&canAct())el('draw').focus({preventScroll:true});
 }
-function sendState(){
- const privateRun=match.runs[0];
- const guestView={...match,runs:[
-  {...privateRun,hand:privateRun.hand.map(()=>null),deck:privateRun.deck.map(()=>null),discard:privateRun.discard.map(()=>null),log:[]},
-  {...match.runs[1],deck:match.runs[1].deck.map(()=>null),discard:match.runs[1].discard.map(()=>null)}
- ]};
- link.send({type:'state',revision,match:guestView});
-}
-function onlineAction(action,index){
- if(busy||!canAct())return;
- if(side==='host'){
-  if(applyOnlineAction(0,{action,index})){presentOnlineMove(match.lastMove);sendState();}
-  else if(action==='play')el('message').textContent='No tienes energía suficiente para jugar esta carta.';
- }else if(link.send({type:'action',revision,action,index})){
-  awaiting=true;
-  el('message').textContent='Enviando tu jugada…';
- }
-}
-function status(text){el('onlineStatus').textContent=text;}
-function setUpLink(role){
- side=role;connected=false;awaiting=false;
- if(online())show();
- el('signalOut').value='';
-}
-function connectionTask(button,message,task){
- button.onclick=async()=>{
-  for(const id of ['invite','join'])el(id).disabled=true;
-  status(message);
-  try {await task();}
-  catch(error){status(error?.message||'No se pudo completar la conexión.');}
-  finally {for(const id of ['invite','join'])el(id).disabled=false;}
- };
-}
-connectionTask(el('invite'),'Abriendo sala…',async()=>{
- setUpLink('host');
- const code=await link.invite();
- if(code){el('signalOut').value=code;status('Comparte este código de seis caracteres y espera a que se una tu rival.');}
-});
-connectionTask(el('join'),'Buscando la partida…',async()=>{
- const code=link.normalize(el('signalIn').value);
- if(!/^[A-Z0-9]{6}$/.test(code))throw new Error('Introduce un código de seis letras o números.');
- el('signalIn').value=code;
- setUpLink('guest');
- await link.join(code);
-});
-el('signalIn').oninput=event=>{
- event.target.value=event.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
-};
-el('signalIn').onkeydown=event=>{
- if(event.key==='Enter'&&!el('join').disabled){event.preventDefault();el('join').click();}
-};
-el('copyCode').onclick=async()=>{
- const output=el('signalOut');
- if(!output.value)return;
- output.select();
- try {await navigator.clipboard.writeText(output.value);status('Código copiado.');}
- catch {status('Código seleccionado. Usa la opción Copiar de tu dispositivo.');}
-};
-link.addEventListener('open',event=>{
- side=event.detail;connected=true;awaiting=false;
- status('Conexión abierta. No cierres esta pestaña durante la partida.');
- if(side==='host'){
-  revision=0;match=newMatch(Number(el('campPick').value),'online');showOpeningHand(true);sendState();
- }else {
-  revision=-1;
-  link.send({type:'hello'});
- }
-});
-link.addEventListener('problem',event=>{
- connected=false;awaiting=false;status(event.detail);
- if(online())show();
-});
-function receiveOnlineState(packet){
- if(packet.revision<revision||packet.revision===revision&&!awaiting)return;
- if(openingDeal){
-  if(!nextSnapshot||packet.revision>=nextSnapshot.revision)nextSnapshot=packet;
-  return;
- }
- const opening=revision<0;
- const move=!opening&&online()&&packet.revision>revision?packet.match.lastMove:null;
- revision=packet.revision;match=packet.match;awaiting=false;
- el('modePick').value='online';el('campPick').value=String(current().camp);
- if(opening)showOpeningHand();
- else presentOnlineMove(move);
-}
-link.addEventListener('message',event=>{
- const packet=event.detail;
- if(!connected||!packet||typeof packet!=='object')return;
- if(side==='host'&&online()){
-  if(packet.type==='action'&&packet.revision===revision&&applyOnlineAction(1,packet))presentOnlineMove(match.lastMove);
-  if(packet.type==='action'||packet.type==='hello')sendState();
- }else if(side==='guest'&&packet.type==='state'&&validMatch(packet.match)&&packet.match.mode==='online'&&Number.isInteger(packet.revision)){
-  receiveOnlineState(packet);
- }
-});
 
 if(initialDeal)showOpeningHand();
 else show();

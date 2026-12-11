@@ -6,12 +6,13 @@
 <meta name="theme-color" content="#131f1a">
 <link rel="stylesheet" href="../media/scout-theme.css">
 <link rel="stylesheet" href="../media/scout-games.css">
-<link rel="stylesheet" href="cards.css?v=reparto-visible">
+<link rel="stylesheet" href="cards.css?v=salas-v2">
 <link rel="icon" type="image/png" href="../media/favicon.png">
 <title>Cartas de campamento · ScoutGames</title>
 <script src="../media/scout-games.js" defer></script>
-<script src="connection.js" defer></script>
-<script src="game.js?v=reparto-visible" defer></script>
+<script src="../media/scout-rooms.js" defer></script>
+<script src="game.js?v=salas-v2" defer></script>
+<script src="online.js" defer></script>
 </head>
 <body>
 <header><div class="wrap"><h1 class="brand"><span class="brand-icon" aria-hidden="true">◆</span> Cartas de campamento</h1><a class="back-button" href="../" aria-label="Volver a ScoutGames">Volver</a></div></header>
@@ -33,7 +34,7 @@
   </div>
   <div class="piles">
    <button id="draw" class="deck"><span id="deckFace" class="card-back" aria-hidden="true">◆</span><strong id="deckCount"></strong><span id="drawLabel"></span></button>
-   <div id="discard" class="discard" aria-label="Descarte"><span aria-hidden="true">◇</span><small id="discardLabel"></small></div>
+   <div id="discard" class="discard" aria-label="Descarte"><span id="discardFace" aria-hidden="true">◇</span><small id="discardLabel"></small></div>
   </div>
  </div>
  <div id="rival" class="seat" hidden><div id="rivalCards" class="rival-hand" aria-hidden="true"></div><strong id="rivalName"></strong><div id="rivalScore" class="resource-bars" aria-label="Recursos de la otra patrulla"></div></div>
@@ -62,13 +63,18 @@
 <label for="modePick">Modo</label>
 <select id="modePick"><option value="online">VS entre dos dispositivos</option><option value="solo">En solitario</option></select>
 <section id="onlineSetup" hidden>
- <h3>Conectar dos dispositivos</h3>
- <p class="muted">Crea una sala y comparte el código de seis caracteres. La otra persona solo tiene que escribirlo y pulsar «Unirse».</p>
- <div class="actions"><button id="invite">Crear sala</button></div>
- <label for="signalOut">Tu código</label>
- <div class="room-controls"><input id="signalOut" type="text" readonly placeholder="———" autocomplete="off"><button id="copyCode">Copiar</button></div>
- <label for="signalIn">Código de la otra persona</label>
- <div class="room-controls"><input id="signalIn" type="text" maxlength="6" placeholder="A1B2C3" spellcheck="false" autocapitalize="characters" autocomplete="off"><button id="join">Unirse</button></div>
+ <h3>Multijugador en línea</h3>
+ <p class="muted">Crea una sala para dos personas o únete con el código que te compartan.</p>
+ <div class="actions"><button id="createRoom" type="button">Crear sala</button></div>
+ <form id="joinForm">
+  <label for="roomInput">Código de sala</label>
+  <div class="room-controls"><input id="roomInput" maxlength="6" placeholder="A1B2C3" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="joinRoom" type="submit">Unirse</button></div>
+ </form>
+ <div id="roomPanel" hidden>
+  <div class="split"><strong id="roomCode"></strong><button id="copyRoom" type="button">Copiar</button></div>
+  <ul id="roomPlayers" class="roster"></ul>
+  <div class="actions"><button id="startRoom" class="primary" type="button" hidden>Empezar partida</button><button id="leaveRoom" type="button">Salir</button></div>
+ </div>
  <p id="onlineStatus" role="status"></p>
 </section>
 <div class="actions"><button id="newGame">Empezar partida</button></div>
