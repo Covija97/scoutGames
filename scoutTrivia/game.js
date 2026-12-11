@@ -129,14 +129,27 @@ function makePawn(team,marker){
  number.textContent=String(team+1);token.append(number);
  return token;
 }
-const diceFaces=[[4],[0,8],[0,4,8]];
-const pips=Array.from({length:9},()=>{
- const pip=document.createElement('span');pip.setAttribute('aria-hidden','true');
- el('die').append(pip);return pip;
+const diceFaces=[
+ [4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]
+];
+const landingAngles=[[0,0],[0,-90],[-90,0]];
+const cube=el('dieCube');
+diceFaces.forEach((dots,index)=>{
+ const face=document.createElement('span');
+ face.className='die-face';face.dataset.value=index+1;
+ face.append(...Array.from({length:9},(_,i)=>{
+  const pip=document.createElement('i');
+  if(dots.includes(i))pip.className='pip';
+  return pip;
+ }));
+ cube.append(face);
 });
 function showDie(face){
- el('die').hidden=!face;
- pips.forEach((pip,index)=>pip.classList.toggle('pip',Boolean(diceFaces[face-1]?.includes(index))));
+ const die=el('die');
+ die.hidden=!face;
+ if(!face)return;
+ const [x,y]=landingAngles[face-1];
+ cube.style.setProperty('--end-x',x+'deg');cube.style.setProperty('--end-y',y+'deg');
 }
 function updateBoard(){
  const player=state?.players[state.active], selected=player?.position;
@@ -248,12 +261,9 @@ async function animateDie(){
  el('dieResult').hidden=true;
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
   if(el('roll')===document.activeElement)el('terrain').scrollIntoView({block:'nearest',behavior:'instant'});
-  let preview=1;
-  showDie(preview);die.classList.add('rolling');
-  const cycle=setInterval(()=>{preview=preview%3+1;showDie(preview);},95);
+  showDie(face);die.classList.add('rolling');
   await new Promise(resolve=>setTimeout(resolve,720));
-  clearInterval(cycle);die.classList.remove('rolling');
-  showDie(face);
+  die.classList.remove('rolling');
   await new Promise(resolve=>setTimeout(resolve,280));
  }
  rolling=false;el('roll').disabled=false;el('start').disabled=false;

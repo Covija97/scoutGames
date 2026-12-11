@@ -31,21 +31,43 @@ button.tile.reachable:hover,.tile:focus-visible{background:#ffdf91}
 .legend span{display:inline-flex;align-items:center;gap:5px}
 .legend b{width:17px;height:7px;background:var(--tile);border-radius:1px}
 .die{
- position:absolute;z-index:5;left:71%;top:54%;width:clamp(33px,10vw,61px);aspect-ratio:1;pointer-events:none;
- display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:clamp(4px,1.5vw,9px);gap:3px;
- background:#f6e5c4;color:#352c1c;border-radius:12%;border:2px solid #88674b;box-shadow:3px 4px #654c38,6px 9px 5px #1c2824a6;
- transform:translate(-50%,-50%) rotate(9deg);
+ --edge:clamp(29px,8.5vw,57px);
+ position:absolute;z-index:5;left:71%;top:54%;width:var(--edge);height:var(--edge);
+ pointer-events:none;perspective:220px;transform:translate(-50%,-50%);
 }
-.die span{border-radius:50%;aspect-ratio:1;align-self:center;}
-.die .pip{background:#352c27}
+.die::before{
+ content:"";position:absolute;left:12%;right:-30%;bottom:-15%;height:28%;
+ background:#10231b91;border-radius:50%;filter:blur(3px);transform:rotate(-11deg);
+}
+.die-camera,.die-cube{position:absolute;inset:0;transform-style:preserve-3d}
+.die-camera{transform:rotateX(-17deg) rotateY(-23deg) rotateZ(9deg)}
+.die-cube{transform:rotateX(var(--end-x,0deg)) rotateY(var(--end-y,0deg))}
+.die-face{
+ position:absolute;inset:0;display:grid;grid-template:repeat(3,minmax(0,1fr))/repeat(3,minmax(0,1fr));
+ padding:17%;gap:8%;border:1px solid #8e7155;border-radius:8%;backface-visibility:hidden;
+ box-shadow:inset 0 0 6px #ad916b66;background:#f6e5c4;
+}
+.die-face i{border-radius:50%;aspect-ratio:1;align-self:center}
+.die-face .pip{background:#352c27;box-shadow:inset 0 1px #201915}
+.die-face[data-value="1"]{transform:translateZ(calc(var(--edge)/2))}
+.die-face[data-value="2"]{transform:rotateY(90deg) translateZ(calc(var(--edge)/2));background:#eedab5}
+.die-face[data-value="3"]{transform:rotateX(90deg) translateZ(calc(var(--edge)/2));background:#fff0d4}
+.die-face[data-value="4"]{transform:rotateX(-90deg) translateZ(calc(var(--edge)/2));background:#d7bd99}
+.die-face[data-value="5"]{transform:rotateY(-90deg) translateZ(calc(var(--edge)/2));background:#e4cca9}
+.die-face[data-value="6"]{transform:rotateY(180deg) translateZ(calc(var(--edge)/2));background:#dfc8a4}
 .die.rolling{animation:dice-launch .72s ease-out both}
+.die.rolling .die-cube{animation:dice-tumble .72s ease-out both}
 @keyframes dice-launch{
- 0%{left:6%;top:84%;transform:translate(-50%,-50%) rotate(-40deg) scale(.67)}
- 26%{left:31%;top:29%;transform:translate(-50%,-50%) rotate(109deg) scale(1.13)}
- 49%{left:51%;top:59%;transform:translate(-50%,-50%) rotate(212deg) scale(.94)}
- 65%{left:62%;top:42%;transform:translate(-50%,-50%) rotate(291deg) scale(1.05)}
- 82%{left:68%;top:57%;transform:translate(-50%,-50%) rotate(348deg) scale(.97)}
- 100%{left:71%;top:54%;transform:translate(-50%,-50%) rotate(369deg) scale(1)}
+ 0%{left:6%;top:84%;transform:translate(-50%,-50%) scale(.67)}
+ 26%{left:31%;top:29%;transform:translate(-50%,-50%) scale(1.13)}
+ 49%{left:51%;top:59%;transform:translate(-50%,-50%) scale(.94)}
+ 65%{left:62%;top:42%;transform:translate(-50%,-50%) scale(1.05)}
+ 82%{left:68%;top:57%;transform:translate(-50%,-50%) scale(.97)}
+ 100%{left:71%;top:54%;transform:translate(-50%,-50%) scale(1)}
+}
+@keyframes dice-tumble{
+ from{transform:rotateX(-50deg) rotateY(25deg)}
+ to{transform:rotateX(calc(720deg + var(--end-x,0deg))) rotateY(calc(360deg + var(--end-y,0deg)))}
 }
 .die-result{padding:5px 8px;border:1px solid #957553;border-radius:4px;background:#f2deb8;color:#352c1c;font:800 13px var(--mono)}
 #answers{display:grid}
