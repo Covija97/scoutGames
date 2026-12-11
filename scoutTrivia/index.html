@@ -4,18 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#131f1a">
-<meta name="description" content="Un juego de preguntas con tablero scout en pixel art para 1 a 4 personas.">
+<meta name="description" content="Un juego de preguntas con tablero scout en pixel art en solitario o en línea para 2 a 4 personas.">
 <link rel="icon" type="image/png" href="../media/favicon.png">
 <link rel="stylesheet" href="../media/scout-theme.css">
 <link rel="stylesheet" href="../media/scout-games.css">
-<link rel="stylesheet" href="trivia.css?v=fichas">
-<title>La ruta del saber · ScoutGames</title>
+<link rel="stylesheet" href="trivia.css?v=online">
+<title>Ruta de las insignias · ScoutGames</title>
 <script src="../media/scout-games.js" defer></script>
 <script src="questions.js" defer></script>
-<script src="game.js?v=fichas" defer></script>
+<script src="../media/scout-rooms.js" defer></script>
+<script src="game.js?v=online" defer></script>
+<script src="online.js" defer></script>
 </head>
 <body>
-<header><div class="wrap"><h1 class="brand"><span class="brand-icon" aria-hidden="true">◆</span> La ruta del saber</h1><a class="back-button" href="../" aria-label="Volver a ScoutGames">Volver</a></div></header>
+<header><div class="wrap"><h1 class="brand"><span class="brand-icon" aria-hidden="true">◆</span> Ruta de las insignias</h1><a class="back-button" href="../" aria-label="Volver a ScoutGames">Volver</a></div></header>
 <main class="wrap">
 <p class="intro">Reúne cuatro insignias de categorías distintas y supera la última pregunta en el refugio central.</p>
 <div class="board">
@@ -34,9 +36,23 @@
    <h2 id="scoreTitle">Patrullas</h2>
    <ul id="players" class="roster"></ul>
    <form id="setup">
-    <label for="count">Jugadores en este dispositivo</label>
-    <div class="actions"><select id="count"><option value="1">En solitario</option><option value="2">Dos personas</option><option value="3">Tres personas</option><option value="4">Cuatro personas</option></select><button id="start" type="submit">Empezar partida</button></div>
+    <div class="actions"><button id="start" type="submit">Jugar en solitario</button></div>
    </form>
+   <section id="onlinePanel" aria-labelledby="onlineTitle">
+    <h3 id="onlineTitle">Multijugador en línea</h3>
+    <p class="muted">De 2 a 4 personas. Crea una sala o únete con el código que te compartan.</p>
+    <div class="actions"><button id="createRoom" type="button">Crear sala</button></div>
+    <form id="joinForm">
+     <label for="roomInput">Código de sala</label>
+     <div class="room-controls"><input id="roomInput" maxlength="6" placeholder="A1B2C3" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="joinRoom" type="submit">Unirse</button></div>
+    </form>
+    <div id="roomPanel" hidden>
+     <div class="split"><strong id="roomCode"></strong><button id="copyRoom" type="button">Copiar</button></div>
+     <ul id="roomPlayers" class="roster"></ul>
+     <div class="actions"><button id="startRoom" class="primary" type="button" hidden>Empezar partida</button><button id="leaveRoom" type="button">Salir</button></div>
+    </div>
+    <p id="onlineStatus" role="status"></p>
+   </section>
    <details><summary>Cómo se juega</summary>
     <ol class="log"><li>Tira el dado y elige una de las casillas iluminadas. El número indica los pasos por los senderos.</li><li>Responde una pregunta de la categoría de tu casilla. Cada categoría da una sola insignia. Tras responder, pasa el turno.</li><li>Con cuatro insignias, llega al refugio del centro y acierta una pregunta final. Si llegas antes, tendrás una pregunta de cualquier categoría.</li></ol>
    </details>

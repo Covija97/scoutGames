@@ -30,6 +30,8 @@ const neighbors=tileKind.map((kind,index)=>{
 const phases=['roll','move','question','feedback','finished'];
 let state=read('trail-quiz-v1',null);
 let rolling=false;
+let multiplayer=null;
+const canTakeTurn=()=>!rolling&&(!multiplayer||multiplayer.canAct());
 if(!valid(state))state=null;
 
 function valid(value){
@@ -92,6 +94,8 @@ const tileButtons=tileKind.map((kind,index)=>{
  button.style.gridArea=(Math.floor(index/5)+1)+' / '+(index%5+1);
  button.style.setProperty('--tile',tileInfo(index).color);
  button.onclick=()=>{
+  if(!canTakeTurn())return;
+  if(multiplayer){multiplayer.act('move',index);return;}
   if(move(state,index)){show();el('question').focus();}
  };
  el('tiles').append(button);return button;
@@ -136,7 +140,7 @@ function showDie(face){
 }
 function updateBoard(){
  const player=state?.players[state.active], selected=player?.position;
- const reachable=state?.phase==='move'?targets(selected,state.die):new Set();
+ const reachable=state?.phase==='move'&&canTakeTurn()?targets(selected,state.die):new Set();
  tileButtons.forEach((button,index)=>{
   if(!button)return;
   const tile=tileInfo(index), isReachable=reachable.has(index), icon=document.createElement('span');
@@ -159,44 +163,59 @@ function updateBoard(){
 }
 function showTeams(){
  el('players').replaceChildren(...(state?.players||[]).map((player,index)=>{
-  const li=document.createElement('li'),token=makePawn(index,false),badges=document.createElement('span');
-  badges.className='badge-list';
-  for(const category of categories){
-   const badge=document.createElement('span'), earned=player.badges.includes(category.id);
-   badge.className=earned?'badge earned':'badge';
-   badge.textContent=category.icon;badge.title=category.name+(earned?' · conseguida':' · pendiente');
-   badge.setAttribute('aria-label',badge.title);badges.append(badge);
-  }
+  const li=document.createElement('li'),token=makePawn(index,false);
+  const piece=document.createElement('span'),count=document.createElement('b');
+  piece.className='quesito';
+  const collected=categories.filter(category=>player.badges.includes(category.id));
+  const stops=categories.flatMap((category,slot)=>{
+   const start=slot*72,color=player.badges.includes(category.id)?category.color:'#405044';
+   return [color+' '+start+'deg '+(start+68)+'deg','#223429 '+(start+68)+'deg '+(start+72)+'deg'];
+  });
+  const missing=categories.filter(category=>!player.badges.includes(category.id)).map(c=>c.name);
+  piece.style.setProperty('--pieces','conic-gradient('+stops.join(',')+')');
+  piece.style.setProperty('--team',teams[index].color);
+  piece.setAttribute('role','img');
+  piece.setAttribute('aria-label',(collected.length?'Conseguidas: '+collected.map(c=>c.name).join(', ')+'. ':'Aún sin insignias. ')+(missing.length?'Pendientes: '+missing.join(', ')+'.':''));
+  count.textContent=player.badges.length+'/'+targetBadges;piece.append(count);
   if(index===state.active)li.setAttribute('aria-current','true');
-  li.append(token,teams[index].name+' · '+player.badges.length+'/'+targetBadges,badges);
+  li.append(token,teams[index].name,piece);
   return li;
  }));
 }
+function questionView(run){
+ if(!run.question)return null;
+ if(run.publicQuiz)return run.publicQuiz;
+ const {category,entry,options,final}=run.question,topic=byId(category),[text,...answers]=topic.questions[entry];
+ return {category,final,text,answers:options.map(option=>answers[option]),
+  correctChoice:run.result?options.indexOf(0):null,
+  selectedChoice:run.result?options.indexOf(run.result.option):null};
+}
 function showQuestion(){
- const {category,entry,options,final}=state.question,topic=byId(category),[text,...answers]=topic.questions[entry];
- el('question').textContent=text;
- el('category').textContent=(final?'Pregunta final · ':'')+topic.icon+' '+topic.name;
- el('answers').replaceChildren(...options.map(option=>{
-  const button=document.createElement('button');button.textContent=answers[option];
-  button.disabled=state.phase!=='question';
-  if(state.result){
-   if(option===0)button.className='correct';
-   else if(state.result.option===option)button.className='incorrect';
-  }
+ const question=questionView(state),topic=byId(question.category);
+ el('question').textContent=question.text;
+ el('category').textContent=(question.final?'Pregunta final · ':'')+topic.icon+' '+topic.name;
+ el('answers').replaceChildren(...question.answers.map((text,choice)=>{
+  const button=document.createElement('button');button.textContent=text;
+  button.disabled=state.phase!=='question'||!canTakeTurn();
+  if(question.correctChoice===choice)button.className='correct';
+  else if(question.selectedChoice===choice)button.className='incorrect';
   button.onclick=()=>{
-   if(!answer(state,option))return;
+   if(!canTakeTurn())return;
+   if(multiplayer){multiplayer.act('answer',choice);return;}
+   if(!answer(state,state.question.options[choice]))return;
    show();(state.phase==='finished'?el('start'):el('continue')).focus();
   };
   return button;
  }));
 }
+
 function show(){
  updateBoard();showTeams();
  const phase=state?.phase, question=state?.question;
- el('roll').hidden=phase!=='roll';el('continue').hidden=phase!=='feedback';
+ el('roll').hidden=phase!=='roll'||!canTakeTurn();el('continue').hidden=phase!=='feedback'||!canTakeTurn();
  el('quiz').hidden=!question;showDie(state?.die);
- el('start').textContent=state?'Nueva partida':'Empezar partida';
- if(!state){el('status').textContent='Elige cuántas personas vais a jugar.';return;}
+ el('start').textContent=state&&!multiplayer?'Nueva partida en solitario':'Jugar en solitario';
+ if(!state){el('status').textContent=multiplayer?'Esperando a que empiece la partida en la sala.':'Juega en solitario o crea una sala en línea.';return;}
  const name='Patrulla '+teams[state.active].name;
  el('turnTitle').textContent=phase==='finished'?name+' gana':name+' · turno '+state.round;
  if(question)showQuestion();
@@ -208,16 +227,18 @@ function show(){
   feedback:result?.badge?'¡Correcto! Has conseguido una insignia.':result?.correct?'¡Correcto! Ya tenías la insignia de esta categoría.':'La respuesta correcta está marcada en verde.',
   finished:'¡Has completado el recorrido y acertado la pregunta final!'
  })[phase];
- write('trail-quiz-v1',state);
+ if(multiplayer&&phase!=='finished'&&!canTakeTurn())el('status').textContent='Turno de '+name+'.';
+ if(!multiplayer)write('trail-quiz-v1',state);
 }
 el('setup').onsubmit=event=>{
  event.preventDefault();
- if(rolling)return;
+ if(rolling||multiplayer)return;
  if(state&&state.phase!=='finished'&&(state.die||state.round>1)&&!confirm('¿Abandonar esta partida para empezar otra?'))return;
- state=start(Number(el('count').value));show();el('roll').focus();
+ state=start(1);show();el('roll').focus();
 };
-el('roll').onclick=async()=>{
- if(rolling||state?.phase!=='roll')return;
+async function animateDie(){
+ if(rolling)return;
+
  rolling=true;el('roll').disabled=true;el('start').disabled=true;
  el('status').textContent='El dado está rodando…';
  const die=el('die');
@@ -230,9 +251,17 @@ el('roll').onclick=async()=>{
   clearInterval(cycle);die.classList.remove('rolling');
  }
  rolling=false;el('roll').disabled=false;el('start').disabled=false;
- roll(state);show();
- tileButtons.find(button=>button&&!button.disabled)?.focus();
+ show();
+ if(canTakeTurn())tileButtons.find(button=>button&&!button.disabled)?.focus();
+}
+el('roll').onclick=()=>{
+ if(!canTakeTurn()||state?.phase!=='roll')return;
+ if(multiplayer){multiplayer.act('roll');return;}
+ if(roll(state))animateDie();
 };
-el('continue').onclick=()=>{if(advance(state)){show();el('roll').focus();}};
-if(state)el('count').value=String(state.players.length);
+el('continue').onclick=()=>{
+ if(!canTakeTurn())return;
+ if(multiplayer){multiplayer.act('next');return;}
+ if(advance(state)){show();el('roll').focus();}
+};
 drawTerrain();show();

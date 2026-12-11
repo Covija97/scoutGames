@@ -46,9 +46,21 @@ button.tile.reachable:hover,.tile:focus-visible{background:#ffdf91}
 .roster{margin:8px 0 14px;padding:0;list-style:none}
 .roster li{display:flex;align-items:center;flex-wrap:wrap;gap:7px;padding:6px 0;border-bottom:1px solid var(--line)}
 .roster li[aria-current]{color:var(--amber)}
-.roster .badge-list{margin-left:auto;display:inline-flex;gap:3px;flex-wrap:wrap}
-.roster .badge{opacity:.33;font-size:14px}
-.roster .earned{opacity:1}
+.quesito{
+ margin-left:auto;width:42px;height:42px;display:grid;place-items:center;flex:none;
+ border:2px solid #14271e;border-radius:50%;background:var(--pieces);
+ box-shadow:0 0 0 2px var(--team);color:var(--ink);
+}
+.quesito b{
+ display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#21392c;
+ color:var(--text);font:800 10px var(--mono);
+}
+#onlinePanel{padding-top:12px;margin-top:12px;border-top:1px solid var(--line)}
+#onlinePanel .room-controls{display:flex;gap:6px;margin-top:4px}
+#joinForm{margin-top:11px}
+#roomInput{width:7.7em;min-width:0;padding:6px;border:1px solid var(--control-line);background:#14271e;color:var(--text);border-radius:3px;font:800 15px var(--mono);letter-spacing:.07em}
+#roomCode,#onlineStatus{color:var(--amber)}
+#roomCode{font:800 19px var(--mono);letter-spacing:.08em}
 details{margin-top:14px;padding-top:10px;border-top:1px solid var(--line)}
 summary{cursor:pointer;font-weight:700}
 @media(min-width:751px){.turn-panel{position:sticky;top:10px}}
