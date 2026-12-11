@@ -8,21 +8,21 @@
 <link rel="stylesheet" href="../media/scout-theme.css">
 <link rel="stylesheet" href="../media/scout-games.css">
 <link rel="stylesheet" href="party.css?v=ruleta-circular">
-<title>Festival de patrullas · ScoutGames</title>
+<title>Festival de minijuegos · ScoutGames</title>
 <script src="../media/scout-games.js" defer></script>
 <script src="../media/scout-rooms.js" defer></script>
-<script src="catalog.js" defer></script>
+<script src="catalog.js?v=40-pruebas" defer></script>
 <script src="characters.js?v=final-fiesta" defer></script>
 <script src="podium.js?v=final-fiesta" defer></script>
 <script src="sky.js?v=bosque-ilustrado" defer></script>
-<script src="art.js?v=festival-cielo" defer></script>
-<script src="arcade.js?v=carrera" defer></script>
+<script src="art.js?v=40-pruebas" defer></script>
+<script src="arcade.js?v=40-pruebas" defer></script>
 <script src="rules.js?v=catalogo" defer></script>
-<script src="arcade-view.js?v=carrera" defer></script>
-<script src="game.js?v=ruleta-circular" defer></script>
+<script src="arcade-view.js?v=40-pruebas" defer></script>
+<script src="game.js?v=40-pruebas" defer></script>
 </head>
 <body>
-<header><div class="wrap"><h1 class="brand"><span class="brand-icon" aria-hidden="true">◆</span> Festival de patrullas</h1><a class="back-button" href="../">Volver a ScoutGames</a></div></header>
+<header><div class="wrap"><h1 class="brand"><span class="brand-icon" aria-hidden="true">◆</span> Festival de minijuegos</h1><a class="back-button" href="../">Volver a ScoutGames</a></div></header>
 <main class="wrap">
 <p class="intro">Compite en un torneo de minijuegos para 2 a 4 personas. Cada ronda cambia el reto o el reparto de equipos.</p>
 <div class="board">
@@ -32,14 +32,14 @@
     <canvas id="scene" width="160" height="110" aria-hidden="true"></canvas>
     <div class="scene-actors">
      <canvas id="tejo" width="38" height="44" role="img" aria-label="Tejo, presentador con micrófono"></canvas>
-     <div id="podium" class="festival-podium" aria-label="Podio de las patrullas"></div>
+     <div id="podium" class="festival-podium" aria-label="Podio de jugadores"></div>
     </div>
     <div id="confetti" class="final-confetti" aria-hidden="true"></div>
    </div>
    <div id="presenter" class="presenter">
     <strong>Tejo · Presentador</strong>
     <p id="presenterTitle" class="presenter-title" hidden></p>
-    <p id="presenterLine">¡Bienvenidas, patrullas! Preparad vuestro apodo y entrad en una sala.</p>
+    <p id="presenterLine">¡Bienvenidos al festival! Preparad vuestro apodo y entrad en una sala.</p>
     <p id="presenterReady" class="presenter-ready" hidden>Pulsad «Listo» cuando hayáis terminado de leer.</p>
    </div>
   </div>
@@ -73,7 +73,7 @@
    <form id="joinForm"><label for="code">Código de sala</label><div class="actions"><input id="code" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="A1B2C3"><button id="join" type="submit">Unirse</button></div></form>
   </div>
   <section id="room" hidden>
-   <div class="split"><h2>Patrullas</h2><strong id="count"></strong></div>
+   <div class="split"><h2>Jugadores</h2><strong id="count"></strong></div>
    <div class="actions"><strong id="roomCode"></strong><button id="copy">Copiar código</button></div>
    <details id="inviteQr"><summary>Compartir por QR</summary>
     <canvas id="qrCanvas" width="160" height="160" aria-label="Código QR de la sala" hidden></canvas>
@@ -82,7 +82,7 @@
    <ul id="players" class="players"></ul>
    <div id="roundSettings" hidden><label for="roundTotal">Rondas del torneo</label><select id="roundTotal"></select></div>
    <table id="standings" hidden><caption>Clasificación</caption>
-    <thead><tr><th scope="col">Puesto</th><th scope="col">Patrulla</th><th scope="col">Puntos</th></tr></thead>
+    <thead><tr><th scope="col">Puesto</th><th scope="col">Jugador</th><th scope="col">Puntos</th></tr></thead>
     <tbody id="ranking"></tbody>
    </table>
    <button id="leave">Salir de la sala</button>
@@ -92,7 +92,7 @@
   </details>
  </aside>
 </div>
-<details class="panel pad catalog"><summary>Catálogo de 20 minijuegos por formato</summary>
+<details class="panel pad catalog"><summary id="catalogSummary">Catálogo de minijuegos</summary>
  <div id="catalog"></div>
 </details>
 <noscript>Activa JavaScript para jugar.</noscript>

@@ -1,7 +1,7 @@
 'use strict';
 const {el,shuffle,painter}=ScoutGame;
 const {start,action,view}=CampParty;
-const rooms=createScoutRooms('scoutgames-festival-v6-',3);
+const rooms=createScoutRooms('scoutgames-festival-v7-',3);
 const arcade=FestivalArcadeView;
 const members=new Map();
 const {colors,paint}=FestivalCharacters;
@@ -89,14 +89,22 @@ function roulette(){
 }
 function renderCatalog(){
  const {groups,games}=FestivalCatalog;
+ const entries=Object.values(games);
+ el('catalogSummary').textContent='Catálogo de '+entries.length+' minijuegos';
  el('catalog').replaceChildren(...groups.map(group=>{
   const section=document.createElement('section'), heading=document.createElement('h3'),list=document.createElement('ul');
-  heading.textContent=group.name;list.className='catalog-list';
-  for(const game of Object.values(games).filter(entry=>entry.group===group.id)){
-   const card=document.createElement('li'), title=document.createElement('p'), hint=document.createElement('p'), inspiration=document.createElement('small');
+  const available=entries.filter(entry=>entry.group===group.id);
+  heading.textContent=group.name+' · '+available.length+' minijuegos';list.className='catalog-list';
+  for(const game of available){
+   const card=document.createElement('li'),title=document.createElement('p'),hint=document.createElement('p');
    title.className='catalog-title';title.textContent=game.title;hint.textContent=game.hint;
-   inspiration.textContent='Inspiración: '+game.reference;
-   card.append(FestivalArt.preview(game),title,hint,inspiration);list.append(card);
+   card.append(FestivalArt.preview(game),title,hint);
+   if(game.reference){
+    const inspiration=document.createElement('small');
+    inspiration.textContent='Inspiración: '+game.reference;
+    card.append(inspiration);
+   }
+   list.append(card);
   }
   section.append(heading,list);return section;
  }));
@@ -132,9 +140,9 @@ function teams(){
  }));
 }
 const lines={
- lobby:['¡Bienvenidas al festival! Pasad el código a las patrullas que faltan.','¡Micrófono listo y faroles encendidos! Solo faltan vuestras patrullas.'],
+ lobby:['¡Bienvenidos al festival! Pasad el código a quien falte por llegar.','¡Micrófono listo y faroles encendidos! Estamos esperando a los demás jugadores.'],
  roulette:['¡Que gire la ruleta! ¿Qué reto nos deparará el campamento?','¡Agarraos las pañoletas! La siguiente prueba está a punto de salir.','¡Sube la tensión! Vamos a descubrir el siguiente minijuego.','¡Mirad la ruleta! Esta ronda puede cambiarlo todo.'],
- start:['¡Luces listas, patrullas listas! Mirad la cuenta atrás.','¡El cronómetro está a punto de arrancar! Dadlo todo.','¡Ya estamos todos! Que se prepare el campamento.'],
+ start:['¡Luces listas y jugadores preparados! Mirad la cuenta atrás.','¡El cronómetro está a punto de arrancar! Dadlo todo.','¡Ya estamos todos! Que se prepare el campamento.'],
  rise:['¡Preparad un redoble! El podio está subiendo.','¡Silencio en el campamento! Vamos a ver quién toma la delantera.','¡Estos pedestales tienen algo que contar! Mirad a lo alto.'],
  crown:[
   (winner,old)=>'¡'+winner+' le ha quitado la corona a '+old+'! ¡Tenemos nuevo líder!',
@@ -185,7 +193,7 @@ function render(){
  el('roundSettings').hidden=role!=='host'||!['lobby','finished'].includes(state?.phase);
  const revealed=podium.update(state,render);
  roulette();teams();standings(revealed);
- if(!state){arcade.stop();el('phase').textContent='Torneo';say('¡Bienvenidas, patrullas! Preparad vuestro apodo y entrad en una sala.');return;}
+ if(!state){arcade.stop();el('phase').textContent='Torneo';say('¡Bienvenidos al festival! Preparad vuestro apodo y entrad en una sala.');return;}
  const {players,me,phase}=state;
  if(phase!=='challenge')arcade.stop();
  el('roomCode').textContent=code;el('count').textContent=players.length+'/4';
@@ -335,7 +343,7 @@ rooms.addEventListener('message',event=>{
 rooms.addEventListener('drop',event=>{
  if(role==='guest'){exit('Se ha cerrado la conexión con la sala.');return;}
  if(!members.delete(event.detail))return;
- if(run){resetTimers();run=null;notice='Se desconectó una patrulla. Podéis iniciar otra partida.';}
+ if(run){resetTimers();run=null;notice='Se desconectó un jugador. Podéis iniciar otra partida.';}
  publish();
 });
 rooms.addEventListener('problem',event=>{

@@ -27,10 +27,11 @@ globalThis.FestivalArcadeView=(()=>{
   const bob=reduced||pose==='idle'?0:frame%2;
   FestivalCharacters.draw(rect,x,y-bob,color,{scale:scale*.76,frame,pose:reduced?'idle':pose,direction});
  }
- function landscape(rect,kind,time){
-  const night=kind==='lantern'||kind==='flags';
+ function landscape(rect,{engine,color},time){
+  const night=engine==='lantern'||engine==='flags';
   rect(0,0,240,128,night?'#263b4a':'#83a98a');
   rect(0,64,240,64,night?'#3e5b46':'#658852');
+  rect(0,58,240,6,color);
   rect(208,12,13,12,night?'#dce4c5':'#f8e0a1');
   for(let i=0;i<60;i++)rect(i*71%240,66+i*29%61,2+i%3,1,i%2?'#7b975d':'#4c724b');
   [7,20,223,236].forEach((x,index)=>tree(rect,x,64+(index%2)*11));
@@ -46,7 +47,13 @@ globalThis.FestivalArcadeView=(()=>{
   rect(38+x*32,8+y*30,5,4,'#76503a');
   if(config.shift){
    rect(32+x*32,10+y*30,16,13,'#ae805e');rect(38+x*32,10+y*30,3,13,'#e1ba86');
-   rect(25,2,188*(1-(time%config.shift)/config.shift),3,'#e7b66b');
+   const fast=config.fastBonus&&time%config.shift<config.shift/2;
+   rect(25,2,188*(1-(time%config.shift)/config.shift),3,fast?'#ffe285':'#e7b66b');
+  }
+  if(arcade.goldenTarget(simulation.collected,config)){
+   rect(33+x*32,12+y*30,15,12,'#f9d775');
+   rect(38+x*32,8+y*30,5,20,'#fff0aa');
+   rect(31+x*32,14+y*30,19,4,'#fff0aa');
   }
   rect(31+simulation.x*32,10+simulation.y*30,17,17,'#243f35');
   avatar(rect,34+simulation.x*32,4+simulation.y*30,color,time,.82,{pose:time-simulation.lastMove<5?'run':'idle',direction:simulation.heading});
@@ -55,7 +62,7 @@ globalThis.FestivalArcadeView=(()=>{
   const period=config.waveTicks??12;
   for(let lane=0;lane<5;lane++)rect(16+42*lane,0,39,128,lane%2?'#3b7987':'#326b80');
   for(let wave=0;wave<2;wave++){
-   const current=Math.floor(time/period)+wave,{blocked,bonus}=arcade.wave(challenge.seed,current,config.obstacles);
+   const current=Math.floor(time/period)+wave,{blocked,bonus}=arcade.wave(challenge.seed,current,config);
    const y=8+(time%period)*96/(period-1)-wave*103;
    for(const lane of blocked){rect(20+lane*42,y,31,9,'#795238');rect(22+lane*42,y+1,28,2,'#b28254');}
    rect(32+bonus*42,y,9,9,'#f3c477');
@@ -65,7 +72,7 @@ globalThis.FestivalArcadeView=(()=>{
   if(simulation.mark&&time-simulation.mark.tick<4&&!simulation.mark.hit)rect(17+simulation.lane*42,102,4,16,'#e38d79');
  }
  function paintLantern(rect,challenge,simulation,time,config){
-  const spot=arcade.zone(challenge.seed,simulation.attempt), position=arcade.meter(time);
+  const spot=arcade.zone(challenge.seed,simulation.attempt), position=arcade.meter(time,config);
   rect(23,50,194,25,'#4a6b55');
   for(let i=0;i<13;i++)rect(24+i*15,53,13,19,Math.abs(i-spot)<=(config.window??1)?'#e7b66b':'#335240');
   rect(27+position*15,49,7,27,'#f7f0c1');
@@ -87,6 +94,19 @@ globalThis.FestivalArcadeView=(()=>{
    if(direction==='left')rect(99+i,55-i,1,width,'#ffda88');
    if(direction==='right')rect(141-i,55-i,1,width,'#ffda88');
   }
+  if(config.alternating){
+   const reversed=arcade.signalTurn(cue,config)===2,ink='#ffe6a2';
+   rect(168,42,37,26,'#304d3d');
+   if(reversed){
+    rect(179,54,15,3,ink);
+    for(let i=0;i<5;i++){
+     rect(176+i,55-i,1,1+2*i,ink);
+     rect(197-i,55-i,1,1+2*i,ink);
+    }
+   }else{
+    rect(179,51,15,3,ink);rect(179,57,15,3,ink);
+   }
+  }
   rect(43,106,154,6,'#466552');
   rect(43,106,154*(1-(time%period)/period),6,'#b9d984');
   if(simulation.mark&&time-simulation.mark.tick<4)rect(111,94,18,5,simulation.mark.hit?'#b9d984':'#e08873');
@@ -100,10 +120,15 @@ globalThis.FestivalArcadeView=(()=>{
    else if(type===1){rect(x-4,y-4,9,9,shade);rect(x-2,y-2,5,5,'#53716a');}
    else{rect(x-1,y-4,3,3,shade);rect(x-4,y-1,9,3,shade);rect(x-1,y+2,3,3,shade);}
   }
+  const bonus=config.bonusClearing?arcade.clearingBonus(challenge.seed,wave):null;
   for(let y=0;y<4;y++)for(let x=0;x<6;x++){
-   const type=arcade.clearings(challenge.seed,wave,x,y);
-   rect(24+32*x,26+24*y,29,21,palette[type]);
-   symbol(type,38+32*x,35+24*y,'#354a42');
+   const type=arcade.clearings(challenge.seed,wave,x,y),left=24+32*x,top=26+24*y;
+   rect(left,top,29,21,palette[type]);
+   if(x===bonus?.x&&y===bonus.y){
+    rect(left,top,29,2,'#ffe28b');rect(left,top+19,29,2,'#ffe28b');
+    rect(left,top,2,21,'#ffe28b');rect(left+27,top,2,21,'#ffe28b');
+   }
+   symbol(type,left+14,top+9,'#354a42');
   }
   rect(84,4,71,16,'#304d3d');symbol(wanted,120,11,palette[wanted]);
   rect(26,3,51*(1-(time%period)/period),4,'#f3d09a');
@@ -136,8 +161,8 @@ globalThis.FestivalArcadeView=(()=>{
   const {challenge,inputs,color}=game,rect=painter(el('miniCanvas'));
   const current=Math.max(0,Math.min(time,arcade.length-1));
   const simulation=arcade.simulate(challenge,inputs,current);
-  const {engine,config}=arcade.games[challenge.kind];
-  landscape(rect,engine,current);
+  const selected=arcade.games[challenge.kind],{engine,config}=selected;
+  landscape(rect,selected,current);
   if(engine==='acorns')paintAcorns(rect,simulation,current,color,config);
   else if(engine==='river')paintRiver(rect,challenge,simulation,current,color,config);
   else if(engine==='meadow')paintMeadow(rect,challenge,simulation,current,color,config);
