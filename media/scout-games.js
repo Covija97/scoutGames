@@ -35,5 +35,11 @@ globalThis.ScoutGame = (() => {
   rect(x-2,y+10,16,10,shirt);rect(x+1,y+10,10,2,'#8e4056');rect(x+3,y+12,6,2,'#8e4056');rect(x+5,y+14,2,2,'#f8cb7a');
   rect(x,y+20,4,4,'#42362e');rect(x+8,y+20,4,4,'#42362e');
  }
- return {el,shuffle,buttons,painter,tree,scout};
+ function read(key,fallback) {
+  try {return JSON.parse(localStorage.getItem('scoutgames-'+key))??fallback;} catch {return fallback;}
+ }
+ function write(key,value) {
+  try {localStorage.setItem('scoutgames-'+key,JSON.stringify(value));} catch {}
+ }
+ return {el,shuffle,buttons,painter,tree,scout,read,write};
 })();

@@ -14,14 +14,14 @@
 <body>
 <header><div class="wrap"><h1 class="brand"><span class="brand-icon" aria-hidden="true">◆</span> La ruta de los banderines</h1><a class="back-button" href="../" aria-label="Volver a ScoutGames">Volver</a></div></header>
 <main class="wrap">
-<p class="intro">Sigue las pistas y vuelve al refugio con al menos cuatro banderines. Desviarte cuesta energía. Algunos caminos te permiten descansar.</p>
+<p class="intro">Sigue las pistas y vuelve al refugio con al menos cuatro banderines (seis en la gran ruta). Desviarte cuesta energía. Algunos caminos te permiten descansar.</p>
 <div class="board"><section class="panel"><canvas id="scene" width="320" height="128" aria-hidden="true"></canvas>
 <div class="pad"><div class="markers"><span id="stage"></span><span id="energy"></span><span id="flags"></span></div>
 <h2 id="routeTitle" tabindex="-1" style="margin-top:14px"></h2><p id="routePrompt"></p>
 <div class="actions" id="trail"></div><p id="feedback" role="status"></p></div></section>
 <aside class="panel pad"><h2>Tu patrulla</h2><p class="muted">Luz interpreta el mapa. Gabi busca la ruta menos cansada. Puedes pedir ayuda una vez por partida.</p><div class="actions">
-<button id="companion"></button><button id="guide"></button><button id="restart">Nueva ruta</button></div>
-<ol class="log" id="journal" aria-label="Decisiones recientes"></ol></aside></div>
+<button id="companion"></button><button id="guide"></button><button id="snack"></button><button id="restart">Nueva ruta</button><button id="expedition">Gran ruta</button></div>
+<p id="routeRecord" class="muted"></p><ol class="log" id="journal" aria-label="Decisiones recientes"></ol></aside></div>
 </main>
 </body>
 </html>

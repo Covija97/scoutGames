@@ -21,17 +21,29 @@ const cases = [
  {who:0, where:2, why:3, reveal:'Alma vio que el viento casi arrancaba el banderín y lo guardó en el arcón del almacén. Puso una piña encima para acordarse.',
   objects:['El gancho está torcido y el viento hace golpear el cartel contra la pared.','Desde la ventana se ve el sendero al almacén y unas pisadas pequeñas.','El plano de la velada tiene un sitio para colocar el banderín cuando lo traigan.','Sobre el arcón hay una piña y un papel con una letra A y un dibujo del porche.'],
   witnesses:['El cartel casi sale volando. Busqué un sitio con tapa para que no pasara lo mismo con otra cosa.','Vi a Alma cruzar hacia el almacén. Sujetaba muy fuerte algo enrollado.','Alma preguntó si podía dejar algo a cubierto hasta que parase el viento.','Cuando entré, Alma acababa de cerrar el arcón. Dijo que la piña era para acordarse.']}
+,
+ {who:1, where:1, why:2, reveal:'Nico encontró rota la presilla y la cosió en la sala de veladas. Necesitaba una silla alta para sujetar la tela.',
+  objects:['Del gancho cuelga un trozo de cordón con el extremo deshilachado.','En el banco hay un carrete prestado. El papel que lo envuelve dice «Para Nico».','En la primera silla hay una aguja enhebrada y una tela triangular doblada.','Falta un carrete del cajón de costura. Todavía está el cartel de préstamo.'],
+  witnesses:['Nico dijo que el gancho aún servía, pero que la presilla se había partido.','Buscaba una silla alta para mantener estirada la tela mientras cosía.','Nico vino con algo doblado y pidió que no moviera la primera silla.','Le presté un carrete a Nico. Lo vi salir hacia la sala de veladas.']},
+ {who:3, where:0, why:0, reveal:'Iris encontró el banderín cubierto de nieve. Lo dejó extendido sobre el banco de la cocina para secarlo.',
+  objects:['En el alféizar queda el dibujo de un triángulo en la nieve húmeda.','Sobre el banco hay una toalla extendida y un extremo de tela húmeda que sobresale.','El programa de la velada indica que usarán marionetas. No aparece el banderín.','Entre las mantas hay un hueco con una etiqueta que dice «Toallas limpias».'],
+  witnesses:['Vi a Iris sacudir un montón de nieve de un trozo de tela triangular.','Iris me preguntó si podía extender algo sobre el banco para que se secara.','Vi a Iris pasar de largo hacia la cocina con una toalla.','Necesitaba una toalla porque la nieve había empapado la tela.']}
 ];
 const el = id => document.getElementById(id);
 const key = 'scoutgames-refugio-v1';
 function newCase(previous) {
- const choices = cases.map((_, index) => index).filter(index => index !== previous);
- return {caseId:choices[Math.floor(Math.random() * choices.length)], place:0, notes:[], hints:0, solved:false};
+ const all=cases.map((_,index)=>index);
+ const solved=previous?.solvedCases??[];
+ const unseen=all.filter(index=>!solved.includes(index));
+ const choices=unseen.length?unseen:all.filter(index=>index!==previous?.caseId);
+ return {caseId:choices[Math.floor(Math.random()*choices.length)],place:0,notes:[],hints:0,solved:false,solvedCases:solved,attempts:0};
 }
 function load() {
  try {
   const saved = JSON.parse(localStorage.getItem(key));
-  if (saved && cases[saved.caseId] && places[saved.place] && Array.isArray(saved.notes)) return saved;
+  if(saved&&cases[saved.caseId]&&places[saved.place]&&Array.isArray(saved.notes)){
+   return {solvedCases:saved.solved?[saved.caseId]:[],attempts:0,...saved};
+  }
  } catch {}
  return newCase();
 }
@@ -62,6 +74,7 @@ function renderNotes() {
   item.append(label, evidence(id));
   return item;
  }));
+ el('caseProgress').textContent='Archivo · '+state.solvedCases.length+' de '+cases.length+' casos resueltos';
  el('deduce').textContent = state.solved ? 'Ver solución' : 'Resolver el misterio';
  el('hint').disabled = state.solved;
 }
@@ -105,7 +118,7 @@ el('deduce').onclick = () => {
 };
 el('close').onclick = () => el('answer').close();
 el('restart').onclick = () => {
- state = newCase(state.caseId);
+ state = newCase(state);
  save();
  el('guess').reset();
  el('answer').close();
@@ -117,7 +130,7 @@ el('restart').onclick = () => {
 function renderAnswer() {
  el('guess').hidden = state.solved;
  el('restart').hidden = !state.solved;
- el('feedback').textContent = state.solved ? cases[state.caseId].reveal : '';
+ el('feedback').textContent = state.solved ? cases[state.caseId].reveal+(state.attempts?' Resuelto en '+state.attempts+(state.attempts===1?' intento.':' intentos.'):'') : '';
 }
 function matchGuess(who, where, why) {
  const mystery = cases[state.caseId];
@@ -125,12 +138,15 @@ function matchGuess(who, where, why) {
 }
 el('guess').onsubmit = event => {
  event.preventDefault();
+ state.attempts++;
+ save();
  const correct = matchGuess(Number(el('who').value), Number(el('where').value), Number(el('why').value));
  if (correct !== 3) {
   el('feedback').textContent = 'Coinciden ' + correct + ' de 3 respuestas. Puedes revisar tu cuaderno y volver a intentarlo.';
   return;
  }
  state.solved = true;
+ if(!state.solvedCases.includes(state.caseId))state.solvedCases.push(state.caseId);
  save();
  renderNotes();
  renderAnswer();
@@ -193,6 +209,7 @@ function draw(index) {
  rect(x+2,y+12,10,2,'#7b4151');rect(x+4,y+14,6,2,'#7b4151');rect(x+6,y+16,2,2,'#ffe083');
  rect(x,y+23,4,5,'#342d31');rect(x+10,y+23,4,5,'#342d31');
 }
+save();
 renderScene();
 renderNotes();
 renderHint();

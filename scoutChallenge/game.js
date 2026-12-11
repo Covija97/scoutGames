@@ -7,6 +7,17 @@ const symbols=['Pino','Luna','Río','Sol','Tienda','Nube','Bota','Hoja'];
 const bearings=['Norte','Nordeste','Este','Sureste','Sur','Suroeste','Oeste','Noroeste'];
 const alphabet='ABCDEFGHIJKLMNÑOPQRSTUVWXYZ';
 let game;
+let record=ScoutGame.read('challenge-record',0);
+const previous=[];
+function chooseQuestion(round) {
+ let item;
+ for(let attempt=0;attempt<8;attempt++){
+  item=question(round);
+  const signature=item.preview||item.prompt;
+  if(previous[round]!==signature){previous[round]=signature;break;}
+ }
+ return item;
+}
 
 function question(round) {
  if(round===0){
@@ -22,6 +33,9 @@ function question(round) {
  }
  if(round===2){
   const order=shuffle(['Alma','Leo','Vera','Nico']);
+  if(Math.random()<.5){
+   return {prompt:order[1]+' corre el segundo tramo y '+order[0]+' llega antes. '+order[2]+' entrega el testigo a '+order[3]+'. Pulsa los cuatro nombres en orden.',answer:order,options:shuffle(order)};
+  }
   return {prompt:order[2]+' sale justo antes que '+order[3]+'. '+order[0]+' abre el relevo y '+order[3]+' corre el último tramo. Pulsa los cuatro nombres en orden.',answer:order,options:shuffle(order)};
  }
  const source=shuffle(['PINO','LAGO','LUNA','RUTA','SETA','LOMA','ROCA','HOJA']).slice(0,4);
@@ -29,8 +43,9 @@ function question(round) {
  return {prompt:'Descifra '+coded+'. Cada letra del mensaje se cambió por la siguiente del alfabeto.',reference:alphabet.split('').join(' '),answer:source[0],options:shuffle(source)};
 }
 function start(players) {
- const teams=players===1?[2]:[1,2];
- game={teams,scores:teams.map(()=>0),round:0,turn:0,question:question(0),phase:'ready',picked:[]};
+ const first=Number(el('branchOne').value), second=Number(el('branchTwo').value);
+ const teams=players===1?[first]:[first,first===second?(second+1)%branches.length:second];
+ game={teams,scores:teams.map(()=>0),round:0,turn:0,question:chooseQuestion(0),phase:'ready',picked:[]};
  el('results').textContent='';
  render();
 }
@@ -38,6 +53,7 @@ function render() {
  const done=game?.round===disciplines.length, active=game&&!done;
  el('arena').hidden=!active;
  el('scoreboard').hidden=!game;
+ el('champRecord').textContent='Récord en solitario · '+record+'/4';
  el('discipline').textContent=active?disciplines[game.round]:'';
  el('turn').textContent=active?'Ronda '+(game.round+1)+'/'+disciplines.length+' · '+branches[game.teams[game.turn]]:'';
  el('score').replaceChildren(...(game?.teams??[]).map((branch,index)=>{
@@ -78,10 +94,11 @@ function next() {
  if(game.turn===game.teams.length){game.turn=0;game.round++;}
  if(game.round===disciplines.length){
   const highest=Math.max(...game.scores), winners=game.teams.filter((_,index)=>game.scores[index]===highest);
+  if(game.teams.length===1&&highest>record){record=highest;ScoutGame.write('challenge-record',record);}
   el('results').textContent=game.teams.length===1?'Has conseguido '+highest+' de 4 puntos.':winners.length>1?'¡Empate en el gran juego!':'¡'+branches[winners[0]]+' gana el gran juego!';
   render();el('solo').focus();return;
  }
- game.question=question(game.round);game.phase='ready';game.picked=[];
+ game.question=chooseQuestion(game.round);game.phase='ready';game.picked=[];
  render();el('action').focus();
 }
 function draw() {
@@ -99,6 +116,19 @@ function draw() {
   scout(rect,x,51,color);
  });
 }
+for(const [id,initial] of [['branchOne',2],['branchTwo',1]]){
+ el(id).append(...branches.map((name,index)=>{
+  const option=document.createElement('option');option.value=String(index);option.textContent=name;return option;
+ }));
+ el(id).value=String(initial);
+}
+function updateRival(){
+ const first=el('branchOne').value;
+ if(el('branchTwo').value===first) el('branchTwo').value=String((Number(first)+1)%branches.length);
+ Array.from(el('branchTwo').options).forEach(option=>{option.disabled=option.value===first;});
+}
+el('branchOne').onchange=updateRival;
+updateRival();
 el('solo').onclick=()=>{el('quizFeedback').textContent='';start(1);el('action').focus();};
 el('duo').onclick=()=>{el('quizFeedback').textContent='';start(2);el('action').focus();};
 el('action').onclick=()=>{

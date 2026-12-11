@@ -28,6 +28,12 @@ const levels = [
   '###########'
  ]}
 ];
+const originals=[...levels];
+levels.push(...originals.map(level=>({
+ name:level.name+' · A contracorriente',
+ map:level.map.map(row=>[...row].reverse().join(''))
+})));
+const records=ScoutGame.read('river-records', {});
 const crew = [
  {id:'A',name:'Alma',color:'#e69253',skill:'cruza las piedras del río'},
  {id:'L',name:'Leo',color:'#e6cb66',skill:'abre el puente desde la polea'},
@@ -70,7 +76,7 @@ function movement(board,state,unit,dir) {
  return {units,crate,bridge:state.bridge||(unit===1&&tile(next)==='S')};
 }
 function won(board,state) {
- return same(state.crate,board.goal)&&state.units.every(([x])=>x>board.shore);
+ return same(state.crate,board.goal)&&state.units.every(([x])=>Math.sign(x-board.shore)===Math.sign(board.goal[0]-board.shore));
 }
 function start() {
  board=setup(levels[levelIndex].map);state=board.initial;selected=0;history=[];
@@ -82,12 +88,19 @@ function move(dir) {
  const next=movement(board,state,selected,dir);
  if(!next){el('message').textContent='Por ahí no puede pasar '+crew[selected].name+'. Prueba otra casilla o cambia de scout.';return;}
  const opened=next.bridge&&!state.bridge;
- history.push(state);state=next;render();
+ history.push(state);state=next;
+ if(won(board,state)&&(!records[levelIndex]||history.length<records[levelIndex])){
+  records[levelIndex]=history.length;
+  ScoutGame.write('river-records',records);
+ }
+ render();
  el('message').textContent=won(board,state)?'¡La caja está en su sitio y toda la patrulla ha cruzado!':opened?'Leo ha abierto el puente.':'';
 }
 function render() {
  const complete=won(board,state);
  el('levelTitle').textContent=levels[levelIndex].name;
+ el('riverRecord').textContent=records[levelIndex]?'Mejor partida en este tablero · '+records[levelIndex]+' movimientos':'Completa el tablero para guardar tu mejor partida.';
+ Array.from(el('levels').children).forEach((button,index)=>button.setAttribute('aria-pressed',String(index===levelIndex)));
  el('levelCount').textContent='Tablero '+(levelIndex+1)+'/'+levels.length;
  el('turns').textContent='Movimientos '+history.length;
  el('bridge').textContent=state.bridge?'Puente abierto':'Puente cerrado';
@@ -122,6 +135,7 @@ function draw() {
   scout(rect,x*size+8,y*size+2,crew[index].color);
  });
 }
+buttons('levels',levels.map((_,index)=>'Tablero '+(index+1)),index=>{levelIndex=index;start();});
 buttons('crew',crew.map(person=>person.name),index=>{selected=index;render();el('message').textContent='';});
 Array.from(el('directions').children).forEach((button,index)=>{button.onclick=()=>move(index);});
 el('keyboard').onkeydown=event=>{

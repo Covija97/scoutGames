@@ -15,8 +15,13 @@ const companions = [
  {name:'Gabi', color:'#82bbd5', help:'Gabi reconoce el terreno y te indica por dónde se gasta menos energía.'}
 ];
 let run;
-function start() {
- run={route:shuffle(stops).slice(0,6).map(stop=>({...stop, options:shuffle(stop.options)})), step:0, energy:7, flags:0, companion:0, helpUsed:false, log:[]};
+const records=ScoutGame.read('route-records', {});
+function start(long=false) {
+ const count=long?8:6;
+ const previous=run?.route[0].title;
+ const route=shuffle(stops);
+ if(route[0].title===previous) route.push(route.shift());
+ run={route:route.slice(0,count).map(stop=>({...stop, options:shuffle(stop.options)})), step:0, energy:7, target:long?6:4, snacks:long?2:1, rested:false, flags:0, companion:0, helpUsed:false, log:[]};
  el('feedback').textContent='';
  render();
 }
@@ -28,6 +33,11 @@ function pick(index) {
  run.energy=Math.min(7,run.energy-cost);
  run.flags+=flag;
  run.step++;
+ run.rested=false;
+ if(run.step===run.route.length&&run.flags>(records[run.route.length]||0)){
+  records[run.route.length]=run.flags;
+  ScoutGame.write('route-records',records);
+ }
  const line=label+' · '+outcome+'.';
  run.log.unshift(line);
  render();
@@ -36,11 +46,14 @@ function pick(index) {
 }
 function render() {
  const stop=run.route[run.step];
- el('routeTitle').textContent=stop?.title || (run.flags>=4?'¡De vuelta al refugio!':'Ruta terminada');
- el('routePrompt').textContent=stop?.prompt || 'Llegaste con '+run.flags+' de 6 banderines. '+(run.flags>=4?'La patrulla ha completado el reto.':'El reto era reunir al menos cuatro.');
+ el('routeTitle').textContent=stop?.title || (run.flags>=run.target?'¡De vuelta al refugio!':'Ruta terminada');
+ el('routePrompt').textContent=stop?.prompt || 'Llegaste con '+run.flags+' de '+run.route.length+' banderines. '+(run.flags>=run.target?'La patrulla ha completado el reto.':'El objetivo era reunir '+run.target+'.');
  el('energy').textContent='Energía '+run.energy+'/7';
- el('flags').textContent='Banderines '+run.flags+'/6';
- el('stage').textContent=stop?'Tramo '+(run.step+1)+'/6':'Ruta completa';
+ el('flags').textContent='Banderines '+run.flags+'/'+run.route.length+' · Meta '+run.target;
+ el('stage').textContent=stop?'Tramo '+(run.step+1)+'/'+run.route.length:'Ruta completa';
+ el('routeRecord').textContent='Récord · Corta '+(records[6]||0)+'/6 · Gran ruta '+(records[8]||0)+'/8';
+ el('snack').textContent='Compartir merienda · '+run.snacks;
+ el('snack').disabled=!stop||!run.snacks||run.energy===7||run.rested;
  el('guide').textContent='Pedir ayuda a '+companions[run.companion].name;
  el('guide').disabled=run.helpUsed||!stop;
  el('companion').disabled=run.step>0||run.helpUsed;
@@ -70,7 +83,16 @@ function draw() {
  for(let i=0;i<9;i++) rect(203,63+i,16-i,1,'#ffcc6d');
  scout(rect,145,98,'#9cc17d');scout(rect,165,94,companions[run.companion].color);
 }
-el('restart').onclick=start;
+el('restart').onclick=()=>start();
+el('expedition').onclick=()=>start(true);
+el('snack').onclick=()=>{
+ if(!run.route[run.step]||!run.snacks||run.energy===7||run.rested)return;
+ run.snacks--;
+ run.rested=true;
+ run.energy=Math.min(7,run.energy+3);
+ render();
+ el('feedback').textContent='Compartís la merienda y recuperáis hasta 3 de energía sin saltaros el tramo.';
+};
 el('companion').onclick=()=>{run.companion=1-run.companion;render();};
 el('guide').onclick=()=>{
  const stop=run.route[run.step];

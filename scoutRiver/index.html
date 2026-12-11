@@ -14,7 +14,7 @@
 <body>
 <header><div class="wrap"><h1 class="brand"><span class="brand-icon" aria-hidden="true">◆</span> La patrulla del río</h1><a class="back-button" href="../" aria-label="Volver a ScoutGames">Volver</a></div></header>
 <main class="wrap">
-<p class="intro">Lleva la caja a la casilla dorada y ayuda a toda la patrulla a cruzar a la orilla derecha. Selecciona un scout y muévelo una casilla por turno.</p>
+<p class="intro">Lleva la caja a la casilla dorada y ayuda a toda la patrulla a cruzar a la orilla de la casilla dorada. Selecciona un scout y muévelo una casilla por turno.</p>
 <div class="board"><section class="panel">
 <canvas id="scene" width="252" height="168" aria-label="Tablero con el río, la caja y los tres scouts"></canvas>
 <div class="pad"><h2 id="levelTitle" tabindex="-1"></h2><div class="markers"><span id="levelCount"></span><span id="turns"></span><span id="bridge"></span></div>
@@ -23,7 +23,7 @@
 <p id="selected" role="status"></p><p class="muted">Alma cruza por las piedras. Leo activa la polea amarilla para abrir el puente. Vera empuja la caja hacia una casilla libre.</p>
 <div id="keyboard"><div id="directions" class="controls" aria-label="Mover scout"><button aria-label="Arriba">↑</button><button aria-label="Izquierda">←</button><button aria-label="Abajo">↓</button><button aria-label="Derecha">→</button></div></div>
 <p class="muted">También puedes usar las flechas del teclado con un botón de dirección enfocado.</p>
-<div class="actions"><button id="undo">Deshacer</button><button id="restart">Reiniciar tablero</button><button id="next" class="primary" hidden></button></div></aside></div>
+<h3>Elegir tablero</h3><div id="levels" class="actions"></div><p id="riverRecord" class="muted"></p><div class="actions"><button id="undo">Deshacer</button><button id="restart">Reiniciar tablero</button><button id="next" class="primary" hidden></button></div></aside></div>
 </main>
 </body>
 </html>

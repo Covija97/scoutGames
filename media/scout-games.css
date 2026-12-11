@@ -28,6 +28,8 @@ canvas{display:block;width:100%;height:auto;image-rendering:pixelated;background
 .controls button:first-child{grid-column:2}.controls button:nth-child(2){grid-column:1}
 .memory{padding:13px;border:1px solid var(--line);font:700 clamp(18px,4vw,27px) var(--mono);letter-spacing:.07em;color:var(--amber);overflow-wrap:anywhere}
 #quizChoices button{flex:1 1 43%}
+.branch-pick{display:block}
+.branch-pick select{width:100%;margin:4px 0 8px}
 @media(max-width:750px){.board{grid-template-columns:1fr}}
 @media(max-width:600px){
  .wrap{width:calc(100% - 24px)}
