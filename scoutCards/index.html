@@ -37,7 +37,10 @@
  </div>
  <div id="rival" class="seat" hidden><div id="rivalCards" class="rival-hand" aria-hidden="true"></div><strong id="rivalName"></strong><div id="rivalScore" class="resource-bars" aria-label="Recursos de la otra patrulla"></div><p id="rivalMove" class="muted"></p></div>
  <div class="table-center">
-  <div class="forecast"><h3 id="weatherTitle"></h3><p id="weatherText"></p><p id="ward" class="gold" hidden>Imprevisto cubierto este turno.</p></div>
+  <div class="forecast" id="forecast">
+   <canvas id="weatherArt" width="48" height="40" aria-hidden="true"></canvas>
+   <div><p id="weatherState" class="forecast-state"></p><h3 id="weatherTitle"></h3><p id="weatherText"></p></div>
+  </div>
 
  </div>
  <div class="seat player">

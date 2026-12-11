@@ -34,6 +34,15 @@ const weather={
  delay:{name:'El autobús se retrasa',stat:'mood',loss:1},
  clear:{name:'Una tarde tranquila',loss:0}
 };
+const weatherArt={
+ rain:{sky:'#324d60',sprite:['....ccc.....','...ccccc....','..cccccccc..','.cccccccccc.','.ssssssssss.','...b..b.....','..b..b..b...','....b..b....','..b......b..']},
+ wind:{sky:'#375951',sprite:['.......cc...','..ccccc..c..','........cc..','.ccccccc....','........ccc.','...cccc...c.','......ccc...','..g.........','.ggg....g...']},
+ cold:{sky:'#364f67',sprite:['...c....s...','..ccc.s.s.s.','...c...sss..','..csc.s.s.s.','.csssc..s...','.csssc......','..ccc...s...','.......sss..','........s...']},
+ fog:{sky:'#465558',sprite:['......c.....','...c..cc....','...c.cccc...','..cccccccc..','.cccccccccc.','..ssssssss..','ssssssssssss','.ssssssss...','....ssssssss']},
+ delay:{sky:'#49504a',sprite:['....yyyy....','...yyyyyy...','...byybyy...','...yyyyyy...','...bbbbbb...','......ssss..','.....s.cc.s.','.....s..c.s.','......ssss..']},
+ clear:{sky:'#456956',sprite:['.....y......','..y..y..y...','....yyy.....','.y.yyyyy.y..','...yyyyy....','....yyy.....','..y..y..y...','.....y......','............']}
+};
+const weatherPalette={c:'#b8ccd2',s:'#e5eee0',b:'#90c6eb',g:'#c5dea0',y:'#ffcb72'};
 const camps=[
  {name:'Pinar de primavera',turns:7,goal:{plans:6,gear:6,mood:6},forecast:['clear','rain','delay','wind','rain','clear','clear']},
  {name:'Refugio de Navidad',turns:8,goal:{plans:7,gear:7,mood:7},forecast:['cold','clear','fog','cold','wind','delay','clear','clear']},
@@ -202,6 +211,18 @@ function resourceBar(stat,value,target){
  item.append(label,amount,fill);
  return item;
 }
+function renderWeather(run,event){
+ const type=run.forecast[run.turn-1],art=weatherArt[type],rect=painter(el('weatherArt'));
+ rect(0,0,48,40,art.sky);
+ art.sprite.forEach((row,y)=>[...row].forEach((pixel,x)=>{
+  if(weatherPalette[pixel])rect(6+x*3,6+y*3,3,3,weatherPalette[pixel]);
+ }));
+ el('forecast').dataset.state=run.covered?'covered':event.loss?'risk':'clear';
+ el('weatherState').textContent=run.covered?'🛡️ Imprevisto cubierto':event.loss?'⚠️ Imprevisto del turno':'☀️ Sin imprevistos';
+ el('weatherTitle').textContent=event.name;
+ el('weatherText').textContent=run.covered?'La carta jugada evita la pérdida de este turno.':event.loss?
+  symbols[event.stat]+' Pierdes '+event.loss+' de '+labels[event.stat].toLowerCase()+' al terminar el turno.':'Tus recursos se mantienen al terminar el turno.';
+}
 function show(message=''){
  const run=current(),camp=camps[run.camp],event=activeWeather(run);
  const duel=match.mode==='duel', hasRival=match.mode!=='solo';
@@ -218,9 +239,7 @@ function show(message=''){
  el('goalStatus').textContent=missing.length?'Te falta: '+missing.join(' · ')+'.':'Metas alcanzadas. Conserva los recursos al resolver el imprevisto.';
  const turnsLeft=camp.turns-run.turn+1;
  el('goalDeadline').textContent=finished?'Partida terminada.':turnsLeft===1?'Último turno.':'Quedan '+turnsLeft+' turnos, contando este.';
- el('weatherTitle').textContent=event.name;
- el('weatherText').textContent=event.loss?'Al terminar el turno · −'+event.loss+' '+labels[event.stat].toLowerCase()+'.':'No se pierde ningún recurso este turno.';
- el('ward').hidden=!run.covered;
+ renderWeather(run,event);
  el('rival').hidden=!hasRival;
  if(hasRival){
   const rival=match.runs[1-match.active];

@@ -15,9 +15,14 @@
 .seat{border-bottom:1px solid #597258;text-align:center}
 .seat p{margin:4px auto;max-width:37ch}
 .table-center{padding-block:15px}
-.forecast{padding:10px 12px;border:1px solid #597258;border-left:3px solid var(--amber);background:#192d24}
+.forecast{display:grid;grid-template-columns:84px minmax(0,1fr);align-items:center;gap:12px;padding:10px 12px;border:1px solid #597258;border-left:3px solid #e8ad66;background:#192d24}
+.forecast[data-state="clear"],.forecast[data-state="covered"]{border-left-color:#a6cf8a}
+.forecast canvas{width:100%;border:1px solid #597258;border-radius:4px}
+.forecast .forecast-state{margin:0 0 4px;color:#ffcf80;font:700 12px var(--mono)}
+.forecast[data-state="clear"] .forecast-state,.forecast[data-state="covered"] .forecast-state{color:#c6dfa7}
+.forecast h3{margin:0;font-size:clamp(15px,3vw,19px)}
 .forecast p:last-child{margin-bottom:0}
-.piles{display:grid;justify-items:center;align-content:center;gap:12px}
+.piles{display:grid;justify-self:end;justify-items:center;align-content:center;gap:12px}
 button.deck,.discard{display:grid;justify-items:center;gap:7px;min-width:80px;text-align:center;color:var(--text);font:700 12px var(--mono)}
 button.deck{padding:6px;border-color:#78906c;background:#223a2d}
 button.deck:disabled{opacity:1}
@@ -89,9 +94,9 @@ button.card[aria-disabled=true]{opacity:.66;cursor:default}
 @keyframes deal{
  from{opacity:0;transform:translate(var(--from-x),var(--from-y)) rotate(10deg) scale(.5)}
 }
-.played-area{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,170px) auto;gap:14px;padding:14px 12px;background:var(--felt);border-inline:1px solid #597258;border-top:1px dashed #829474}
+.played-area{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,170px) minmax(0,1fr);gap:14px;padding:14px 12px;background:var(--felt);border-inline:1px solid #597258;border-top:1px dashed #829474}
 .played-area h3{font-size:14px}
-.camp-goals .resource-bars{grid-template-columns:repeat(2,minmax(0,1fr));margin:9px 0}
+.camp-goals .resource-bars{grid-template-columns:1fr;margin:9px 0}
 .camp-goals p{font-size:13px}
 .last-play{display:grid;gap:8px;align-content:start;justify-items:center;text-align:center}
 .played-card{width:100%;min-height:222px;border-radius:4px;outline:1px dashed #c3ae80;outline-offset:3px}
@@ -108,8 +113,9 @@ summary{cursor:pointer;font-weight:700}
  button.deck,.discard{min-width:52px;font-size:10px}
  .piles .card-back,.discard>span{width:32px;height:44px;font-size:16px}
  .resource-bars{grid-template-columns:repeat(2,minmax(0,1fr))}
- .played-area{grid-template-columns:minmax(0,1fr) minmax(0,112px) 57px;gap:7px;padding-inline:8px}
- .camp-goals .resource-bars{grid-template-columns:1fr}
+ .played-area{grid-template-columns:minmax(0,1fr) minmax(0,112px) minmax(0,1fr);gap:7px;padding-inline:8px}
+ .resource-bar{padding-inline:4px;font-size:11px}
+ .forecast{grid-template-columns:60px minmax(0,1fr);gap:8px;padding:8px}
  .played-card .card{padding:9px}
  .hand{overflow-x:auto;justify-content:flex-start;padding-inline:12px}
  .hand .card{flex:0 0 116px}
