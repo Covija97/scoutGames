@@ -17,17 +17,36 @@ globalThis.FestivalSky=(()=>{
  }
  function draw(canvas,points,frame=0){
   const rect=painter(canvas);
-  rect(0,0,160,110,skyColor(points));
-  const ground=58+points*9;
-  if(ground<135){
-   rect(0,ground,160,55,'#678755');
-   for(let i=0;i<75;i++)rect((i*37)%160,ground+3+(i*19)%48,3,1,i%2?'#83a063':'#52764d');
-   [12,35,131,150].forEach((x,i)=>tree(rect,x,ground+14+i%2*8));
-   for(let row=0;row<20;row++)rect(75-row,ground-9+row,row*2+1,1,'#e0ad6d');
-   rect(71,ground+4,8,7,'#645040');
-   rect(75,ground+43,21,3,'#574535');rect(82,ground+35,7,9,'#ed954e');
+  for(let y=0;y<110;y+=5)rect(0,y,160,5,skyColor(Math.max(0,points-(y/110)*1.5)));
+  const ground=Math.round(65+points*9);
+  if(ground<140){
+   for(let x=0;x<160;x++){
+    const distant=Math.round(ground-20-Math.sin(x/22)*8-Math.sin(x/13)*5);
+    const near=Math.round(ground-9-Math.cos(x/31)*7);
+    rect(x,distant,1,ground-distant,'#618a7c');
+    rect(x,near,1,ground-near,'#577c61');
+   }
+   rect(0,ground,160,55,'#78945d');
+   [8,19,29,47,105,117,127,148,158].forEach((x,i)=>tree(rect,x,ground+3+i%3*3,'#486f55'));
+   for(let i=0;i<110;i++){
+    const x=(i*37)%160,y=ground+3+(i*19)%48;
+    rect(x,y,2+i%4,1,i%4===0?'#99ad71':'#6b8955');
+   }
+   for(let y=0;y<42;y++){
+    const x=Math.round(119+Math.sin(y/13)*8-y*.52),width=3+Math.floor(y/5);
+    rect(x,ground+y,width+2,1,'#789781');
+    rect(x+1,ground+y,width,1,y%4?'#5e8e94':'#87b6b1');
+   }
+   [6,29,140,154].forEach((x,i)=>tree(rect,x,ground+22+i%2*4,'#385d4c'));
+   for(const [x,y,tint] of [[11,32,'#d7c58c'],[24,35,'#c4c8a9'],[34,25,'#d9b8a2'],[47,41,'#d4c284'],[140,28,'#d7c58c'],[149,37,'#d9b8a2']]){
+    rect(x,ground+y+2,1,3,'#52714d');rect(x-1,ground+y,3,2,tint);
+   }
   }
-  if(points<19)rect(114,12+points*2,16,15,points>11?'#f0d7b6':'#f5d399');
+  if(points<19){
+   const y=Math.round(12+points*2),sun=points>11?'#f0d7b6':'#f5d399';
+   rect(114,y,16,15,sun);rect(117,y-3,10,3,sun);rect(117,y+15,10,3,sun);
+  }
+  if(points<3){clouds(rect,22,18+(frame%34),36);clouds(rect,34,72+(frame%18),27);}
   if(points>=3&&points<18){
    clouds(rect,32+(points-3)*6,12+(frame%34),49);
    clouds(rect,18+(points-6)*4,77+(frame%39),39);

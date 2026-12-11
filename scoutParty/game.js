@@ -7,7 +7,7 @@ const members=new Map();
 const {colors,paint}=FestivalCharacters;
 const podium=FestivalPodium;
 let role='',code='',guestHost='',nickname='',run=null,state=null,waiting=false,nextId=1,notice='';
-let hostTimer=0,scheduled='',rouletteTimer=0,spinRound=0;
+let hostTimer=0,scheduled='',rouletteTimer=0,spinRound=0,wheelStep=0;
 for(let rounds=3;rounds<=12;rounds++){
  const option=document.createElement('option');option.value=String(rounds);option.textContent=String(rounds);
  el('roundTotal').append(option);
@@ -58,24 +58,33 @@ function piece(index,kind){
  token.style.setProperty('--pawn',colors[index]);return token;
 }
 function roulette(){
- const list=el('roulette'), phase=state?.phase;
- list.hidden=!['roulette','ready'].includes(phase);
- if(list.hidden){clearInterval(rouletteTimer);spinRound=0;return;}
+ const list=el('roulette'),wheel=el('rouletteWheel'),phase=state?.phase;
+ wheel.hidden=!['roulette','ready'].includes(phase);
+ if(wheel.hidden){clearInterval(rouletteTimer);spinRound=0;return;}
+ function pointAt(index){
+  wheelStep=index;
+  wheel.style.setProperty('--wheel-angle',(index*90-45)+'deg');
+  Array.from(list.children).forEach((item,i)=>item.classList.toggle('highlight',i===index%4));
+ }
  if(phase!=='roulette'||spinRound!==state.round){
   clearInterval(rouletteTimer);
   list.replaceChildren(...state.candidates.map(key=>{
    const card=document.createElement('li'),game=FestivalArcade.games[key];
-   card.append(FestivalArt.preview(game),game.title);
-   if(key===state.challenge?.kind)card.classList.add('highlight','chosen');
+   const content=document.createElement('div'),label=document.createElement('strong');
+   label.textContent=game.title;content.append(FestivalArt.preview(game),label);card.append(content);
+   if(key===state.challenge?.kind){card.classList.add('chosen');card.setAttribute('aria-current','true');}
    return card;
   }));
  }
+ if(phase==='ready'){
+  const index=state.candidates.indexOf(state.challenge.kind);
+  if(index>=0)pointAt(wheelStep+(index-wheelStep%4+4)%4);
+ }
  if(phase==='roulette'&&spinRound!==state.round){
   spinRound=state.round;
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   let index=0;
-  const tick=()=>Array.from(list.children).forEach((item,i)=>item.classList.toggle('highlight',i===index%list.children.length));
-  tick();rouletteTimer=setInterval(()=>{index++;tick();},135);
+  pointAt(index);
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)rouletteTimer=setInterval(()=>pointAt(++index),135);
  }
 }
 function renderCatalog(){

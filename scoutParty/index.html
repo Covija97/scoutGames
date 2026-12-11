@@ -7,19 +7,19 @@
 <link rel="icon" href="../media/favicon.png">
 <link rel="stylesheet" href="../media/scout-theme.css">
 <link rel="stylesheet" href="../media/scout-games.css">
-<link rel="stylesheet" href="party.css?v=parrafos">
+<link rel="stylesheet" href="party.css?v=ruleta-circular">
 <title>Festival de patrullas · ScoutGames</title>
 <script src="../media/scout-games.js" defer></script>
 <script src="../media/scout-rooms.js" defer></script>
 <script src="catalog.js" defer></script>
 <script src="characters.js?v=final-fiesta" defer></script>
 <script src="podium.js?v=final-fiesta" defer></script>
-<script src="sky.js" defer></script>
+<script src="sky.js?v=bosque-ilustrado" defer></script>
 <script src="art.js?v=festival-cielo" defer></script>
 <script src="arcade.js?v=carrera" defer></script>
 <script src="rules.js?v=catalogo" defer></script>
 <script src="arcade-view.js?v=carrera" defer></script>
-<script src="game.js?v=parrafos" defer></script>
+<script src="game.js?v=ruleta-circular" defer></script>
 </head>
 <body>
 <header><div class="wrap"><h1 class="brand"><span class="brand-icon" aria-hidden="true">◆</span> Festival de patrullas</h1><a class="back-button" href="../">Volver a ScoutGames</a></div></header>
@@ -46,7 +46,10 @@
   <div class="pad">
    <div class="split"><h2 id="phase">Torneo</h2><strong id="round" class="gold"></strong></div>
    <div id="matchup" class="matchup" hidden></div>
-   <ul id="roulette" class="roulette" aria-label="Minijuegos del sorteo" hidden></ul>
+   <div id="rouletteWheel" class="roulette-wheel" hidden>
+    <ul id="roulette" class="roulette" aria-label="Minijuegos del sorteo"></ul>
+    <span class="roulette-pointer" aria-hidden="true"></span>
+   </div>
    <div id="challenge" hidden>
     <h3 id="challengeTitle"></h3>
     <p id="challengeHint"></p>
