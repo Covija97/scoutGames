@@ -29,6 +29,7 @@ const neighbors=tileKind.map((kind,index)=>{
 });
 const phases=['roll','move','question','feedback','finished'];
 let state=read('trail-quiz-v1',null);
+let rolling=false;
 if(!valid(state))state=null;
 
 function valid(value){
@@ -116,6 +117,23 @@ function drawTerrain(){
  }
  [[90,110],[111,120],[204,104],[220,118],[92,216],[112,222],[204,215],[222,209],[12,87],[287,269],[20,293],[283,28]].forEach(([x,y])=>tree(rect,x,y));
 }
+function makePawn(team,marker){
+ const token=document.createElement('span'), number=document.createElement('b');
+ token.className='pawn'+(marker?' board-pawn':'');
+ token.style.setProperty('--team',teams[team].color);
+ number.textContent=String(team+1);token.append(number);
+ return token;
+}
+const diceFaces=[[4],[0,8],[0,4,8]];
+const pips=Array.from({length:9},()=>{
+ const pip=document.createElement('span');pip.setAttribute('aria-hidden','true');
+ el('die').append(pip);return pip;
+});
+function showDie(face){
+ el('die').hidden=!face;
+ el('die').setAttribute('aria-label',rolling?'Dado rodando':'Dado: '+face);
+ pips.forEach((pip,index)=>pip.classList.toggle('pip',Boolean(diceFaces[face-1]?.includes(index))));
+}
 function updateBoard(){
  const player=state?.players[state.active], selected=player?.position;
  const reachable=state?.phase==='move'?targets(selected,state.die):new Set();
@@ -130,19 +148,18 @@ function updateBoard(){
   state?.players.forEach((crew,team)=>{
    if(crew.position===index){
     present.push(teams[team].name);
-    const token=document.createElement('span');token.className='pawn';token.textContent=String(team+1);
-    token.style.setProperty('--team',teams[team].color);pieceList.append(token);
+    pieceList.append(makePawn(team,true));
    }
   });
   const row=Math.floor(index/5)+1,col=index%5+1;
+  button.classList.toggle('occupied',present.length>0);
   button.setAttribute('aria-label',tile.name+', fila '+row+', columna '+col+(present.length?' · '+present.join(', '):''));
   button.replaceChildren(icon,pieceList);
  });
 }
 function showTeams(){
  el('players').replaceChildren(...(state?.players||[]).map((player,index)=>{
-  const li=document.createElement('li'),token=document.createElement('span'),badges=document.createElement('span');
-  token.className='crew-token';token.textContent=String(index+1);token.style.setProperty('--team',teams[index].color);
+  const li=document.createElement('li'),token=makePawn(index,false),badges=document.createElement('span');
   badges.className='badge-list';
   for(const category of categories){
    const badge=document.createElement('span'), earned=player.badges.includes(category.id);
@@ -177,13 +194,11 @@ function show(){
  updateBoard();showTeams();
  const phase=state?.phase, question=state?.question;
  el('roll').hidden=phase!=='roll';el('continue').hidden=phase!=='feedback';
- el('quiz').hidden=!question;el('die').hidden=!state?.die;
+ el('quiz').hidden=!question;showDie(state?.die);
  el('start').textContent=state?'Nueva partida':'Empezar partida';
  if(!state){el('status').textContent='Elige cuántas personas vais a jugar.';return;}
  const name='Patrulla '+teams[state.active].name;
  el('turnTitle').textContent=phase==='finished'?name+' gana':name+' · turno '+state.round;
- el('die').textContent=['','⚀','⚁','⚂'][state.die];
- el('die').setAttribute('aria-label','Dado: '+state.die);
  if(question)showQuestion();
  const result=state.result, badges=state.players[state.active].badges.length;
  el('status').textContent=({
@@ -197,12 +212,26 @@ function show(){
 }
 el('setup').onsubmit=event=>{
  event.preventDefault();
+ if(rolling)return;
  if(state&&state.phase!=='finished'&&(state.die||state.round>1)&&!confirm('¿Abandonar esta partida para empezar otra?'))return;
  state=start(Number(el('count').value));show();el('roll').focus();
 };
-el('roll').onclick=()=>{
- if(!roll(state))return;
- show();tileButtons.find(button=>button&&!button.disabled)?.focus();
+el('roll').onclick=async()=>{
+ if(rolling||state?.phase!=='roll')return;
+ rolling=true;el('roll').disabled=true;el('start').disabled=true;
+ el('status').textContent='El dado está rodando…';
+ const die=el('die');
+ showDie(1);
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  let face=1;
+  die.classList.add('rolling');
+  const cycle=setInterval(()=>{face=face%3+1;showDie(face);},90);
+  await new Promise(resolve=>setTimeout(resolve,560));
+  clearInterval(cycle);die.classList.remove('rolling');
+ }
+ rolling=false;el('roll').disabled=false;el('start').disabled=false;
+ roll(state);show();
+ tileButtons.find(button=>button&&!button.disabled)?.focus();
 };
 el('continue').onclick=()=>{if(advance(state)){show();el('roll').focus();}};
 if(state)el('count').value=String(state.players.length);

@@ -7,12 +7,38 @@ button.tile:disabled{opacity:1}
 button.tile.reachable{outline:2px solid #fff3cc;outline-offset:3px;box-shadow:0 0 0 6px #f6bf7377,0 4px #2b4233}
 button.tile.reachable:hover,.tile:focus-visible{background:#ffdf91}
 .tile.current{border-color:#fff1b7}
-.pawns{position:absolute;bottom:-6px;right:-5px;display:grid;max-width:75%;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px}
-.pawn,.crew-token{display:grid;place-items:center;min-width:16px;min-height:16px;padding:0 2px;background:var(--team);color:#18221a;border:1px solid #293325;border-radius:2px;font:800 11px var(--mono)}
+.tile.occupied>span:first-child{position:absolute;top:3%;left:10%}
+.pawns{position:absolute;right:-5px;bottom:-6px;display:grid;grid-template-columns:repeat(2,auto);gap:1px;z-index:1}
+.pawns:empty{display:none}
+.pawn{
+ --pawn-size:24px;
+ display:grid;place-items:end center;width:var(--pawn-size);height:var(--pawn-size);
+ flex:none;padding-bottom:2px;color:#162419;
+ background:#22302a;
+ clip-path:polygon(30% 0,70% 0,70% 12%,82% 12%,82% 47%,72% 47%,72% 61%,90% 61%,90% 76%,100% 76%,100% 100%,0 100%,0 76%,10% 76%,10% 61%,28% 61%,28% 47%,18% 47%,18% 12%,30% 12%)
+}
+.pawn::before{content:"";grid-area:1/1;align-self:stretch;justify-self:stretch;margin:2px;background:var(--team);clip-path:inherit}
+.pawn b{grid-area:1/1;z-index:1;font:900 11px/1 var(--mono);position:relative}
+.board-pawn{--pawn-size:clamp(17px,3.8vw,25px)}
+.tile.current .pawn{filter:brightness(1.11)}
 .legend{display:flex;gap:8px 13px;flex-wrap:wrap;padding:9px 12px;border-top:1px solid var(--line);font-size:13px}
 .legend span{display:inline-flex;align-items:center;gap:5px}
 .legend b{width:17px;height:7px;background:var(--tile);border-radius:1px}
-.die{width:43px;min-height:43px;display:grid;place-items:center;background:#f2deb8;color:#352c1c;border-radius:4px;border:2px solid #957553;font-size:26px;line-height:1}
+.die{
+ width:48px;height:48px;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:7px;gap:3px;
+ background:#f2deb8;color:#352c1c;border-radius:7px;border:2px solid #957553;box-shadow:0 4px #69523a;
+}
+.die span{border-radius:50%;aspect-ratio:1;align-self:center;}
+.die .pip{background:#392e22}
+.die.rolling{animation:dice-roll .56s ease-out}
+@keyframes dice-roll{
+ 0%{transform:translate(-9px,0) rotate(-35deg)}
+ 22%{transform:translate(5px,-12px) rotate(65deg)}
+ 46%{transform:translate(-3px,1px) rotate(190deg)}
+ 68%{transform:translate(4px,-6px) rotate(290deg)}
+ 87%{transform:translate(-1px,0) rotate(372deg)}
+ 100%{transform:translate(0,0) rotate(360deg)}
+}
 #answers{display:grid}
 #answers button{text-align:left;justify-content:flex-start}
 #answers .correct{background:#a9d492;color:#152619;opacity:1;border-color:#a9d492}
@@ -26,4 +52,4 @@ button.tile.reachable:hover,.tile:focus-visible{background:#ffdf91}
 details{margin-top:14px;padding-top:10px;border-top:1px solid var(--line)}
 summary{cursor:pointer;font-weight:700}
 @media(min-width:751px){.turn-panel{position:sticky;top:10px}}
-@media(max-width:440px){button.tile{border-width:1px}.pawn{min-width:13px;min-height:13px;font-size:9px}}
+@media(max-width:440px){button.tile{border-width:1px}.board-pawn b{font-size:9px}}
