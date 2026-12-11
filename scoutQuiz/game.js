@@ -1,0 +1,165 @@
+'use strict';
+const {el,shuffle,read,write}=ScoutGame;
+const rules=ScoutQuiz;
+const letters=['A','B','C','D'];
+const questionHeading=el('question'),answers=el('options'),feedback=el('feedback');
+const welcome='¡Bienvenido al claro! Tengo diez preguntas para ti. ¿Te atreves a ir a por el millón?';
+const descriptions={
+ eliminate:'Retira dos respuestas falsas',
+ hint:'Pídele una pista a Tejo',
+ swap:'Cambia de reto sin bajar de nivel'
+};
+let run=null,record=read('gran-reto-record',0);
+let mood='alegria';
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const amount=new Intl.NumberFormat('es-ES',{useGrouping:'always'});
+function number(value){return amount.format(value);}
+function coins(value){return number(value)+(value===1?' moneda':' monedas');}
+function say(message,expression='neutral',spoken=message,phase='quiz'){
+ el('presenterLine').textContent=message;
+ mood=expression;
+ FestivalVoice.announce(spoken,expression,phase,run?.step);
+}
+function ask(message='Elige una respuesta y confírmala cuando estés seguro.'){
+ const {prompt,options}=run.question;
+ const possible=options.flatMap((text,index)=>run.removed.includes(index)?[]:[letters[index]+'. '+text+'.']);
+ say(message,'neutral',[message,prompt,...possible].join(' '),'question');
+}
+function renderLadder(){
+ el('earned').textContent=number(run?.phase==='end'?run.payout:run?.earned??0);
+ el('secured').textContent=number(run?.secured??0);
+ el('record').textContent=number(record);
+ el('ladder').replaceChildren(...Array.from(rules.prizes).reverse().map((prize,index)=>{
+  const rank=rules.prizes.length-index-1;
+  const row=document.createElement('li'),step=document.createElement('span'),reward=document.createElement('strong');
+  const label=document.createElement('span');
+  step.textContent=String(rank+1);reward.textContent=number(prize);
+  label.className='checkpoint';label.textContent=rules.refuges.includes(rank)?'◆ Refugio':'';
+  row.dataset.cleared=String(rank<(run?.correct??0));
+  if(run?.step===rank&&run.phase!=='end')row.setAttribute('aria-current','step');
+  row.append(step,reward,label);return row;
+ }));
+}
+function render(){
+ renderLadder();
+ const phase=run?.phase??'welcome';
+ const isEnd=phase==='end',showQuestion=Boolean(run)&&run.outcome!=='retired';
+ const revealed=phase==='correct'||isEnd;
+ const answering=phase==='answer';
+ const shownPrize=isEnd?run.payout:rules.prizes[run?.step??rules.prizes.length-1];
+ el('prizeLabel').textContent=isEnd?'Premio final':run?'En juego':'Gran premio';
+ el('stagePrize').textContent=number(shownPrize);
+ el('category').textContent=isEnd?'Fin del concurso':run?.question.category||'Concurso individual';
+ const count=rules.prizes.length;
+ el('round').textContent=run?(isEnd?run.correct+' de '+count+' aciertos':'Pregunta '+(run.step+1)+' de '+count):'';
+ el('instructions').hidden=Boolean(run);
+ el('start').hidden=Boolean(run)&&!isEnd;
+ el('start').textContent=isEnd?'Volver a jugar':'Empezar concurso';
+ el('confirm').hidden=!answering&&phase!=='locked';
+ el('confirm').disabled=!answering||run.selected===null;
+ el('confirm').textContent=phase==='locked'?'Comprobando…':'Confirmar respuesta';
+ el('next').hidden=phase!=='correct';
+ el('retire').hidden=!answering||run.earned===0;
+ el('retirePrompt').hidden=phase!=='retire';
+ el('lifelines').hidden=!answering;
+ answers.hidden=!showQuestion;
+ feedback.hidden=true;
+ if(!run)return;
+ questionHeading.textContent=run.outcome==='retired'?'Te plantas con '+coins(run.payout):run.question.prompt;
+ if(phase==='retire')el('retireDetails').textContent='Puedes llevarte '+coins(run.earned)+'. Si sigues y fallas, te quedas con '+coins(run.secured)+'.';
+ const {options,correct,clue,explanation}=run.question;
+ Array.from(answers.children).forEach((button,index)=>{
+  button.lastElementChild.textContent=options[index];
+  button.disabled=!answering||run.removed.includes(index);
+  button.setAttribute('aria-pressed',String(run.selected===index));
+  delete button.dataset.result;
+  if(revealed&&index===correct)button.dataset.result='correct';
+  else if(revealed&&run.selected===index)button.dataset.result='wrong';
+  else if(run.removed.includes(index))button.dataset.result='removed';
+ });
+ for(const key of rules.lifelines){
+  const button=el(key);
+  button.disabled=!answering||run.used.has(key);
+  button.lastElementChild.textContent=run.used.has(key)?'Usado':descriptions[key];
+ }
+ if(revealed&&showQuestion){
+  const verdict=run.outcome==='lost'?'La respuesta correcta era '+options[correct]+'.':'¡Respuesta correcta!';
+  const payout=isEnd?' Premio final: '+coins(run.payout)+'.':'';
+  feedback.textContent=verdict+' '+explanation+payout;
+  feedback.hidden=false;
+ }else if(answering&&run.showHint){
+  feedback.textContent='Pista de Tejo. '+clue;
+  feedback.hidden=false;
+ }
+ ScoutQuizScene.draw(el('scene'),Math.floor(run.correct/3));
+}
+function start(){
+ FestivalVoice.activate();
+ run=rules.start(shuffle);
+ render();ask('Primera pregunta. ¡Arrancamos!');
+ questionHeading.focus({preventScroll:true});
+}
+function finish(){
+ if(run.payout>record){
+  record=run.payout;write('gran-reto-record',record);
+ }
+ const endings={
+  won:'¡Diez de diez! Te llevas el millón de monedas.',
+  retired:'Te plantas y te llevas '+coins(run.payout)+'. ¡Buen concurso!',
+  lost:run.payout?'Esta vez no era. Conservas '+coins(run.payout)+' del último refugio.':
+   'Esta vez no era. ¿Te apetece probar otra ruta?'
+ };
+ render();
+ say(endings[run.outcome],run.outcome==='lost'?'intriga':'alegria',endings[run.outcome]
+  +(run.outcome==='lost'?' '+run.question.explanation:''),'end');
+ el('start').focus({preventScroll:true});
+}
+for(const [index,letter] of letters.entries()){
+ const button=document.createElement('button'),badge=document.createElement('span'),label=document.createElement('span');
+ button.type='button';button.className='answer';badge.textContent=letter;
+ button.append(badge,label);
+ button.onclick=()=>{if(rules.select(run,index))render();};
+ answers.append(button);
+}
+el('start').onclick=start;
+el('confirm').onclick=()=>{
+ if(!rules.lock(run))return;
+ const locked=run;
+ render();say('Veamos…','intriga');
+ setTimeout(()=>{
+  if(run!==locked||!rules.reveal(run))return;
+  if(run.phase==='end'){finish();return;}
+  const message=rules.refuges.includes(run.step)?'¡Refugio alcanzado! Ya tienes '+coins(run.secured)+' a salvo.':'¡Correcto! Ya llevas '+coins(run.earned)+'.';
+  render();say(message,'alegria',message+' '+run.question.explanation,'result');
+  el('next').focus({preventScroll:true});
+ },reduced.matches?0:700);
+};
+el('next').onclick=()=>{
+ if(!rules.advance(run))return;
+ render();ask(run.step===rules.prizes.length-1?'¡Última pregunta! Nos jugamos el millón.':undefined);
+ questionHeading.focus({preventScroll:true});
+};
+el('retire').onclick=()=>{
+ if(!rules.askToRetire(run))return;
+ render();el('cancelRetire').focus({preventScroll:true});
+};
+el('cancelRetire').onclick=()=>{
+ if(!rules.retire(run,false))return;
+ render();el('retire').focus({preventScroll:true});
+};
+el('confirmRetire').onclick=()=>{if(rules.retire(run,true))finish();};
+for(const key of rules.lifelines){
+ el(key).onclick=()=>{
+  if(!rules.use(run,key))return;
+  render();
+  if(key==='hint')say('Ahí va una pista. '+run.question.clue,'intriga');
+  else if(key==='swap'){ask('Cambiamos de pregunta.');questionHeading.focus({preventScroll:true});}
+  else ask('He quitado dos respuestas falsas.');
+ };
+}
+function drawTejo(frame=0){
+ FestivalCharacters.paint(el('tejo'),'#f4cb75',{host:true,frame,mood,talking:frame>0&&FestivalVoice.talking()});
+}
+render();say(welcome,'alegria',welcome,'welcome');drawTejo();
+let frame=0;
+setInterval(()=>{if(!document.hidden)drawTejo(reduced.matches?0:++frame);},85);

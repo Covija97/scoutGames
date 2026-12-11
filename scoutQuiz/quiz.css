@@ -1,0 +1,59 @@
+.contest{max-width:1030px}
+.stage{margin-bottom:14px}
+.stage-art{height:clamp(135px,28vw,250px);position:relative;overflow:hidden;background:#21383c}
+.stage-art #scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 65%}
+.stage-art .tejo{position:absolute;bottom:2%;left:clamp(20px,12%,145px);width:clamp(95px,17%,173px);background:transparent}
+.stage-prize{position:absolute;right:clamp(12px,7%,75px);bottom:11%;min-width:clamp(110px,29%,240px);text-align:center;padding:6px 12px;border:2px solid #9a7a48;background:#192d26ef;box-shadow:4px 4px #172521;color:var(--amber)}
+.stage-prize span{display:block;color:#ecd5a8;font-size:clamp(11px,2.4vw,14px)}
+.stage-prize strong{font:900 clamp(22px,6vw,51px)/1.2 var(--mono)}
+.presenter{padding:9px 14px;background:#233a30;border-top:1px solid #597456}
+.presenter-header{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap}
+.presenter-header>strong{color:var(--amber);font-family:var(--mono)}
+.presenter-controls{display:flex;flex-wrap:wrap;gap:6px}
+.presenter-controls select,.presenter-controls button{font-size:.77rem;padding:4px 8px}
+#presenterLine{margin:4px 0}
+#presenterVoiceStatus{margin:4px 0 0;font-size:.85rem}
+.quiz-board{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)}
+.play-area .round-head{margin-bottom:10px;color:var(--muted);font:700 .78rem var(--mono)}
+.round-head p{margin:0}
+#category{color:var(--amber)}
+#question{font-size:clamp(20px,3vw,30px);text-wrap:balance;overflow-wrap:anywhere}
+#instructions{max-width:54ch}
+.options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px}
+.answer{display:flex;align-items:center;gap:10px;min-height:53px;padding:8px 10px;text-align:left;overflow-wrap:anywhere}
+.answer span:first-child{width:26px;height:26px;flex:none;display:grid;place-items:center;background:#14271e;border:1px solid #567059;color:#f8cc85;font:800 14px var(--mono)}
+.answer[aria-pressed=true]{color:var(--amber-text)}
+.answer[data-result]{opacity:1;color:#fff4db;box-shadow:none}
+.answer[data-result=correct]{border-color:#a1c989;background:#385d40}
+.answer[data-result=wrong]{border-color:#d28375;background:#623e36}
+.answer[data-result=removed]{opacity:.5;text-decoration:line-through}
+.answer:disabled:not([data-result]){opacity:.72}
+.feedback{border-left:3px solid var(--amber);padding:7px 10px;background:#223b30}
+.retire-prompt{margin-top:14px;padding:12px;border:1px solid #ad8c57;background:#2c3b2b}
+.retire-prompt h3{font-size:16px}
+.lifelines{margin-top:15px;padding-top:12px;border-top:1px solid var(--line)}
+.lifelines h3{font-size:15px}
+.lifeline-buttons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:7px}
+.lifeline-buttons button{text-align:left;padding:7px 9px;font-size:.82rem}
+.lifeline-buttons span{display:block;color:var(--muted);font-weight:500;line-height:1.28;margin-top:3px}
+.scoreboard h2{font-size:19px}
+.score-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:12px 0}
+.score-summary>div{background:#21392e;padding:5px 3px;text-align:center;min-width:0}
+.score-summary span{display:block;color:var(--muted);font-size:.71rem}
+.score-summary strong{font:800 clamp(10px,1.4vw,14px) var(--mono);color:var(--amber)}
+#ladder{list-style:none;padding:0;margin:0;display:grid;gap:3px}
+#ladder li{min-height:25px;display:grid;grid-template-columns:2.5ch minmax(0,1fr) auto;align-items:center;gap:7px;padding:2px 6px;background:#22372d;color:var(--muted);font:700 .78rem var(--mono)}
+#ladder li[aria-current=step]{background:var(--amber);color:var(--amber-text)}
+#ladder li[data-cleared=true]:not([aria-current]){color:#d8e9be;background:#2c4635}
+#ladder li .checkpoint{font-size:.71rem}
+.ladder-tip{font-size:.75rem;margin-bottom:0}
+@media(max-width:750px){
+ .quiz-board{grid-template-columns:minmax(0,1fr)}
+ .score-summary strong{font-size:.86rem}
+}
+@media(max-width:415px){
+ .answer{align-items:flex-start;font-size:.88rem;min-height:58px}
+ .answer span:first-child{width:22px;height:22px;font-size:12px}
+ .answer{gap:7px;padding:7px}
+ .lifeline-buttons button{font-size:.76rem;padding:6px}
+}

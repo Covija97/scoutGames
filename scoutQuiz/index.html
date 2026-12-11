@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#131f1a">
+<meta name="description" content="Sube hasta el millón de monedas con Tejo en un concurso scout de preguntas y comodines.">
+<title>El Gran Reto Scout · ScoutGames</title>
+<link rel="icon" href="../media/favicon.png">
+<link rel="stylesheet" href="../media/scout-theme.css">
+<link rel="stylesheet" href="../media/scout-games.css">
+<link rel="stylesheet" href="quiz.css">
+<script src="../media/scout-games.js" defer></script>
+<script src="../scoutParty/characters.js?v=voz-de-personaje" defer></script>
+<script src="../scoutParty/character-voice.js?v=2" defer></script>
+<script src="../scoutParty/voice.js?v=avisos-de-sala" defer></script>
+<script src="scene.js" defer></script>
+<script src="questions.js" defer></script>
+<script src="rules.js" defer></script>
+<script src="game.js" defer></script>
+</head>
+<body>
+<header><div class="wrap"><h1 class="brand"><span class="brand-icon" aria-hidden="true">◆</span> El Gran Reto Scout</h1><a class="back-button" href="../">Volver a ScoutGames</a></div></header>
+<main class="wrap contest">
+ <section class="panel stage" aria-label="Escenario del concurso">
+  <div class="stage-art">
+   <canvas id="scene" width="300" height="112" data-quiz-scene aria-hidden="true"></canvas>
+   <canvas id="tejo" class="tejo" width="38" height="44" role="img" aria-label="Tejo con su micrófono"></canvas>
+   <div class="stage-prize"><span id="prizeLabel">Gran premio</span><strong id="stagePrize">1.000.000</strong><span>monedas</span></div>
+  </div>
+  <div class="presenter">
+   <div class="presenter-header"><strong>Tejo · Presentador</strong>
+    <div class="presenter-controls">
+     <select id="presenterVoiceStyle" aria-label="Estilo de voz de Tejo" hidden>
+      <option value="personaje">Voz de personaje</option>
+      <option value="castellano">Voz en castellano</option>
+     </select>
+     <button id="presenterVoice" type="button" aria-label="Voz del presentador" aria-pressed="false" hidden>Activar voz</button>
+     <button id="presenterReplay" type="button" aria-label="Repetir el diálogo de Tejo" hidden>Repetir</button>
+    </div>
+   </div>
+   <audio id="presenterAudio" preload="none" hidden></audio>
+   <p id="presenterLine">¡Bienvenido al claro! Tengo diez preguntas para ti. ¿Te atreves a ir a por el millón?</p>
+   <p id="presenterVoiceStatus" class="muted" role="status" hidden></p>
+  </div>
+ </section>
+ <div class="board quiz-board">
+  <section class="panel pad play-area" aria-labelledby="question">
+   <div class="split round-head"><p id="category">Concurso individual</p><p id="round"></p></div>
+   <h2 id="question" tabindex="-1">Diez preguntas, un millón de monedas</h2>
+   <p id="instructions" class="muted">Confirma una de las cuatro respuestas para subir un peldaño. Puedes usar tres comodines y plantarte para conservar todo lo ganado.</p>
+   <div id="options" class="options" role="group" aria-labelledby="question" hidden></div>
+   <p id="feedback" class="feedback" role="status" hidden></p>
+   <div id="retirePrompt" class="retire-prompt" hidden>
+    <h3>¿Te plantas aquí?</h3>
+    <p id="retireDetails"></p>
+    <div class="actions"><button id="cancelRetire" type="button">Seguir jugando</button><button id="confirmRetire" type="button" class="primary">Quedarme las monedas</button></div>
+   </div>
+   <div class="actions game-actions">
+    <button id="start" type="button" class="primary">Empezar concurso</button>
+    <button id="confirm" type="button" class="primary" hidden disabled>Confirmar respuesta</button>
+    <button id="retire" type="button" hidden>Plantarme</button>
+    <button id="next" type="button" class="primary" hidden>Siguiente pregunta</button>
+   </div>
+   <section id="lifelines" class="lifelines" aria-label="Comodines" hidden>
+    <h3>Comodines</h3>
+    <div class="lifeline-buttons">
+     <button id="eliminate" type="button"><strong>Descartar dos</strong><span>Retira dos respuestas falsas</span></button>
+     <button id="hint" type="button"><strong>Seguir el rastro</strong><span>Pídele una pista a Tejo</span></button>
+     <button id="swap" type="button"><strong>Cambiar pregunta</strong><span>Cambia de reto sin bajar de nivel</span></button>
+    </div>
+   </section>
+  </section>
+  <aside class="panel pad scoreboard" aria-labelledby="ladderTitle">
+   <h2 id="ladderTitle">Escalera de premios</h2>
+   <div class="score-summary">
+    <div><span>Ganadas</span><strong id="earned">0</strong></div>
+    <div><span>A salvo</span><strong id="secured">0</strong></div>
+    <div><span>Récord</span><strong id="record">0</strong></div>
+   </div>
+   <ol id="ladder"></ol>
+   <p class="muted ladder-tip">◆ Refugio. Si fallas, conservas las monedas del último refugio alcanzado.</p>
+  </aside>
+ </div>
+ <noscript>Activa JavaScript para jugar.</noscript>
+</main>
+</body>
+</html>

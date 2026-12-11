@@ -43,6 +43,7 @@ canvas{image-rendering:pixelated}
  .games-heading{margin-top:16px}
 }
 </style>
+<script src="./scoutQuiz/scene.js" defer></script>
 </head>
 <body>
 <header><div class="wrap"><div class="brand"><span class="brand-icon" aria-hidden="true">◆</span> ScoutGames</div></div></header>
@@ -81,6 +82,10 @@ canvas{image-rendering:pixelated}
    <article class="game">
     <canvas id="party" width="360" height="120" aria-hidden="true"></canvas>
     <div class="card-copy"><h3>La Ruleta Scout</h3><p>Compite en 40 minijuegos en duelos, por equipos y en todos contra todos. Para 2 a 4 personas online.</p><a class="play" href="./scoutParty/" aria-label="Jugar a La Ruleta Scout">Jugar</a></div>
+   </article>
+   <article class="game">
+    <canvas width="360" height="120" data-quiz-scene aria-hidden="true"></canvas>
+    <div class="card-copy"><h3>El Gran Reto Scout</h3><p>Responde a Tejo, usa tus comodines y decide hasta dónde arriesgar para llevarte el millón de monedas.</p><a class="play" href="./scoutQuiz/" aria-label="Jugar a El Gran Reto Scout">Jugar</a></div>
    </article>
   </div>
  </section>
