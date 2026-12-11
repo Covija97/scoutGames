@@ -328,50 +328,64 @@ function revealCardTarget(target){
  const height=document.documentElement.clientHeight;
  if(box.top<0||box.bottom>height)target.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
 }
+function flightBox(box){
+ const width=document.documentElement.clientWidth,height=document.documentElement.clientHeight;
+ const w=Math.min(box.width,Math.max(1,width-16)),h=Math.min(box.height,Math.max(1,height-16));
+ return {
+  left:Math.max(8,Math.min(width-w-8,box.left+(box.width-w)/2)),
+  top:Math.max(8,Math.min(height-h-8,box.top+(box.height-h)/2)),
+  width:w,height:h
+ };
+}
 async function flyCard(from,target,{id,delay=0,land}={}){
- if(!land&&!from)return;
- if(!from?.width||!from.height||matchMedia('(prefers-reduced-motion: reduce)').matches){
-  if(land){
-   land.classList.remove('card-arrived');
-   void land.offsetWidth;
-   land.classList.add('card-arrived');
-  }
-  return;
- }
- const to=target.getBoundingClientRect();
- if(!to.width||!to.height)return;
+ const bounds=target.getBoundingClientRect();
+ if(!bounds.width||!bounds.height)return;
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const end=flightBox(bounds),start=reduced||!from?.width||!from.height?end:flightBox(from);
  const ghost=cards[id]?cardFace(id,'div'):document.createElement('div');
  if(!cards[id]){ghost.className='card-back';ghost.textContent='◆';}
  ghost.classList.add('flight-card');
  ghost.setAttribute('aria-hidden','true');
- const width=document.documentElement.clientWidth,height=document.documentElement.clientHeight;
- const startX=Math.max(-from.width/2,Math.min(width-from.width/2,from.left));
- const startY=Math.max(-from.height/2,Math.min(height-from.height/2,from.top));
  Object.assign(ghost.style,{
-  left:startX+'px',top:startY+'px',width:from.width+'px',height:from.height+'px',minHeight:'0',
-  '--flight-x':to.left-startX+'px','--flight-y':to.top-startY+'px',
-  '--flight-sx':to.width/from.width,'--flight-sy':to.height/from.height,
-  '--flight-delay':delay+'ms'
+  left:start.left+'px',top:start.top+'px',width:start.width+'px',height:start.height+'px',minHeight:'0'
  });
  document.body.append(ghost);
  land?.classList.add('card-in-flight');
- await new Promise(resolve=>{
-  const fallback=setTimeout(resolve,510+delay);
-  ghost.addEventListener('animationend',()=>{clearTimeout(fallback);resolve();},{once:true});
- });
- ghost.remove();land?.classList.remove('card-in-flight');
-}
-function dealAnimation(origin,firstNew,focusNew,hand=el('hand')){
- if(hand===el('hand')&&hand.children[firstNew]&&!openingDeal){
-  revealCardTarget(hand.children[firstNew]);
-  if(focusNew)hand.children[firstNew].focus({preventScroll:true});
+ const x=end.left-start.left,y=end.top-start.top;
+ const frames=reduced?[
+  {opacity:0},{opacity:1,offset:.55},{opacity:0}
+ ]:[
+  {transform:'translate(0,0) rotate(-5deg)',opacity:0},
+  {transform:'translate('+x*.18+'px,'+(y*.18-10)+'px) rotate(4deg)',opacity:1,offset:.2},
+  {transform:'translate('+x+'px,'+y+'px) scale('+end.width/start.width+','+end.height/start.height+')',opacity:1}
+ ];
+ const duration=reduced?210:540;
+ try{
+  if(typeof ghost.animate==='function'){
+   await ghost.animate(frames,{duration,delay:reduced?Math.min(delay,80):delay,fill:'both',easing:'ease-in-out'}).finished;
+  }else{
+   ghost.classList.add('flight-fallback');
+   await new Promise(resolve=>setTimeout(resolve,240));
+  }
+ }catch{}finally{
+  ghost.remove();land?.classList.remove('card-in-flight');
  }
- return Promise.all(Array.from(hand.children).slice(firstNew).map((card,index)=>
-  flyCard(origin,card,{delay:index*45,land:card})
- ));
+}
+async function dealAnimation(origin,firstNew,focusNew,hand=el('hand')){
+ const own=hand===el('hand');
+ if(own)hand.classList.add('dealing-hand');
+ try{
+  const first=hand.children[firstNew];
+  if(own&&first&&!openingDeal){
+   revealCardTarget(first);
+   if(focusNew)first.focus({preventScroll:true});
+  }
+  await Promise.all(Array.from(hand.children).slice(firstNew).map((card,index)=>
+   flyCard(origin,card,{delay:index*95,land:card})
+  ));
+ }finally{if(own)hand.classList.remove('dealing-hand');}
 }
 async function showOpeningHand(focus=false){
- if(matchMedia('(prefers-reduced-motion: reduce)').matches){show();return;}
  openingDeal=true;busy=true;
  const table=el('table');
  table.classList.add('opening-deal');

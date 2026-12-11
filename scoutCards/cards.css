@@ -104,20 +104,17 @@ button.card[aria-disabled=true]{opacity:.66;cursor:default}
 .opening-deal .played-area{display:flex;justify-content:center;padding-block:10px}
 .opening-deal :is(.camp-goals,.last-play,#discard,#rival,.table-center,#handoff,.player-actions,#turnRule){display:none}
 .opening-deal .hand{pointer-events:none}
-@media(max-width:600px){
- .opening-deal .hand{--card-height:125px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding-inline:4px}
- .opening-deal .hand button.card{width:100%;margin-inline:0;padding:4px;overflow:hidden;transform:none}
- .opening-deal .hand .card-description,.opening-deal .hand .card-effects{display:none}
-}
+.opening-deal .hand{--card-height:125px}
 .card-in-flight{visibility:hidden}
-.flight-card{position:fixed;z-index:100;pointer-events:none;margin:0;transform-origin:top left;animation:card-flight .44s ease-out var(--flight-delay,0ms) both}
-@keyframes card-flight{
- from{transform:translate(0,0) scale(1)}
- 48%{transform:translate(calc(var(--flight-x)*.48),calc(var(--flight-y)*.48 - 22px)) rotate(-7deg) scale(1.13)}
- to{transform:translate(var(--flight-x),var(--flight-y)) scale(var(--flight-sx),var(--flight-sy))}
+.flight-card{position:fixed;z-index:1000;pointer-events:none;margin:0;transform-origin:top left;overflow:hidden;will-change:transform,opacity}
+.flight-card.card-back{box-shadow:0 3px 6px #101c17a6}
+.flight-fallback{animation:flight-fallback .24s ease both}
+@keyframes flight-fallback{from{opacity:0}50%{opacity:1}to{opacity:0}}
+@media(max-width:600px){
+ .hand.dealing-hand{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding-inline:4px;overflow:visible}
+ .hand.dealing-hand .card{width:100%;margin-inline:0;padding:4px;overflow:hidden;transform:none}
+ .hand.dealing-hand .card-description,.hand.dealing-hand .card-effects{display:none}
 }
-.card-arrived{animation:card-arrived .42s ease-out}
-@keyframes card-arrived{from{outline:2px solid var(--amber);outline-offset:3px}to{outline:2px solid transparent;outline-offset:0}}
 #campPick,#modePick{display:block;width:100%;margin:4px 0 10px}
 details{border-top:1px solid var(--line);margin-top:14px;padding-top:10px}
 summary{cursor:pointer;font-weight:700}
