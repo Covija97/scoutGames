@@ -7,12 +7,14 @@
 <link rel="icon" href="../media/favicon.png">
 <link rel="stylesheet" href="../media/scout-theme.css">
 <link rel="stylesheet" href="../media/scout-games.css">
-<link rel="stylesheet" href="party.css">
+<link rel="stylesheet" href="party.css?v=arcade">
 <title>Festival de patrullas · ScoutGames</title>
 <script src="../media/scout-games.js" defer></script>
 <script src="../media/scout-rooms.js" defer></script>
-<script src="rules.js" defer></script>
-<script src="game.js" defer></script>
+<script src="arcade.js" defer></script>
+<script src="rules.js?v=arcade" defer></script>
+<script src="arcade-view.js" defer></script>
+<script src="game.js?v=arcade" defer></script>
 </head>
 <body>
 <header><div class="wrap"><h1 class="brand"><span class="brand-icon" aria-hidden="true">◆</span> Festival de patrullas</h1><a class="back-button" href="../">Volver a ScoutGames</a></div></header>
@@ -22,10 +24,16 @@
  <section class="panel stage" aria-labelledby="phase">
   <div class="pad"><div class="split"><h2 id="phase">Tablero</h2><strong id="round" class="gold"></strong></div></div>
   <div id="trailBoard" class="trail-board" aria-label="Circuito de doce casillas">
-   <div class="board-center"><canvas id="scene" width="160" height="110" aria-hidden="true"></canvas></div>
+   <div class="board-center"><canvas id="scene" width="160" height="110" aria-hidden="true"></canvas><span id="partyDie" class="party-die" hidden></span></div>
   </div>
   <div class="pad">
-   <div id="challenge" hidden><h3 id="challengeTitle"></h3><p id="question"></p><div id="answers" class="actions"></div></div>
+   <div id="challenge" hidden>
+    <div class="split"><h3 id="challengeTitle"></h3><strong id="miniClock" class="gold"></strong></div>
+    <p id="challengeHint"></p>
+    <canvas id="miniCanvas" width="240" height="128" aria-label="Zona del minijuego"></canvas>
+    <div id="miniControls" class="actions"></div>
+    <ul id="miniScores" class="players" hidden></ul>
+   </div>
    <p id="status" role="status"></p>
    <div class="actions"><button id="roll" class="primary" hidden>Tirar dado</button><button id="next" class="primary" hidden></button></div>
   </div>
@@ -44,7 +52,7 @@
    <button id="leave">Salir de la sala</button>
   </section>
   <details open><summary>Cómo se juega</summary>
-   <ol class="log"><li>Tirad el dado por turnos. Las casillas dan material, intercambian bellotas o deparan una sorpresa.</li><li>Cuando todas las patrullas hayan movido, jugáis un minijuego a la vez. Acierta para sumar cuatro bellotas.</li><li>Cada diez bellotas recibes una insignia. Tras cinco rondas gana quien tenga más insignias. Las bellotas restantes desempatan.</li></ol>
+   <ol class="log"><li>Tirad el dado por turnos. Las casillas dan material, intercambian bellotas o deparan una sorpresa.</li><li>Cuando todas las patrullas hayan movido, jugáis un minijuego a la vez. La mejor puntuación vale cuatro bellotas. Las demás patrullas que puntúen reciben dos.</li><li>Cada diez bellotas recibes una insignia. Tras cinco rondas gana quien tenga más insignias. Las bellotas restantes desempatan.</li></ol>
   </details>
  </aside>
 </div>
