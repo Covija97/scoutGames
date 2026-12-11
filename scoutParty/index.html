@@ -19,9 +19,9 @@
 <script src="arcade.js?v=40-pruebas" defer></script>
 <script src="rules.js?v=ruleta-mixta" defer></script>
 <script src="arcade-view.js?v=voz-de-personaje" defer></script>
-<script src="character-voice.js?v=1" defer></script>
-<script src="voice.js?v=voz-de-personaje" defer></script>
-<script src="game.js?v=voz-de-personaje" defer></script>
+<script src="character-voice.js?v=2" defer></script>
+<script src="voice.js?v=audio-directo" defer></script>
+<script src="game.js?v=invitacion-y-audio" defer></script>
 </head>
 <body>
 <header><div class="wrap"><h1 class="brand"><span class="brand-icon" aria-hidden="true">◆</span> Festival de minijuegos</h1><a class="back-button" href="../">Volver a ScoutGames</a></div></header>
@@ -82,7 +82,7 @@
    <h2>Juega online</h2>
    <label for="name">Tu apodo</label><input id="name" maxlength="24" autocomplete="nickname" placeholder="Ej. Piña">
    <div class="actions"><button id="create" class="primary">Crear sala</button></div>
-   <form id="joinForm"><label for="code">Código de sala</label><div class="actions"><input id="code" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="A1B2C3"><button id="join" type="submit">Unirse</button></div></form>
+   <form id="joinForm"><label for="code">Código de sala</label><div class="actions"><input id="code" maxlength="6" autocomplete="off" autocapitalize="characters"><button id="join" type="submit">Unirse</button></div></form>
   </div>
   <section id="room" hidden>
    <div class="split"><h2>Jugadores</h2><strong id="count"></strong></div>

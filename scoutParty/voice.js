@@ -3,10 +3,11 @@ globalThis.FestivalVoice=(()=>{
  const button=document.getElementById('presenterVoice');
  const status=document.getElementById('presenterVoiceStatus');
  const style=document.getElementById('presenterVoiceStyle');
- const Audio=window.AudioContext||window.webkitAudioContext;
+ const player=new Audio();
+ const sampleRate=16000;
  const preference='scoutgames-festival-voice',stylePreference=preference+'-style';
- let enabled=true,active=false,current=null,context=null,resume=null,synthesizer=null,source=null;
- let generation=0,tail=Promise.resolve(),startedAt=0;
+ let enabled=true,active=false,current=null,synthesizer=null,loading=null;
+ let generation=0,clip=null,tail=null;
  try{
   enabled=localStorage.getItem(preference)!=='off';
   if(localStorage.getItem(stylePreference)==='castellano')style.value='castellano';
@@ -16,85 +17,116 @@ globalThis.FestivalVoice=(()=>{
   button.setAttribute('aria-pressed',String(active));
   button.textContent=active?'Silenciar voz':'Activar voz';
  }
+ function clearClip(){
+  if(!clip)return;
+  const previous=clip;
+  clip=null;player.onended=null;player.onerror=null;player.pause();
+  player.removeAttribute('src');player.load();URL.revokeObjectURL(previous.url);
+  previous.finish();
+ }
  function stop(){
-  generation++;tail=Promise.resolve();
-  if(source){source.stop();source=null;}
+  generation++;tail=null;clearClip();
  }
  function loadVoice(){
-  if(!synthesizer){
-   status.textContent='Cargando la voz de Tejo…';status.hidden=false;
-   synthesizer=import('./pico-voice.js?v=1').then(module=>module.createSpanishVoice()).catch(error=>{
-    synthesizer=null;throw error;
-   });
+  if(!loading){
+   loading=import('./pico-voice.js?v=1')
+    .then(module=>module.createSpanishVoice())
+    .then(synthesize=>{synthesizer=synthesize;})
+    .catch(error=>{loading=null;throw error;});
   }
-  return synthesizer;
+  return loading;
  }
- function playbackError(ticket){
+ function playbackError(ticket,error){
   if(generation!==ticket)return;
   stop();active=false;refresh();
-  status.textContent='No se ha podido cargar el audio de Tejo. Pulsa «Activar voz» para reintentarlo.';
+  status.textContent=error?.name==='NotAllowedError'?
+   'Pulsa «Activar voz» para permitir el sonido de Tejo.':
+   'El audio de Tejo se ha interrumpido. Pulsa «Activar voz» para reintentarlo.';
   status.hidden=false;
  }
- async function narration(text){
-  const synthesize=await loadVoice();
+ function wav(samples){
+  const bytes=new ArrayBuffer(44+samples.length*2),view=new DataView(bytes);
+  const header=(offset,name)=>[...name].forEach((letter,index)=>view.setUint8(offset+index,letter.charCodeAt(0)));
+  header(0,'RIFF');view.setUint32(4,bytes.byteLength-8,true);
+  header(8,'WAVE');header(12,'fmt ');view.setUint32(16,16,true);
+  view.setUint16(20,1,true);view.setUint16(22,1,true);
+  view.setUint32(24,sampleRate,true);view.setUint32(28,sampleRate*2,true);
+  view.setUint16(32,2,true);view.setUint16(34,16,true);
+  header(36,'data');view.setUint32(40,samples.length*2,true);
+  let peak=0;
+  for(const sample of samples)peak=Math.max(peak,Math.abs(sample));
+  const gain=Math.min(4,.78/(peak||1));
+  for(let i=0;i<samples.length;i++){
+   samples[i]*=gain;
+   view.setInt16(44+2*i,Math.round(samples[i]*32767),true);
+  }
+  return new Blob([bytes],{type:'audio/wav'});
+ }
+ function output(samples,ticket,rate=1){
+  clearClip();
+  const url=URL.createObjectURL(wav(samples));
+  return new Promise(finish=>{
+   const playing={url,samples,finish};
+   clip=playing;
+   player.onended=clearClip;
+   player.onerror=()=>playbackError(ticket,player.error);
+   player.src=url;player.playbackRate=rate;
+   player.play().then(()=>{
+    if(clip!==playing)return;
+    active=true;refresh();status.hidden=true;
+   }).catch(error=>{
+    if(clip===playing)playbackError(ticket,error);
+   });
+  });
+ }
+ function character({text,mood}){
+  return FestivalCharacterVoice.render(text,mood);
+ }
+ function narration(text){
   const message=text.replaceAll('«=»','el signo igual').replaceAll('«↔»','la flecha de doble sentido')
    .replace(/[\u0000<>]/g,' ');
-  const chunks=synthesize(message);
+  const chunks=synthesizer(message);
   const length=chunks.reduce((total,part)=>total+part.length,0);
   if(!length)throw new Error('No se generó audio');
-  const buffer=context.createBuffer(1,length,16000),samples=buffer.getChannelData(0);
+  const samples=new Float32Array(length);
   let offset=0;
   for(const chunk of chunks){
    for(const sample of chunk)samples[offset++]=sample/32768;
   }
-  return buffer;
+  return samples;
  }
- function play({text,mood},queue=false){
+ function play(entry,{queue=false,gesture=false}={}){
   if(!queue)stop();
   const ticket=generation;
-  tail=tail.then(async()=>{
-   await resume;
+  const speak=()=>{
    if(ticket!==generation)return;
-   const spoken=style.value==='castellano';
-   const buffer=spoken?await narration(text):FestivalCharacterVoice.render(context,text,mood);
-   if(ticket!==generation)return;
-   const next=context.createBufferSource();
-   next.buffer=buffer;
-   if(spoken){
-    next.playbackRate.value=mood==='neutral'?1:1.04;
-    next.detune.value=mood==='sorpresa'?100:mood==='intriga'?-95:0;
-   }
-   next.connect(context.destination);
-   status.hidden=true;
-   await new Promise(done=>{
-    next.onended=()=>{
-     next.disconnect();
-     if(source===next)source=null;
-     done();
-    };
-    next.start();source=next;startedAt=context.currentTime;
+   if(style.value!=='castellano')return output(character(entry),ticket);
+   if(synthesizer)return output(narration(entry.text),ticket,entry.mood==='neutral'?1:1.04);
+   const greeting=gesture?output(character({text:'¡Hola!',mood:entry.mood}),ticket):null;
+   return Promise.all([greeting,loadVoice()]).then(()=>{
+    if(ticket===generation)return output(narration(entry.text),ticket,entry.mood==='neutral'?1:1.04);
+   }).catch(()=>{
+    if(ticket!==generation)return;
+    style.value='personaje';
+    return output(character(entry),ticket);
    });
-  }).catch(()=>playbackError(ticket));
+  };
+  try{
+   tail=(queue&&tail?tail.then(speak):Promise.resolve(speak())).catch(error=>playbackError(ticket,error));
+  }catch(error){playbackError(ticket,error);}
  }
  function talking(){
-  if(!source)return false;
-  const {buffer}=source;
-  const speed=source.playbackRate.value*2**(source.detune.value/1200);
-  const sample=Math.floor((context.currentTime-startedAt)*speed*buffer.sampleRate);
-  const data=buffer.getChannelData(0);
+  if(!clip||player.paused)return false;
+  const sample=Math.floor(player.currentTime*sampleRate),data=clip.samples;
   for(let offset=0;offset<320&&sample+offset<data.length;offset+=13){
    if(Math.abs(data[sample+offset])>.055)return true;
   }
   return false;
  }
  function activate(){
-  if(!Audio||!enabled||active)return;
-  try{
-   context??=new Audio();
-   resume=context.resume();
-   active=true;refresh();
-   if(current)play(current);
-  }catch{playbackError(generation);}
+  if(!enabled||active||!current)return;
+  status.textContent='Iniciando el audio de Tejo…';status.hidden=false;
+  play(current,{gesture:true});
  }
  function announce(text,mood,phase,round){
   if(current?.text===text&&current.phase===phase&&current.round===round)return;
@@ -102,21 +134,25 @@ globalThis.FestivalVoice=(()=>{
    (current?.phase==='recap'&&phase==='recap'&&current.round===round)||
    (current?.phase==='welcome'&&phase==='lobby');
   current={text,mood,phase,round};
-  if(active)play(current,queue);
+  if((active||clip)&&!document.hidden)play(current,{queue});
  }
- if(Audio){
-  button.hidden=false;style.hidden=false;
-  style.onchange=()=>{
-   try{localStorage.setItem(stylePreference,style.value);}catch{}
-   if(active&&current){status.hidden=true;play(current);}
-  };
-  button.onclick=()=>{
-   enabled=!active;
-   try{localStorage.setItem(preference,enabled?'on':'off');}catch{}
-   if(enabled){activate();return;}
-   active=false;stop();status.hidden=true;refresh();
-  };
-  window.addEventListener('pagehide',stop);
- }
+ button.hidden=false;style.hidden=false;
+ style.onchange=()=>{
+  try{localStorage.setItem(stylePreference,style.value);}catch{}
+  if(style.value==='castellano')loadVoice().catch(()=>{});
+  if(active&&current)play(current,{gesture:true});
+ };
+ button.onclick=()=>{
+  enabled=!active;
+  try{localStorage.setItem(preference,enabled?'on':'off');}catch{}
+  if(enabled){activate();return;}
+  active=false;stop();status.hidden=true;refresh();
+ };
+ if(style.value==='castellano')loadVoice().catch(()=>{});
+ window.addEventListener('pagehide',stop);
+ document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){stop();return;}
+  if(active&&current)play(current);
+ });
  return {activate,announce,talking};
 })();

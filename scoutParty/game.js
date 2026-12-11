@@ -206,7 +206,7 @@ function render(){
  function startButton(label){
   if(role!=='host')return;
   const button=el('next');button.hidden=false;button.disabled=players.length<2;
-  button.textContent=label;button.onclick=()=>request('start');
+  button.textContent=label;button.onclick=()=>{FestivalVoice.activate();request('start');};
  }
  if(phase==='lobby'){
   el('phase').textContent='Sala del torneo';
@@ -288,9 +288,14 @@ el('copy').onclick=async()=>{
  catch{status('Comparte este código: '+code+'.');}
 };
 el('leave').onclick=()=>exit('Has salido de la sala.');
-el('readyButton').onclick=()=>request('ready');
-const inviteCode=new URLSearchParams(location.search).get('sala')?.toUpperCase();
-if(/^[A-Z0-9]{6}$/.test(inviteCode||''))el('code').value=inviteCode;
+el('readyButton').onclick=()=>{FestivalVoice.activate();request('ready');};
+const invitation=new URL(location.href);
+const inviteCode=invitation.searchParams.get('sala')?.toUpperCase()||'';
+el('code').value=/^[A-Z0-9]{6}$/.test(inviteCode)?inviteCode:'';
+if(invitation.searchParams.has('sala')){
+ invitation.searchParams.delete('sala');
+ history.replaceState(history.state,'',invitation);
+}
 function inviteLink(){
  const link=new URL(location.href);
  link.searchParams.set('sala',code);link.hash='';

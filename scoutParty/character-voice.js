@@ -3,7 +3,7 @@ globalThis.FestivalCharacterVoice=(()=>{
  const vowels={a:[780,1260],e:[530,1860],i:[360,2230],o:[500,990],u:[360,790]};
  const sampleRate=16000;
  const tau=2*Math.PI;
- function render(context,text,mood){
+ function render(text,mood){
   const tokens=text.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').match(/[a-z0-9]+|[.,!?:…]/g)||[];
   const syllables=[];
   const register=mood==='sorpresa'?320:mood==='intriga'?235:275;
@@ -27,8 +27,7 @@ globalThis.FestivalCharacterVoice=(()=>{
    time+=.026;number++;
   }
   const pace=Math.max(1,time/4.2);
-  const buffer=context.createBuffer(1,Math.max(1,Math.ceil(time/pace*sampleRate)),sampleRate);
-  const samples=buffer.getChannelData(0);
+  const samples=new Float32Array(Math.max(1,Math.ceil(time/pace*sampleRate)));
   for(const {time,duration,pitch,bend,vowel} of syllables){
    const start=Math.floor(time/pace*sampleRate),count=Math.floor(duration/pace*sampleRate);
    const harmonics=Array.from({length:10},(_,i)=>{
@@ -46,7 +45,7 @@ globalThis.FestivalCharacterVoice=(()=>{
     samples[start+frame]=.34*envelope*wave;
    }
   }
-  return buffer;
+  return samples;
  }
  return {render};
 })();
