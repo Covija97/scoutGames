@@ -1,10 +1,11 @@
 'use strict';
-const {el,shuffle,painter,tree,scout}=ScoutGame;
+const {el,shuffle,painter,tree}=ScoutGame;
 const {start,action,view}=CampParty;
 const rooms=createScoutRooms('scoutgames-festival-v5-',3);
 const arcade=FestivalArcadeView;
 const members=new Map();
-const colors=['#edb573','#8bcbae','#d6abd9','#92bce1'];
+const {colors,paint}=FestivalCharacters;
+const podium=FestivalPodium;
 let role='',code='',guestHost='',nickname='',run=null,state=null,waiting=false,nextId=1,notice='';
 let hostTimer=0,scheduled='',rouletteTimer=0,spinRound=0;
 for(let rounds=3;rounds<=12;rounds++){
@@ -22,7 +23,7 @@ function exit(message){
 }
 function resetTimers(){
  clearTimeout(hostTimer);clearInterval(rouletteTimer);
- scheduled='';spinRound=0;
+ scheduled='';spinRound=0;podium.reset();
 }
 function schedule(){
  const type=run?.phase==='roulette'?'reveal':run?.phase==='recap'?'next':'';
@@ -91,8 +92,8 @@ function renderCatalog(){
   section.append(heading,list);return section;
  }));
 }
-function standings(){
- const table=el('standings');table.hidden=!state?.round;
+function standings(revealed){
+ const table=el('standings');table.hidden=!state?.round||!revealed;
  const ordered=[...(state?.players||[])].sort((a,b)=>(b.points||0)-(a.points||0));
  let lastPoints=null,place=0;
  el('ranking').replaceChildren(...ordered.map((person,index)=>{
@@ -126,7 +127,8 @@ function render(){
  el('next').hidden=true;el('readyButton').hidden=true;el('challenge').hidden=true;
  el('round').textContent=state?.round?'Ronda '+state.round+'/'+state.total:'';
  el('roundSettings').hidden=role!=='host'||!['lobby','finished'].includes(state?.phase);
- roulette();teams();standings();
+ const revealed=podium.update(state,render);
+ roulette();teams();standings(revealed);
  if(!state){arcade.stop();el('phase').textContent='Torneo';say('¡Bienvenidas, patrullas! Preparad vuestro apodo y entrad en una sala.');return;}
  const {players,me,phase}=state;
  if(phase!=='challenge')arcade.stop();
@@ -161,7 +163,8 @@ function render(){
  el('challenge').hidden=false;
  const {challenge}=state, mini=FestivalArcade.games[challenge.kind];
  el('challengeTitle').textContent=mini.title;
- el('miniScores').hidden=phase!=='recap';
+ el('miniScores').hidden=phase!=='recap'||!revealed;
+ el('miniClock').hidden=phase!=='challenge';
  el('miniCanvas').hidden=phase!=='challenge';el('miniControls').hidden=phase!=='challenge';
  if(phase==='ready'){
   el('phase').textContent='Preparaos para jugar';el('miniClock').textContent='';
@@ -174,7 +177,8 @@ function render(){
  }
  if(phase==='recap'){
   el('phase').textContent='Resultados de la ronda';
-  say('¡Buen trabajo, patrullas! Tenéis unos segundos para leer el marcador.');el('miniClock').textContent='';
+  say(revealed?'¡Buen trabajo, patrullas! Ahí tenéis el marcador.':'¡Atención al podio, patrullas! Vamos a descubrir cómo queda la clasificación.');el('miniClock').textContent='';
+  if(!revealed){el('challengeHint').textContent='';status('Suben los pedestales…');return;}
   el('challengeHint').textContent='Puntuaciones por equipo';
   el('miniScores').replaceChildren(...state.results.map(entry=>{
    const row=document.createElement('li');
@@ -284,11 +288,7 @@ function drawScene(frame=0){
  [12,35,131,150].forEach((x,i)=>tree(rect,x,72+i%2*8));
  for(let row=0;row<20;row++)rect(75-row,49+row,row*2+1,1,'#e0ad6d');
  rect(71,62,8,7,'#645040');
- const presenter=(x,y,w,h,color)=>rect(71+x*1.65,46+(frame%2)+y*1.65,w*1.65,h*1.65,color);
- scout(presenter,0,0,'#f4cb75','#5e4236');
- const players=state?.players||[];
- players.forEach((person,i)=>scout(rect,22+i*33,82-((frame+i)%3===0?3:0),colors[i]));
- if(frame%3===0){rect(100,73,3,3,'#ffd77c');rect(94,68,2,2,'#ffd77c');}
+ paint(el('tejo'),'#f4cb75',{host:true,frame});
  rect(75,101,21,3,'#574535');rect(82,93,7,9,'#ed954e');
 }
 drawScene();renderCatalog();render();

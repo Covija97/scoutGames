@@ -7,16 +7,18 @@
 <link rel="icon" href="../media/favicon.png">
 <link rel="stylesheet" href="../media/scout-theme.css">
 <link rel="stylesheet" href="../media/scout-games.css">
-<link rel="stylesheet" href="party.css?v=cuenta-atras">
+<link rel="stylesheet" href="party.css?v=podio">
 <title>Festival de patrullas · ScoutGames</title>
 <script src="../media/scout-games.js" defer></script>
 <script src="../media/scout-rooms.js" defer></script>
 <script src="catalog.js" defer></script>
-<script src="art.js" defer></script>
+<script src="characters.js" defer></script>
+<script src="podium.js" defer></script>
+<script src="art.js?v=podio" defer></script>
 <script src="arcade.js?v=catalogo" defer></script>
 <script src="rules.js?v=catalogo" defer></script>
-<script src="arcade-view.js?v=cuenta-atras" defer></script>
-<script src="game.js?v=cuenta-atras" defer></script>
+<script src="arcade-view.js?v=podio" defer></script>
+<script src="game.js?v=podio" defer></script>
 </head>
 <body>
 <header><div class="wrap"><h1 class="brand"><span class="brand-icon" aria-hidden="true">◆</span> Festival de patrullas</h1><a class="back-button" href="../">Volver a ScoutGames</a></div></header>
@@ -24,17 +26,26 @@
 <p class="intro">Compite en un torneo de minijuegos para 2 a 4 personas. Cada ronda cambia el reto o el reparto de equipos.</p>
 <div class="board">
  <section class="panel stage" aria-labelledby="phase">
-  <canvas id="scene" width="160" height="110" aria-hidden="true"></canvas>
+  <div class="festival-scene">
+   <div class="festival-set">
+    <canvas id="scene" width="160" height="110" aria-hidden="true"></canvas>
+    <div class="scene-actors">
+     <canvas id="tejo" width="38" height="44" role="img" aria-label="Tejo, presentador con micrófono"></canvas>
+     <div id="podium" class="festival-podium" aria-label="Podio de las patrullas"></div>
+    </div>
+   </div>
+   <div id="presenter" class="presenter"><strong>Tejo · Presentador</strong><p id="presenterLine">¡Bienvenidas, patrullas! Preparad vuestro apodo y entrad en una sala.</p></div>
+  </div>
   <div class="pad">
    <div class="split"><h2 id="phase">Torneo</h2><strong id="round" class="gold"></strong></div>
    <div id="matchup" class="matchup" hidden></div>
    <ul id="roulette" class="roulette" aria-label="Minijuegos del sorteo" hidden></ul>
-   <div id="presenter" class="presenter"><strong>Tejo · Presentador</strong><p id="presenterLine">¡Bienvenidas, patrullas! Preparad vuestro apodo y entrad en una sala.</p></div>
    <div id="challenge" hidden>
-    <div class="split"><h3 id="challengeTitle"></h3><strong id="miniClock" class="gold"></strong></div>
+    <h3 id="challengeTitle"></h3>
     <p id="challengeHint"></p>
     <div class="mini-screen">
      <canvas id="miniCanvas" width="240" height="128" aria-label="Zona del minijuego"></canvas>
+     <strong id="miniClock" class="mini-clock"></strong>
      <strong id="miniCountdown" class="mini-countdown" role="status" hidden></strong>
     </div>
     <div id="miniControls" class="actions"></div>

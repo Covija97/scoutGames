@@ -1,6 +1,6 @@
 'use strict';
 globalThis.FestivalArcadeView=(()=>{
- const {el,painter,scout,tree}=ScoutGame;
+ const {el,painter,tree}=ScoutGame;
  const arcade=FestivalArcade;
  const labels={up:['↑','Arriba'],left:['←','Izquierda'],down:['↓','Abajo'],right:['→','Derecha']};
  const keyMap={ArrowUp:'up',ArrowLeft:'left',ArrowDown:'down',ArrowRight:'right',' ':'hit'};
@@ -24,8 +24,7 @@ globalThis.FestivalArcadeView=(()=>{
  function avatar(rect,x,y,color,time,scale=.65){
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const bob=reduced?0:Math.floor(time/2)%2;
-  scout((a,b,w,h,tint)=>rect(Math.round(a*scale),Math.round(b*scale),Math.max(1,Math.round(w*scale)),Math.max(1,Math.round(h*scale)),tint),
-   x/scale,(y-bob)/scale,color);
+  FestivalCharacters.draw(rect,x,y-bob,color,{scale:scale*.72});
  }
  function landscape(rect,kind,time){
   const night=kind==='lantern'||kind==='flags';

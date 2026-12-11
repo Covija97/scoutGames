@@ -1,6 +1,7 @@
 'use strict';
 globalThis.FestivalArt=(()=>{
- const {painter,tree,scout}=ScoutGame;
+ const {painter,tree}=ScoutGame;
+ const {draw:character}=FestivalCharacters;
  const shapes={
   nut:['...222..','..22222.','.333333.','.111111.','..1111..','...11...'],
   raft:['...2....','...22...','...222..','...2222.','.333333.','..1111..'],
@@ -36,7 +37,7 @@ globalThis.FestivalArt=(()=>{
   pattern.forEach((row,y)=>[...row].forEach((value,x)=>{
    if(palette[value])rect(41+x*5,17+y*5,5,5,palette[value]);
   }));
-  scout(rect,22,32,'#d7bd76');scout(rect,87,35,'#93b7c8');
+  character(rect,19,33,'#d7bd76',{scale:.65});character(rect,85,35,'#93b7c8',{scale:.65});
  }
  function preview(game){
   const canvas=document.createElement('canvas');
