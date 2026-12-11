@@ -93,10 +93,6 @@ button.card[aria-disabled=true]{opacity:.66;cursor:default}
 .gear-color{--legend-color:var(--card-gear)}
 .flame-color{--legend-color:var(--card-flame)}
 .tarp-color{--legend-color:var(--card-tarp)}
-.hand.dealing .dealt-card{animation:deal .35s ease-out both;animation-delay:var(--delay,0ms)}
-@keyframes deal{
- from{opacity:0;transform:translate(var(--from-x),var(--from-y)) rotate(10deg) scale(.5)}
-}
 .played-area{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,170px) minmax(0,1fr);gap:14px;padding:14px 12px;background:var(--felt);border-inline:1px solid #597258;border-top:1px dashed #829474}
 .played-area h3{font-size:14px}
 .camp-goals .resource-bars{grid-template-columns:1fr;margin:9px 0}
@@ -105,7 +101,14 @@ button.card[aria-disabled=true]{opacity:.66;cursor:default}
 .played-card{width:100%;min-height:222px;border-radius:4px;outline:1px dashed #c3ae80;outline-offset:3px}
 .played-card .card{width:100%;--card-height:222px;padding:12px}
 .played-card .card strong{font-size:15px}
-.flight-card{position:fixed;z-index:100;pointer-events:none;margin:0;transform-origin:top left}
+.card-in-flight{visibility:hidden}
+.flight-card{position:fixed;z-index:100;pointer-events:none;margin:0;transform-origin:top left;animation:card-flight .32s ease-out var(--flight-delay,0ms) both}
+@keyframes card-flight{
+ from{transform:translate(0,0) scale(1)}
+ to{transform:translate(var(--flight-x),var(--flight-y)) scale(var(--flight-sx),var(--flight-sy))}
+}
+.card-arrived{animation:card-arrived .42s ease-out}
+@keyframes card-arrived{from{outline:2px solid var(--amber);outline-offset:3px}to{outline:2px solid transparent;outline-offset:0}}
 #campPick,#modePick{display:block;width:100%;margin:4px 0 10px}
 details{border-top:1px solid var(--line);margin-top:14px;padding-top:10px}
 summary{cursor:pointer;font-weight:700}
@@ -123,7 +126,7 @@ summary{cursor:pointer;font-weight:700}
  .hand{overflow-x:auto;justify-content:flex-start;padding-inline:12px}
  .hand .card{flex:0 0 116px}
 }
-@media(prefers-reduced-motion:reduce){button.card{transition:none}.hand.dealing .dealt-card{animation:none}}
+@media(prefers-reduced-motion:reduce){button.card{transition:none}}
 
 .hand.wide-hand{overflow-x:auto;justify-content:flex-start;padding-inline:12px}
 .hand.wide-hand .card{flex:0 0 116px}

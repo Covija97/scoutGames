@@ -6,12 +6,12 @@
 <meta name="theme-color" content="#131f1a">
 <link rel="stylesheet" href="../media/scout-theme.css">
 <link rel="stylesheet" href="../media/scout-games.css">
-<link rel="stylesheet" href="cards.css">
+<link rel="stylesheet" href="cards.css?v=vs-motion">
 <link rel="icon" type="image/png" href="../media/favicon.png">
 <title>Cartas de campamento · ScoutGames</title>
 <script src="../media/scout-games.js" defer></script>
 <script src="connection.js" defer></script>
-<script src="game.js" defer></script>
+<script src="game.js?v=vs-motion" defer></script>
 </head>
 <body>
 <header><div class="wrap"><h1 class="brand"><span class="brand-icon" aria-hidden="true">◆</span> Cartas de campamento</h1><a class="back-button" href="../" aria-label="Volver a ScoutGames">Volver</a></div></header>
@@ -32,7 +32,7 @@
    <div id="playedCard" class="played-card" aria-labelledby="playedTitle"></div>
   </div>
   <div class="piles">
-   <button id="draw" class="deck"><span class="card-back" aria-hidden="true">◆</span><strong id="deckCount"></strong><span id="drawLabel"></span></button>
+   <button id="draw" class="deck"><span id="deckFace" class="card-back" aria-hidden="true">◆</span><strong id="deckCount"></strong><span id="drawLabel"></span></button>
    <div id="discard" class="discard" aria-label="Descarte"><span aria-hidden="true">◇</span><small id="discardLabel"></small></div>
   </div>
  </div>

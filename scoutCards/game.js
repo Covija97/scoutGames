@@ -246,7 +246,6 @@ function show(message=''){
  el('handCount').hidden=!handVisible;
  el('handCount').textContent=run.hand.length+(run.hand.length===1?' carta en mano':' cartas en mano');
  el('hand').hidden=!handVisible||!run.hand.length;
- el('hand').classList.remove('dealing');
  el('hand').classList.toggle('wide-hand',run.hand.length>5);
  el('hand').replaceChildren(...(handVisible?run.hand.map(buildCard):[]));
  const last=match.lastPlayed;
@@ -289,7 +288,6 @@ function buildCard(id,index){
  const button=cardFace(id,'button');
  button.style.setProperty('--angle',offset*5+'deg');
  button.style.setProperty('--drop',Math.abs(offset)*6+'px');
- button.style.setProperty('--delay',index*45+'ms');
  const discardChoice=canAct()&&match.phase==='discard';
  const canPlay=canAct()&&match.phase==='hand', affordable=run.energy>=card.cost;
  button.disabled=!(canPlay||discardChoice);
@@ -321,52 +319,69 @@ el('newGame').onclick=()=>{
  match=newMatch(Number(el('campPick').value),el('modePick').value);show();
  el('draw').focus();
 };
-function dealAnimation(origin,firstNew,focusNew){
- const hand=el('hand');
- if(focusNew)hand.children[firstNew]?.focus();
- Array.from(hand.children).slice(firstNew).forEach(button=>{
-  button.classList.add('dealt-card');
-  const target=button.getBoundingClientRect();
-  button.style.setProperty('--from-x',origin.left-target.left+'px');
-  button.style.setProperty('--from-y',origin.top-target.top+'px');
+function revealCardTarget(target){
+ const box=target.getBoundingClientRect();
+ const height=document.documentElement.clientHeight;
+ if(box.top<0||box.bottom>height)target.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+}
+async function flyCard(from,target,{id,delay=0,land}={}){
+ if(!land&&!from)return;
+ if(!from?.width||!from.height||matchMedia('(prefers-reduced-motion: reduce)').matches){
+  if(land){
+   land.classList.remove('card-arrived');
+   void land.offsetWidth;
+   land.classList.add('card-arrived');
+  }
+  return;
+ }
+ const to=target.getBoundingClientRect();
+ if(!to.width||!to.height)return;
+ const ghost=cards[id]?cardFace(id,'div'):document.createElement('div');
+ if(!cards[id]){ghost.className='card-back';ghost.textContent='◆';}
+ ghost.classList.add('flight-card');
+ ghost.setAttribute('aria-hidden','true');
+ const width=document.documentElement.clientWidth,height=document.documentElement.clientHeight;
+ const startX=Math.max(-from.width/2,Math.min(width-from.width/2,from.left));
+ const startY=Math.max(-from.height/2,Math.min(height-from.height/2,from.top));
+ Object.assign(ghost.style,{
+  left:startX+'px',top:startY+'px',width:from.width+'px',height:from.height+'px',minHeight:'0',
+  '--flight-x':to.left-startX+'px','--flight-y':to.top-startY+'px',
+  '--flight-sx':to.width/from.width,'--flight-sy':to.height/from.height,
+  '--flight-delay':delay+'ms'
  });
- hand.classList.add('dealing');
+ document.body.append(ghost);
+ land?.classList.add('card-in-flight');
+ await new Promise(resolve=>{
+  const fallback=setTimeout(resolve,380+delay);
+  ghost.addEventListener('animationend',()=>{clearTimeout(fallback);resolve();},{once:true});
+ });
+ ghost.remove();land?.classList.remove('card-in-flight');
+}
+function dealAnimation(origin,firstNew,focusNew,hand=el('hand')){
+ if(focusNew&&hand.children[firstNew]){
+  revealCardTarget(hand.children[firstNew]);
+  hand.children[firstNew].focus({preventScroll:true});
+ }
+ return Promise.all(Array.from(hand.children).slice(firstNew).map((card,index)=>
+  flyCard(origin,card,{delay:index*45,land:card})
+ ));
 }
 el('draw').onclick=async()=>{
  if(online()){onlineAction('draw');return;}
  if(busy||!['draw','refill'].includes(match.phase))return;
- const origin=el('draw').getBoundingClientRect();
+ const origin=el('deckFace').getBoundingClientRect();
  const run=current(),firstNew=run.hand.length;
  const refilling=match.phase==='refill';
  drawHand(run);
  const drawn=run.hand.length-firstNew;
  if(!refilling)match.phase='hand';
  show(drawn?'Has robado '+drawn+(drawn===1?' carta.':' cartas.'):'La mano está lista.');
- if(drawn)dealAnimation(origin,firstNew,!refilling);
- else if(!refilling)el('hand').children[0]?.focus();
- if(!refilling)return;
- if(drawn&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ if(drawn){
   busy=true;
-  await new Promise(resolve=>setTimeout(resolve,350+(drawn-1)*45));
-  busy=false;
- }
- finishTurn();
+  try {await dealAnimation(origin,firstNew,!refilling);} finally {busy=false;}
+ }else if(!refilling)el('hand').children[0]?.focus();
+ if(refilling)finishTurn();
 };
-async function animatePlay(button,id){
- if(matchMedia('(prefers-reduced-motion: reduce)').matches||!button.animate)return;
- const from=button.getBoundingClientRect(),to=el('playedCard').getBoundingClientRect();
- const ghost=cardFace(id,'div');
- ghost.classList.add('flight-card');
- ghost.setAttribute('aria-hidden','true');
- Object.assign(ghost.style,{left:from.left+'px',top:from.top+'px',width:from.width+'px',height:from.height+'px'});
- document.body.append(ghost);
- try {
-  await ghost.animate([
-   {transform:'none'},
-   {transform:'translate('+(to.left-from.left)+'px,'+(to.top-from.top)+'px) scale('+(to.width/from.width)+','+(to.height/from.height)+')'}
-  ],{duration:280,easing:'ease-out'}).finished;
- } catch {} finally {ghost.remove();}
-}
 async function playCard(index,button){
  if(online()){onlineAction('play',index);return;}
  if(busy||match.phase!=='hand')return;
@@ -377,7 +392,10 @@ async function playCard(index,button){
   return;
  }
  busy=true;
- try {await animatePlay(button,id);} finally {busy=false;}
+ const origin=button.getBoundingClientRect();
+ button.classList.add('card-in-flight');
+ try {await flyCard(origin,el('playedCard'),{id});}
+ finally {button.classList.remove('card-in-flight');busy=false;}
  play(run,index);
  match.lastPlayed={id,player:match.active};
  show('Has jugado «'+card.name+'».');
@@ -422,14 +440,17 @@ function finishTurn(){
 function applyOnlineAction(player,{action,index}){
  if(match.active!==player||match.phase==='finished')return false;
  const run=current(), id=Number.isInteger(index)?run.hand[index]:undefined;
+ const move={action,player,index};
  if(action==='draw'&&['draw','refill'].includes(match.phase)){
-  drawHand(run);
+  const before=run.hand.length;
+  drawHand(run);move.drawn=run.hand.length-before;
   if(match.phase==='refill'){
    if(!closeTurn(run))return false;
    advance(match);
   }else match.phase='hand';
  }else if(action==='play'&&match.phase==='hand'&&cards[id]&&play(run,index)){
   match.lastPlayed={id,player};
+  move.id=id;
  }else if(action==='end'&&match.phase==='hand'&&run.turnPlays){
   match.phase=run.hand.length?'discard':'refill';
  }else if(action==='discard'&&match.phase==='discard'&&cards[id]){
@@ -439,8 +460,27 @@ function applyOnlineAction(player,{action,index}){
  }else if(action==='keep'&&match.phase==='discard'){
   match.phase='refill';
  }else return false;
+ match.lastMove=move;
  revision++;
  return true;
+}
+function presentOnlineMove(move){
+ if(!move){show();return;}
+ const own=move.player===ownIndex(),hand=el(own?'hand':'rivalCards');
+ const startCard=hand.children[move.index]||(!own?el('rivalName'):null);
+ const origin=move.action==='draw'?el('deckFace').getBoundingClientRect():
+  startCard?.getBoundingClientRect();
+ show();
+ if(move.action==='draw'&&move.drawn){
+  dealAnimation(origin,Math.max(0,hand.children.length-move.drawn),own&&canAct(),hand);
+ }else if(move.action==='play'&&cards[move.id]){
+  const target=el('playedCard');
+  revealCardTarget(target);
+  flyCard(origin,target,{id:move.id,land:target.children[0]});
+ }else if(move.action==='discard'){
+  flyCard(origin,el('discard'));
+ }
+ if(own&&move.action==='play'&&canAct())(hand.children[Math.min(move.index,hand.children.length-1)]||el('endTurn')).focus({preventScroll:true});
 }
 function sendState(){
  const privateRun=match.runs[0];
@@ -453,10 +493,11 @@ function sendState(){
 function onlineAction(action,index){
  if(!canAct())return;
  if(side==='host'){
-  if(applyOnlineAction(0,{action,index})){show();sendState();}
+  if(applyOnlineAction(0,{action,index})){presentOnlineMove(match.lastMove);sendState();}
   else if(action==='play')el('message').textContent='No tienes energía suficiente para jugar esta carta.';
  }else if(link.send({type:'action',revision,action,index})){
-  awaiting=true;show();
+  awaiting=true;
+  el('message').textContent='Enviando tu jugada…';
  }
 }
 function status(text){el('onlineStatus').textContent=text;}
@@ -514,12 +555,14 @@ link.addEventListener('message',event=>{
  const packet=event.detail;
  if(!connected||!packet||typeof packet!=='object')return;
  if(side==='host'&&online()){
-  if(packet.type==='action'&&packet.revision===revision&&applyOnlineAction(1,packet))show();
+  if(packet.type==='action'&&packet.revision===revision&&applyOnlineAction(1,packet))presentOnlineMove(match.lastMove);
   if(packet.type==='action'||packet.type==='hello')sendState();
  }else if(side==='guest'&&packet.type==='state'&&validMatch(packet.match)&&packet.match.mode==='online'&&Number.isInteger(packet.revision)){
+  if(online()&&packet.revision<revision)return;
+  const move=online()&&packet.revision>revision?packet.match.lastMove:null;
   revision=packet.revision;match=packet.match;awaiting=false;
   el('modePick').value='online';el('campPick').value=String(current().camp);
-  show();
+  presentOnlineMove(move);
  }
 });
 
