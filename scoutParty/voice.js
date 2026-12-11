@@ -3,7 +3,8 @@ globalThis.FestivalVoice=(()=>{
  const button=document.getElementById('presenterVoice');
  const status=document.getElementById('presenterVoiceStatus');
  const style=document.getElementById('presenterVoiceStyle');
- const player=new Audio();
+ const replay=document.getElementById('presenterReplay');
+ const player=document.getElementById('presenterAudio');
  const sampleRate=16000;
  const preference='scoutgames-festival-voice',stylePreference=preference+'-style';
  let enabled=true,active=false,current=null,synthesizer=null,loading=null;
@@ -16,6 +17,7 @@ globalThis.FestivalVoice=(()=>{
  function refresh(){
   button.setAttribute('aria-pressed',String(active));
   button.textContent=active?'Silenciar voz':'Activar voz';
+  replay.hidden=!active;
  }
  function clearClip(){
   if(!clip)return;
@@ -40,7 +42,7 @@ globalThis.FestivalVoice=(()=>{
   if(generation!==ticket)return;
   stop();active=false;refresh();
   status.textContent=error?.name==='NotAllowedError'?
-   'Pulsa «Activar voz» para permitir el sonido de Tejo.':
+   'El navegador ha bloqueado el audio. Permite el sonido para esta página y vuelve a pulsar «Activar voz».':
    'El audio de Tejo se ha interrumpido. Pulsa «Activar voz» para reintentarlo.';
   status.hidden=false;
  }
@@ -125,6 +127,7 @@ globalThis.FestivalVoice=(()=>{
  }
  function activate(){
   if(!enabled||active||!current)return;
+  player.muted=false;player.volume=1;
   status.textContent='Iniciando el audio de Tejo…';status.hidden=false;
   play(current,{gesture:true});
  }
@@ -137,6 +140,9 @@ globalThis.FestivalVoice=(()=>{
   if((active||clip)&&!document.hidden)play(current,{queue});
  }
  button.hidden=false;style.hidden=false;
+ replay.onclick=()=>{
+  if(active&&current)play(current,{gesture:true});
+ };
  style.onchange=()=>{
   try{localStorage.setItem(stylePreference,style.value);}catch{}
   if(style.value==='castellano')loadVoice().catch(()=>{});

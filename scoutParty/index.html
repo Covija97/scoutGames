@@ -20,7 +20,7 @@
 <script src="rules.js?v=ruleta-mixta" defer></script>
 <script src="arcade-view.js?v=voz-de-personaje" defer></script>
 <script src="character-voice.js?v=2" defer></script>
-<script src="voice.js?v=audio-directo" defer></script>
+<script src="voice.js?v=repetir-audio" defer></script>
 <script src="game.js?v=invitacion-y-audio" defer></script>
 </head>
 <body>
@@ -47,8 +47,10 @@
        <option value="castellano">Voz en castellano</option>
       </select>
       <button id="presenterVoice" type="button" aria-label="Voz del presentador" aria-pressed="false" hidden>Activar voz</button>
+      <button id="presenterReplay" type="button" aria-label="Repetir el diálogo de Tejo" hidden>Repetir</button>
      </div>
     </div>
+    <audio id="presenterAudio" preload="none" hidden></audio>
     <p id="presenterTitle" class="presenter-title" hidden></p>
     <p id="presenterLine">¡Bienvenidos al festival! Preparad vuestro apodo y entrad en una sala.</p>
     <p id="presenterReady" class="presenter-ready" hidden>Pulsad «Listo» cuando estéis preparados.</p>
