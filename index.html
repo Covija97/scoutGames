@@ -49,7 +49,7 @@ canvas{image-rendering:pixelated}
 <main class="wrap">
  <section class="hero" aria-labelledby="title">
   <canvas id="hero" width="520" height="172" aria-hidden="true"></canvas>
-  <div class="hero-copy"><h1 id="title">ScoutGames</h1><p>Siete maneras de vivir el escultismo en pixel art.</p></div>
+  <div class="hero-copy"><h1 id="title">ScoutGames</h1><p>Gestiona tu grupo, vive tu historia scout o juega una partida de cartas en pixel art.</p></div>
  </section>
  <section aria-labelledby="games-title">
   <h2 class="games-heading" id="games-title">Elige tu juego</h2>
@@ -63,22 +63,6 @@ canvas{image-rendering:pixelated}
     <div class="card-copy"><h3>Historias de Pañoleta</h3><p>Vive tu propia historia de Castores a Rutas y reúne tus insignias de progreso.</p><a class="play" href="./scoutStory/" aria-label="Jugar a Historias de Pañoleta">Jugar</a></div>
    </article>
    <article class="game">
-    <canvas id="mystery" width="360" height="120" aria-hidden="true"></canvas>
-    <div class="card-copy"><h3>El misterio del refugio</h3><p>El banderín ha desaparecido en el campamento de Navidad. Reúne pistas y resuelve el caso antes de la velada.</p><a class="play" href="./scoutMystery/" aria-label="Jugar a El misterio del refugio">Jugar</a></div>
-   </article>
-   <article class="game">
-    <canvas id="route" width="360" height="120" aria-hidden="true"></canvas>
-    <div class="card-copy"><h3>La ruta de los banderines</h3><p>Interpreta las pistas, administra tu energía y vuelve al refugio con tus banderines.</p><a class="play" href="./scoutRoute/" aria-label="Jugar a La ruta de los banderines">Jugar</a></div>
-   </article>
-   <article class="game">
-    <canvas id="river" width="360" height="120" aria-hidden="true"></canvas>
-    <div class="card-copy"><h3>La patrulla del río</h3><p>Combina las habilidades de tres scouts para cruzar el río y llevar el material al otro lado.</p><a class="play" href="./scoutRiver/" aria-label="Jugar a La patrulla del río">Jugar</a></div>
-   </article>
-   <article class="game">
-    <canvas id="challenge" width="360" height="120" aria-hidden="true"></canvas>
-    <div class="card-copy"><h3>Rumbo al gran juego</h3><p>Compite en memoria, orientación, relevos y mensajes cifrados. Juega a solas o por turnos.</p><a class="play" href="./scoutChallenge/" aria-label="Jugar a Rumbo al gran juego">Jugar</a></div>
-   </article>
-   <article class="game">
     <canvas id="cards" width="360" height="120" aria-hidden="true"></canvas>
     <div class="card-copy"><h3>Cartas de campamento</h3><p>Juega tu mano, planta cara a los imprevistos y reúne lo necesario para abrir el campamento.</p><a class="play" href="./scoutCards/" aria-label="Jugar a Cartas de campamento">Jugar</a></div>
    </article>
@@ -90,9 +74,6 @@ const colors={
  hero:['#e4ad78','#e6bb86','#927f79','#637a71','#536c53','#71906a','#c3a26f'],
  manager:['#c9dda5','#f4eab0','#829c8c','#547b6d','#618452','#7c9f61','#bdad78'],
  story:['#e8b880','#f8d891','#9b8b7b','#647e72','#5a795d','#81a06c','#cdb080'],
- route:['#bddbb6','#f9e3a8','#879891','#58754f','#739351','#94ae6a','#cfad6f'],
- river:['#b8d7dc','#f8eab9','#8298a7','#5c757c','#60845b','#86a668','#cdb080'],
- challenge:['#e7c585','#ffe6ab','#a18c7b','#657963','#6e9257','#91ad6d','#c9aa72'],
  cards:['#c7dab1','#fff0b0','#8b997f','#62766b','#64845e','#87a76d','#c6a575']
 };
 function landscape(id){
@@ -157,22 +138,7 @@ function landscape(id){
   const x=random(w),y=Math.floor(h*.58)+random(Math.floor(h*.36));
   if(x<w*.15||x>w*.9||y<h*.68)tree(x,y,4+random(id==='hero'?12:8));
  }
- if(id==='route'){
-  [185,218,285].forEach((x,i)=>{
-   const y=70+i*9;
-   rect(x,y,2,23,'#654830');polygon([[x+2,y],[x+19,y],[x+2,y+9]],'#fbc96f');
-  });
-  scout(241,89,'#8dc484','#473c32',8);scout(262,92,'#e9ad63','#604230',6);
- }else if(id==='river'){
-  for(let y=70;y<h;y++){
-   const x=101+Math.sin(y/17)*30;
-   rect(x,y,99,1,'#5892ab');rect(x+(y*7)%71,y,22,1,'#83b9c9');
-  }
-  rect(89,86,117,12,'#745440');
-  for(let x=90;x<206;x+=6)rect(x,87,4,10,'#c99c68');
-  scout(208,79,'#df9f5d','#604230',6);scout(228,84,'#e9cb68','#473c32',7);scout(250,79,'#7eb7dc','#513b33',8);
-  rect(270,94,15,12,'#855a42');rect(272,96,11,8,'#c5925f');
- }else if(id==='cards'){
+ if(id==='cards'){
   const covers=[['#a8c882',131,47],['#89bacc',167,37],['#efba72',203,47]];
   covers.forEach(([color,x,y],i)=>{
    rect(x+4,y+4,35,48,'#38463a');
@@ -188,12 +154,6 @@ function landscape(id){
     rect(x+16,y+20,5,3,'#ffec9f');
    }
   });
- }else if(id==='challenge'){
-  ['#df9f5d','#e9cb68','#7eb7dc','#d8897d','#8dc484'].forEach((shirt,i)=>{
-   const x=140+i*24;
-   rect(x,60,2,19,'#66472f');polygon([[x+2,61],[x+15,61],[x+2,68]],shirt);
-   scout(x,83,shirt,i%2?'#473c32':'#6a4b39',6+i);
-  });
  }else if(id==='story'){
   [[.39,'#e9a363'],[.46,'#ebcf68'],[.53,'#79aed9'],[.6,'#db8377'],[.67,'#8dc484']].forEach(([x,shirt],i)=>{
    scout(w*x,h*.74-i,shirt,i%2?'#473c32':'#6a4b39',6+i);
@@ -208,26 +168,7 @@ function landscape(id){
   rect(x+49,y-29,2,23,'#634c42');rect(x+51,y-29,15,8,'#edbc73');rect(x+56,y-27,3,4,'#4b7053');
  }
 }
-['hero','manager','story','route','river','challenge','cards'].forEach(landscape);
-const winter = document.getElementById('mystery').getContext('2d');
-if (winter) {
- const block=(x,y,w,h,color)=>{winter.fillStyle=color;winter.fillRect(x,y,w,h)};
- block(0,0,360,120,'#354962');block(0,87,360,33,'#bcd1de');
- block(91,16,15,15,'#ffe7b5');
- for(let i=0;i<60;i++) block((i*71)%360,(i*31)%120,2,1,'#e1eef2');
- for(const x of [25,48,78,112,293,319,342]){
-  block(x-2,74,4,22,'#4e4b54');
-  for(let i=1;i<=5;i++){
-   block(x-i*3,45+i*7,i*6,7,'#2d4b53');block(x-i*3,45+i*7,i*4,2,'#d7e5ea');
-  }
- }
- block(134,49,135,49,'#68493d');block(126,42,151,7,'#342c34');block(126,40,151,4,'#e1eef2');
- for(let y=52;y<96;y+=6) block(134,y,135,2,'#906449');
- block(191,63,27,34,'#382c30');block(149,60,30,22,'#eeb471');
- block(163,60,2,22,'#674739');block(149,70,30,2,'#674739');
- block(233,60,23,14,'#eeb471');block(129,97,145,5,'#8e6e5f');
- for(let i=0;i<6;i++) block(243+i*9,102+i*2,4,2,'#6e899e');
-}
+['hero','manager','story','cards'].forEach(landscape);
 </script>
 </body>
 </html>
