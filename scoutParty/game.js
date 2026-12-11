@@ -1,7 +1,7 @@
 'use strict';
 const {el,shuffle,painter,tree,scout}=ScoutGame;
 const {start,action,view}=CampParty;
-const rooms=createScoutRooms('scoutgames-festival-v4-',3);
+const rooms=createScoutRooms('scoutgames-festival-v5-',3);
 const arcade=FestivalArcadeView;
 const members=new Map();
 const colors=['#edb573','#8bcbae','#d6abd9','#92bce1'];
@@ -58,12 +58,13 @@ function piece(index,kind){
 }
 function roulette(){
  const list=el('roulette'), phase=state?.phase;
- list.hidden=!['roulette','ready','challenge'].includes(phase);
+ list.hidden=!['roulette','ready'].includes(phase);
  if(list.hidden){clearInterval(rouletteTimer);spinRound=0;return;}
  if(phase!=='roulette'||spinRound!==state.round){
   clearInterval(rouletteTimer);
   list.replaceChildren(...state.candidates.map(key=>{
-   const card=document.createElement('li');card.textContent=FestivalArcade.games[key].title;
+   const card=document.createElement('li'),game=FestivalArcade.games[key];
+   card.append(FestivalArt.preview(game),game.title);
    if(key===state.challenge?.kind)card.classList.add('highlight','chosen');
    return card;
   }));
@@ -75,6 +76,20 @@ function roulette(){
   const tick=()=>Array.from(list.children).forEach((item,i)=>item.classList.toggle('highlight',i===index%list.children.length));
   tick();rouletteTimer=setInterval(()=>{index++;tick();},135);
  }
+}
+function renderCatalog(){
+ const {groups,games}=FestivalCatalog;
+ el('catalog').replaceChildren(...groups.map(group=>{
+  const section=document.createElement('section'), heading=document.createElement('h3'),list=document.createElement('ul');
+  heading.textContent=group.name;list.className='catalog-list';
+  for(const game of Object.values(games).filter(entry=>entry.group===group.id)){
+   const card=document.createElement('li'), title=document.createElement('strong'), hint=document.createElement('p'), inspiration=document.createElement('small');
+   title.textContent=game.title;hint.textContent=game.hint;
+   inspiration.textContent='Inspiración: '+game.reference;
+   card.append(FestivalArt.preview(game),title,hint,inspiration);list.append(card);
+  }
+  section.append(heading,list);return section;
+ }));
 }
 function standings(){
  const table=el('standings');table.hidden=!state?.round;
@@ -275,6 +290,6 @@ function drawScene(frame=0){
  if(frame%3===0){rect(100,73,3,3,'#ffd77c');rect(94,68,2,2,'#ffd77c');}
  rect(75,101,21,3,'#574535');rect(82,93,7,9,'#ed954e');
 }
-drawScene();render();
+drawScene();renderCatalog();render();
 let sceneFrame=0;
 setInterval(()=>{if(!document.hidden)drawScene(matchMedia('(prefers-reduced-motion: reduce)').matches?0:++sceneFrame);},190);

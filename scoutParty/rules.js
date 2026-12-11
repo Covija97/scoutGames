@@ -2,9 +2,9 @@
 globalThis.CampParty=(()=>{
  const arcade=FestivalArcade;
  const formats={
-  2:[{label:'1 vs 1',sizes:[1,1]}],
-  3:[{label:'1 vs 2',sizes:[1,2]},{label:'1 vs 1 vs 1',sizes:[1,1,1]}],
-  4:[{label:'2 vs 2',sizes:[2,2]},{label:'1 vs 3',sizes:[1,3]},{label:'1 vs 1 vs 1 vs 1',sizes:[1,1,1,1]}]
+  2:[{label:'1 vs 1',group:'duel',sizes:[1,1]}],
+  3:[{label:'1 vs 2',group:'asym',sizes:[1,2]},{label:'1 vs 1 vs 1',group:'free',sizes:[1,1,1]}],
+  4:[{label:'2 vs 2',group:'teams',sizes:[2,2]},{label:'1 vs 3',group:'asym',sizes:[1,3]},{label:'1 vs 1 vs 1 vs 1',group:'free',sizes:[1,1,1,1]}]
  };
  function beginRound(run,random,shuffle){
   const pool=formats[run.players.length];
@@ -18,17 +18,16 @@ globalThis.CampParty=(()=>{
   }
   run.format=format.label;
   run.teams=format.sizes.map(size=>seats.splice(0,size));
-  run.candidates=shuffle(Object.keys(arcade.games)).slice(0,4);
-  const fresh=run.candidates.filter(kind=>kind!==run.lastKind);
-  const kind=fresh[Math.floor(random()*fresh.length)];
-  run.lastKind=kind;
+  const eligible=Object.values(arcade.games).filter(game=>game.group===format.group).map(game=>game.id);
+  run.candidates=shuffle(eligible).slice(0,4);
+  const kind=run.candidates[Math.floor(random()*run.candidates.length)];
   run.challenge={kind,seed:Math.floor(random()*0x100000000)};
   run.answers={};run.results=[];run.ready={};
   run.phase='roulette';
  }
  function start(members,total,random,shuffle){
   if(!formats[members.length]||!Number.isInteger(total)||total<3||total>12)return null;
-  const run={round:1,total,players:members.map(p=>({...p,points:0,wins:0})),formats:[],soloSeats:[],lastKind:null};
+  const run={round:1,total,players:members.map(p=>({...p,points:0,wins:0})),formats:[],soloSeats:[]};
   beginRound(run,random,shuffle);
   return run;
  }

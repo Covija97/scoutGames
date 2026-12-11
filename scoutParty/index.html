@@ -7,14 +7,16 @@
 <link rel="icon" href="../media/favicon.png">
 <link rel="stylesheet" href="../media/scout-theme.css">
 <link rel="stylesheet" href="../media/scout-games.css">
-<link rel="stylesheet" href="party.css?v=presentador">
+<link rel="stylesheet" href="party.css?v=catalogo">
 <title>Festival de patrullas · ScoutGames</title>
 <script src="../media/scout-games.js" defer></script>
 <script src="../media/scout-rooms.js" defer></script>
-<script src="arcade.js?v=presentador" defer></script>
-<script src="rules.js?v=presentador" defer></script>
-<script src="arcade-view.js?v=presentador" defer></script>
-<script src="game.js?v=presentador" defer></script>
+<script src="catalog.js" defer></script>
+<script src="art.js" defer></script>
+<script src="arcade.js?v=catalogo" defer></script>
+<script src="rules.js?v=catalogo" defer></script>
+<script src="arcade-view.js?v=catalogo" defer></script>
+<script src="game.js?v=catalogo" defer></script>
 </head>
 <body>
 <header><div class="wrap"><h1 class="brand"><span class="brand-icon" aria-hidden="true">◆</span> Festival de patrullas</h1><a class="back-button" href="../">Volver a ScoutGames</a></div></header>
@@ -62,10 +64,13 @@
    <button id="leave">Salir de la sala</button>
   </section>
   <details open><summary>Cómo se juega</summary>
-   <ol class="log"><li>Quien crea la sala elige entre 3 y 12 rondas.</li><li>En cada ronda se sortean un minijuego y el reparto de equipos. Leed la explicación y pulsad «Listo». La prueba empieza cuando todas las personas estén listas.</li><li>En equipos se compara la media de puntos del minijuego, para que un equipo grande y uno pequeño compitan en igualdad.</li><li>Cada integrante del equipo ganador recibe 3 puntos. Si varios equipos empatan con la mejor puntuación, reciben 2 por persona. Gana quien sume más puntos del torneo.</li></ol>
+   <ol class="log"><li>Quien crea la sala elige entre 3 y 12 rondas.</li><li>En cada ronda aparecen cuatro minijuegos posibles para el formato sorteado y sale uno al azar. Leed la explicación y pulsad «Listo». La prueba empieza cuando todas las personas estén listas.</li><li>En equipos se compara la media de puntos del minijuego, para que un equipo grande y uno pequeño compitan en igualdad.</li><li>Cada integrante del equipo ganador recibe 3 puntos. Si varios equipos empatan con la mejor puntuación, reciben 2 por persona. Gana quien sume más puntos del torneo.</li></ol>
   </details>
  </aside>
 </div>
+<details class="panel pad catalog"><summary>Catálogo de 20 minijuegos por formato</summary>
+ <div id="catalog"></div>
+</details>
 <noscript>Activa JavaScript para jugar.</noscript>
 </main>
 </body>

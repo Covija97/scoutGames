@@ -35,7 +35,7 @@ globalThis.FestivalArcadeView=(()=>{
   [7,20,223,236].forEach((x,index)=>tree(rect,x,64+(index%2)*11));
   if(night)for(let i=0;i<16;i++)rect(i*53%240,4+i*17%41,1+Number((i+time)%5===0),1,'#e1dcc1');
  }
- function paintAcorns(rect,simulation,time,color){
+ function paintAcorns(rect,simulation,time,color,config){
   for(let y=0;y<4;y++)for(let x=0;x<6;x++){
    rect(24+32*x,4+30*y,30,28,(x+y)%2?'#56764b':'#466b43');
   }
@@ -43,14 +43,19 @@ globalThis.FestivalArcadeView=(()=>{
   rect(34+x*32,12+y*30,12,12,'#e1a95e');
   rect(32+x*32,11+y*30,16,4,'#79563a');
   rect(38+x*32,8+y*30,5,4,'#76503a');
+  if(config.shift){
+   rect(32+x*32,10+y*30,16,13,'#ae805e');rect(38+x*32,10+y*30,3,13,'#e1ba86');
+   rect(25,2,188*(1-(time%config.shift)/config.shift),3,'#e7b66b');
+  }
   rect(31+simulation.x*32,10+simulation.y*30,17,17,'#243f35');
   avatar(rect,36+simulation.x*32,5+simulation.y*30,color,time);
  }
- function paintRiver(rect,challenge,simulation,time,color){
+ function paintRiver(rect,challenge,simulation,time,color,config){
+  const period=config.waveTicks??12;
   for(let lane=0;lane<5;lane++)rect(16+42*lane,0,39,128,lane%2?'#3b7987':'#326b80');
   for(let wave=0;wave<2;wave++){
-   const current=Math.floor(time/12)+wave,{blocked,bonus}=arcade.wave(challenge.seed,current);
-   const y=8+(time%12)*8-wave*96;
+   const current=Math.floor(time/period)+wave,{blocked,bonus}=arcade.wave(challenge.seed,current,config.obstacles);
+   const y=8+(time%period)*96/(period-1)-wave*103;
    for(const lane of blocked){rect(20+lane*42,y,31,9,'#795238');rect(22+lane*42,y+1,28,2,'#b28254');}
    rect(32+bonus*42,y,9,9,'#f3c477');
   }
@@ -58,18 +63,19 @@ globalThis.FestivalArcadeView=(()=>{
   avatar(rect,30+simulation.lane*42,93,color,time);
   if(simulation.mark&&time-simulation.mark.tick<4&&!simulation.mark.hit)rect(17+simulation.lane*42,102,4,16,'#e38d79');
  }
- function paintLantern(rect,challenge,simulation,time){
+ function paintLantern(rect,challenge,simulation,time,config){
   const spot=arcade.zone(challenge.seed,simulation.attempt), position=arcade.meter(time);
   rect(23,50,194,25,'#4a6b55');
-  for(let i=0;i<13;i++)rect(24+i*15,53,13,19,Math.abs(i-spot)<=1?'#e7b66b':'#335240');
+  for(let i=0;i<13;i++)rect(24+i*15,53,13,19,Math.abs(i-spot)<=(config.window??1)?'#e7b66b':'#335240');
   rect(27+position*15,49,7,27,'#f7f0c1');
   for(let i=0;i<Math.min(simulation.score,12);i++){
    const x=22+i*16;rect(x,87,10,14,'#e8ac63');rect(x+3,84,4,2,'#e4d7aa');
   }
   if(simulation.mark&&time-simulation.mark.tick<5)rect(112,29,16,9,simulation.mark.hit?'#a9d686':'#e08873');
  }
- function paintFlags(rect,challenge,simulation,time){
-  const cue=Math.floor(time/10), direction=arcade.signal(challenge.seed,cue);
+ function paintFlags(rect,challenge,simulation,time,config){
+  const period=config.cueTicks??10;
+  const cue=Math.floor(time/period), direction=arcade.signal(challenge.seed,cue);
   rect(86,20,68,70,'#456456');
   const shafts={up:[116,42,8,35],down:[116,34,8,35],left:[102,52,35,8],right:[103,52,35,8]};
   rect(...shafts[direction],'#ffda88');
@@ -81,11 +87,12 @@ globalThis.FestivalArcadeView=(()=>{
    if(direction==='right')rect(141-i,55-i,1,width,'#ffda88');
   }
   rect(43,106,154,6,'#466552');
-  rect(43,106,154*(1-(time%10)/10),6,'#b9d984');
+  rect(43,106,154*(1-(time%period)/period),6,'#b9d984');
   if(simulation.mark&&time-simulation.mark.tick<4)rect(111,94,18,5,simulation.mark.hit?'#b9d984':'#e08873');
  }
- function paintMeadow(rect,challenge,simulation,time,color){
-  const wave=Math.floor(time/20), wanted=arcade.wanted(challenge.seed,wave);
+ function paintMeadow(rect,challenge,simulation,time,color,config){
+  const period=config.waveTicks??20;
+  const wave=Math.floor(time/period), wanted=arcade.wanted(challenge.seed,wave);
   const palette=['#d0a570','#91bcaa','#c0a3ce'];
   function symbol(type,x,y,shade){
    if(type===0){rect(x-4,y,9,3,shade);rect(x-1,y-3,3,9,shade);}
@@ -98,12 +105,13 @@ globalThis.FestivalArcadeView=(()=>{
    symbol(type,38+32*x,35+24*y,'#354a42');
   }
   rect(84,4,71,16,'#304d3d');symbol(wanted,120,11,palette[wanted]);
-  rect(26,3,51*(1-(time%20)/20),4,'#f3d09a');
+  rect(26,3,51*(1-(time%period)/period),4,'#f3d09a');
   avatar(rect,36+simulation.x*32,23+simulation.y*24,color,time);
  }
- function paintPuddles(rect,challenge,simulation,time,color){
-  const wave=Math.floor(time/20), cue=arcade.puddle(challenge.seed,wave);
-  const x=58+(cue-time%20)*10;
+ function paintPuddles(rect,challenge,simulation,time,color,config){
+  const period=config.waveTicks??20;
+  const wave=Math.floor(time/period),cue=arcade.puddle(challenge.seed,wave,config);
+  const x=58+(cue-time%period)*10;
   rect(12,82,216,31,'#af9064');rect(12,107,216,4,'#74684a');
   rect(x,96,23,6,'#518e9f');rect(x+4,98,15,2,'#9cc7c8');
   const elapsed=time-simulation.jump;
@@ -115,14 +123,15 @@ globalThis.FestivalArcadeView=(()=>{
   const {challenge,inputs,color}=game,rect=painter(el('miniCanvas'));
   const current=Math.max(0,Math.min(time,arcade.length-1));
   const simulation=arcade.simulate(challenge,inputs,current);
-  landscape(rect,challenge.kind,current);
-  if(challenge.kind==='acorns')paintAcorns(rect,simulation,current,color);
-  else if(challenge.kind==='river')paintRiver(rect,challenge,simulation,current,color);
-  else if(challenge.kind==='meadow')paintMeadow(rect,challenge,simulation,current,color);
-  else if(challenge.kind==='puddles')paintPuddles(rect,challenge,simulation,current,color);
+  const {engine,config}=arcade.games[challenge.kind];
+  landscape(rect,engine,current);
+  if(engine==='acorns')paintAcorns(rect,simulation,current,color,config);
+  else if(engine==='river')paintRiver(rect,challenge,simulation,current,color,config);
+  else if(engine==='meadow')paintMeadow(rect,challenge,simulation,current,color,config);
+  else if(engine==='puddles')paintPuddles(rect,challenge,simulation,current,color,config);
   else{
-   if(challenge.kind==='flags')paintFlags(rect,challenge,simulation,current);
-   else paintLantern(rect,challenge,simulation,current);
+   if(engine==='flags')paintFlags(rect,challenge,simulation,current,config);
+   else paintLantern(rect,challenge,simulation,current,config);
    avatar(rect,30,95,color,current);
   }
   const seconds=time<0?'Empieza en '+Math.ceil(-time/10):Math.max(0,Math.ceil((arcade.length-time)/10))+' s';
@@ -152,7 +161,7 @@ globalThis.FestivalArcadeView=(()=>{
   controls.replaceChildren(...keys.map(command=>{
    const button=document.createElement('button');
    button.dataset.dir=command;
-   if(command==='hit')button.textContent=challenge.kind==='puddles'?'Saltar':'Encender';
+   if(command==='hit')button.textContent=arcade.games[challenge.kind].engine==='puddles'?'Saltar':'Encender';
    else {button.textContent=labels[command][0];button.setAttribute('aria-label',labels[command][1]);}
    button.onclick=()=>input(command);return button;
   }));
