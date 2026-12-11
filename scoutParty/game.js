@@ -7,7 +7,7 @@ const members=new Map();
 const {colors,paint}=FestivalCharacters;
 const podium=FestivalPodium;
 let role='',code='',guestHost='',nickname='',run=null,state=null,waiting=false,nextId=1,notice='';
-let hostTimer=0,scheduled='',rouletteTimer=0,spinRound=0,wheelStep=0;
+let hostTimer=0,scheduled='',rouletteTimer=0,spinRound=0,wheelStep=0,lobbyArrival='';
 for(let rounds=3;rounds<=12;rounds++){
  const option=document.createElement('option');option.value=String(rounds);option.textContent=String(rounds);
  el('roundTotal').append(option);
@@ -17,7 +17,7 @@ function status(text){el('status').textContent=text;}
 function busy(value){el('create').disabled=value;el('join').disabled=value;}
 function exit(message){
  rooms.close();role='';code='';guestHost='';run=null;state=null;waiting=false;
- nextId=1;members.clear();notice='';arcade.stop();resetTimers();
+ nextId=1;members.clear();notice='';lobbyArrival='';arcade.stop();resetTimers();
  el('inviteQr').open=false;el('qrCanvas').hidden=true;qrCode='';
  busy(false);render();status(message);
 }
@@ -32,11 +32,24 @@ function schedule(){
  clearTimeout(hostTimer);scheduled=key;
  if(key)hostTimer=setTimeout(()=>request(type),type==='reveal'?3600:11000);
 }
+function receiveState(next){
+ if(next.phase==='lobby'){
+  const arrivals=next.players.filter(person=>state?
+   !state.players.some(previous=>previous.id===person.id):role==='guest'&&person.id===next.me);
+  if(arrivals.length){
+   const names=new Intl.ListFormat('es').format(arrivals.map(person=>person.name));
+   lobbyArrival='¡'+names+(arrivals.length===1?' se ha unido':' se han unido')+' a la sala!';
+  }else if(state?.phase!=='lobby'||next.players.length<state.players.length){
+   lobbyArrival='';
+  }
+ }else lobbyArrival='';
+ state=next;render();
+}
 function publish(){
  const group=[...members.values()];
  for(const [key,person] of members){
   const payload={type:'state',code,notice,view:view(run,person.id,group)};
-  if(key==='host'){state=payload.view;render();}
+  if(key==='host')receiveState(payload.view);
   else rooms.send(key,payload);
  }
  schedule();
@@ -141,7 +154,7 @@ function teams(){
  }));
 }
 const lines={
- lobby:['¡Bienvenidos al festival! Pasad el código a quien falte por llegar.','¡Micrófono listo y faroles encendidos! Estamos esperando a los demás jugadores.'],
+ lobby:['¡Ya estamos en la sala! Pasad el código a quien falte por llegar.','¡Micrófono listo y faroles encendidos! Estamos esperando a los demás jugadores.'],
  roulette:['¡Que gire la ruleta! ¿Qué reto nos deparará el campamento?','¡Agarraos las pañoletas! La siguiente prueba está a punto de salir.','¡Sube la tensión! Vamos a descubrir el siguiente minijuego.','¡Mirad la ruleta! Esta ronda puede cambiarlo todo.'],
  start:['¡Luces listas y jugadores preparados! Mirad la cuenta atrás.','¡El cronómetro está a punto de arrancar! Dadlo todo.','¡Ya estamos todos! Que se prepare el campamento.'],
  rise:['¡Preparad un redoble! El podio está subiendo.','¡Silencio en el campamento! Vamos a ver quién toma la delantera.','¡Estos pedestales tienen algo que contar! Mirad a lo alto.'],
@@ -179,7 +192,7 @@ function announceRecap(revealed){
  if(report?.tied){say('¡Empate en lo alto! '+report.current+' conserva la corona, pero el podio está al rojo vivo.','intriga');return;}
  if(report?.current){
   const messages=[
-   '¡'+report.current+' lidera el festival con '+report.points+' puntos!',
+   '¡'+report.current+' lidera la clasificación con '+report.points+' puntos!',
    '¡Aplausos para '+report.current+'! Sigue en lo más alto con '+report.points+' puntos.',
    '¡Mirad ese pedestal! '+report.current+' tiene '+report.points+' puntos y va en cabeza.'
   ];
@@ -194,7 +207,7 @@ function render(){
  el('roundSettings').hidden=role!=='host'||!['lobby','finished'].includes(state?.phase);
  const revealed=podium.update(state,render);
  roulette();teams();standings(revealed);
- if(!state){arcade.stop();el('phase').textContent='Torneo';say('¡Bienvenidos al festival! Preparad vuestro apodo y entrad en una sala.');return;}
+ if(!state){arcade.stop();el('phase').textContent='Torneo';say('¡Bienvenidos a La Ruleta Scout! Preparad vuestro apodo y entrad en una sala.');return;}
  const {players,me,phase}=state;
  if(phase!=='challenge')arcade.stop();
  el('roomCode').textContent=code;el('count').textContent=players.length+'/4';
@@ -210,7 +223,7 @@ function render(){
  }
  if(phase==='lobby'){
   el('phase').textContent='Sala del torneo';
-  say(line('lobby'),'alegria');
+  say(lobbyArrival||line('lobby'),'alegria');
   status(notice||(players.length>=2?'Todo listo. Elige las rondas y empieza el torneo.':'Comparte el código para que se una otra persona.'));
   startButton('Empezar torneo');return;
  }
@@ -222,8 +235,8 @@ function render(){
   const winner=names[0],margin=best-Math.max(0,...players.filter(p=>p.name!==winner).map(p=>p.points));
   const ending=names.length>1?'¡Qué final tan igualado! '+names.join(' y ')+' comparten la victoria con '+pointText(best)+'.':
    margin===1?'¡Por un solo punto! '+winner+' se lleva la corona en un final de foto.':
-   margin>=6?'¡Vaya festival, '+winner+'! Una ventaja de '+pointText(margin)+' y la corona en lo más alto.':
-   '¡Que caiga el confeti! '+winner+' cierra el festival con '+pointText(best)+' y se lleva la corona.';
+   margin>=6?'¡Vaya torneo, '+winner+'! Una ventaja de '+pointText(margin)+' y la corona en lo más alto.':
+   '¡Que caiga el confeti! '+winner+' cierra el torneo con '+pointText(best)+' y se lleva la corona.';
   say(ending,'alegria');
   status(names.length===1?'Gana '+names[0]+' con '+pointText(best)+'.':'Empate entre '+names.join(', ')+' con '+pointText(best)+'.');
   startButton('Jugar otro torneo');return;
@@ -343,7 +356,7 @@ rooms.addEventListener('message',event=>{
   if(packet.type==='notice'){exit(packet.text);return;}
   if(packet.type==='state'&&packet.view&&Array.isArray(packet.view.players)){
    if(state?.phase==='finished'&&packet.view.phase==='roulette'&&packet.view.round===1)resetTimers();
-   state=packet.view;code=packet.code;notice=packet.notice;waiting=false;render();
+   code=packet.code;notice=packet.notice;waiting=false;receiveState(packet.view);
   }
  }
 });
@@ -365,7 +378,7 @@ function say(line,mood='neutral',title=''){
  ready.hidden=!title;
  if(el('presenterLine').textContent!==line)el('presenterLine').textContent=line;
  el('presenter').dataset.mood=mood;
- const phase=state?.phase||'welcome';
+ const phase=state?.phase==='lobby'&&lobbyArrival?'arrival':state?.phase||'welcome';
  const message=title?[title+'.',line,ready.textContent].join(' '):line;
  FestivalVoice.announce(message,mood,phase,state?.round);
 }

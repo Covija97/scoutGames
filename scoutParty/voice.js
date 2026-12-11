@@ -6,6 +6,7 @@ globalThis.FestivalVoice=(()=>{
  const replay=document.getElementById('presenterReplay');
  const player=document.getElementById('presenterAudio');
  const sampleRate=16000;
+ const spanishRate={neutral:1,alegria:1.04,intriga:1.04,sorpresa:1.04};
  const preference='scoutgames-festival-voice',stylePreference=preference+'-style';
  let enabled=true,active=false,current=null,synthesizer=null,loading=null;
  let generation=0,clip=null,tail=null;
@@ -103,10 +104,11 @@ globalThis.FestivalVoice=(()=>{
   const speak=()=>{
    if(ticket!==generation)return;
    if(style.value!=='castellano')return output(character(entry),ticket);
-   if(synthesizer)return output(narration(entry.text),ticket,entry.mood==='neutral'?1:1.04);
+   const rate=spanishRate[entry.mood]??spanishRate.neutral;
+   if(synthesizer)return output(narration(entry.text),ticket,rate);
    const greeting=gesture?output(character({text:'¡Hola!',mood:entry.mood}),ticket):null;
    return Promise.all([greeting,loadVoice()]).then(()=>{
-    if(ticket===generation)return output(narration(entry.text),ticket,entry.mood==='neutral'?1:1.04);
+    if(ticket===generation)return output(narration(entry.text),ticket,rate);
    }).catch(()=>{
     if(ticket!==generation)return;
     style.value='personaje';
@@ -135,7 +137,8 @@ globalThis.FestivalVoice=(()=>{
   if(current?.text===text&&current.phase===phase&&current.round===round)return;
   const queue=(current?.phase==='roulette'&&phase==='ready'&&current.round===round)||
    (current?.phase==='recap'&&phase==='recap'&&current.round===round)||
-   (current?.phase==='welcome'&&phase==='lobby');
+   (current?.phase==='welcome'&&phase==='lobby')||
+   (current?.phase==='arrival'&&['arrival','roulette'].includes(phase));
   current={text,mood,phase,round};
   if((active||clip)&&!document.hidden)play(current,{queue});
  }
