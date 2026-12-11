@@ -2,6 +2,20 @@
 globalThis.FestivalCharacters=(()=>{
  const {painter}=ScoutGame;
  const colors=['#edb573','#8bcbae','#d6abd9','#92bce1'];
+ const scarf=[
+  'ppp........ppp',
+  'rppp......pppr',
+  '.rppp....pppr.',
+  '..rppp..pppr..',
+  '...rppppppr...',
+  '....rkkkkr....',
+  '.....dkdd.....',
+  '....rppppr....',
+  '....rppppr....',
+  '...rpr..rpr...',
+  '...rr....rr...'
+ ];
+ const scarfColors={p:'#814caa',d:'#58336f',k:'#ae78cd',r:'#fff7ef'};
  function draw(rect,x,y,shirt,{host=false,scale=1,frame=0,mood='neutral',pose='idle',direction=1}={}){
   const paint=(a,b,w,h,color)=>{
   const left=direction<0?26-a-w:a;
@@ -43,8 +57,6 @@ globalThis.FestivalCharacters=(()=>{
   }else paint(11,16,5,frame%3===0&&host?2:1,'#8e473f');
   paint(2,20,22,12,dark);paint(4,21,18,10,host?'#41485f':shirt);const stride=pose==='run'?[1,0,-1,0][frame%4]:pose==='jump'?1:0;
   paint(3-stride*2,25-stride*2,3,5,skin);paint(20+stride*2,25+stride*2,3,5,skin);
-  paint(8,21,10,2,'#fff7ef');paint(9,23,8,2,'#fff7ef');paint(11,25,4,2,'#fff7ef');
-  paint(9,21,8,1,'#814caa');paint(10,22,6,2,'#814caa');paint(12,24,2,2,'#814caa');
   if(pose==='cheer'){
    paint(0,17,4,9,dark);paint(22,16,4,10,dark);
    paint(0,15,4,4,skin);paint(22,14,4,4,skin);
@@ -59,13 +71,16 @@ globalThis.FestivalCharacters=(()=>{
   if(host){
    paint(5,23,3,7,'#30364a');paint(18,23,3,7,'#30364a');
    paint(6,23,2,5,'#64718c');paint(18,23,2,5,'#64718c');
-   paint(9,26,8,4,'#eee4d0');paint(12,26,2,4,'#a46cba');
+   paint(9,23,8,7,'#eee4d0');
    paint(18,28,3,1,'#e4ad55');paint(14,29,1,1,'#d9b677');
    paint(2,3,22,2,'#e1a95e');paint(4,0,17,3,'#a9653d');paint(8,1,7,1,'#ffe0a2');
    paint(23,22,8,5,dark);paint(23,23,6,4,skin);paint(27,16,3,10,'#483f4a');
    paint(25,11,7,7,dark);paint(26,12,5,4,'#abb4bc');paint(27,13,3,1,'#ecf0dd');
    if(frame%3===0){paint(22,9,2,2,'#ffe087');paint(26,6,2,2,'#ffe087');}
   }
+  scarf.forEach((row,top)=>[...row].forEach((pixel,left)=>{
+   if(scarfColors[pixel])paint(6+left,20+top,1,1,scarfColors[pixel]);
+  }));
  }
  function paint(canvas,shirt,options={}){
   const rect=painter(canvas);

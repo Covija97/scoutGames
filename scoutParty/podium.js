@@ -88,7 +88,13 @@ globalThis.FestivalPodium=(()=>{
   for(const [id,slot] of slots){if(!ids.has(id)){slot.node.remove();slots.delete(id);}}
   people.forEach((person,index)=>{
    if(!slots.has(person.id))slots.set(person.id,makeSlot(person,index));
-   slots.get(person.id).name.textContent=person.name;
+   const slot=slots.get(person.id),color=colors[index];
+   if(slot.color!==color){
+    slot.color=color;
+    slot.node.style.setProperty('--team',color);
+    paint(slot.canvas,color);
+   }
+   slot.name.textContent=person.name;
   });
  }
  function heights(people){
