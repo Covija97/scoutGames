@@ -2,9 +2,10 @@
 const {el,shuffle,painter,tree,scout}=ScoutGame;
 const {prompts,replies}=CampPhrases;
 const rooms=PhraseRooms;
-const minimum=4,maximum=10,handSize=6,totalRounds=5;
+const minimum=4,maximum=10,handSize=6,totalRounds=5,maxReply=120;
 const hostId='host';
 let role='', code='', nickname='', hostPeer='', pending=false, state=null, game=null;
+let draftRound=0;
 
 function room(name){
  return {phase:'lobby',round:0,players:new Map([[hostId,{name,hand:[],points:0}]])};
@@ -15,6 +16,7 @@ function beginRound(run){
  run.plays=new Map();
  run.votes=new Map();
  run.order=[];
+ run.tokens=shuffle([...Array(maximum).keys()]);
  run.result=[];
  run.phase='write';
  for(const player of run.players.values()){
@@ -40,11 +42,10 @@ function updatePhase(run){
   const tally=new Map();
   for(const id of run.votes.values())tally.set(id,(tally.get(id)||0)+1);
   const top=Math.max(...tally.values());
-  run.result=run.order.map(id=>{
-   const player=[...run.plays].find(([,card])=>card===id)[0];
-   const votes=tally.get(id)||0, winner=votes===top;
+  run.result=run.order.map(({token,text,player})=>{
+   const votes=tally.get(token)||0, winner=votes===top;
    if(winner)run.players.get(player).points++;
-   return {id,name:run.players.get(player).name,votes,winner};
+   return {text,name:run.players.get(player).name,votes,winner};
   });
   run.phase='result';
  }
@@ -55,14 +56,22 @@ function action(run,id,packet){
  if(packet.type==='start')return id===hostId&&beginGame(run);
  if(packet.type==='next'&&id===hostId&&run.phase==='result'){
   if(run.round===totalRounds){run.phase='finished';return true;}
-  run.discard.push(...run.plays.values());beginRound(run);return true;
+  for(const answer of run.plays.values())if(answer.card!==undefined)run.discard.push(answer.card);
+  beginRound(run);return true;
  }
  if(packet.round!==run.round)return false;
- if(packet.type==='play'&&run.phase==='write'&&!run.plays.has(id)&&player.hand.includes(packet.card)){
-  player.hand.splice(player.hand.indexOf(packet.card),1);
-  run.plays.set(id,packet.card);
- }else if(packet.type==='vote'&&run.phase==='vote'&&!run.votes.has(id)&&run.order.includes(packet.card)&&run.plays.get(id)!==packet.card){
-  run.votes.set(id,packet.card);
+ if(run.phase==='write'&&!run.plays.has(id)){
+  let text,card;
+  if(packet.type==='play'&&player.hand.includes(packet.card)){
+   card=packet.card;text=replies[card];player.hand.splice(player.hand.indexOf(card),1);
+  }else if(packet.type==='write'){
+   text=cleanReply(packet.text);
+   if(!text)return false;
+  }else return false;
+  run.plays.set(id,{token:run.tokens.pop(),player:id,text,card});
+ }else if(packet.type==='vote'&&run.phase==='vote'&&!run.votes.has(id)&&
+          run.order.some(answer=>answer.token===packet.token)&&run.plays.get(id)?.token!==packet.token){
+  run.votes.set(id,packet.token);
  }else return false;
  updatePhase(run);return true;
 }
@@ -77,23 +86,24 @@ function removePlayer(run,id){
   return;
  }
  const answer=run.plays.get(id);
- if(answer!==undefined){
-  run.plays.delete(id);run.discard.push(answer);
-  run.order=run.order.filter(card=>card!==answer);
+ if(answer){
+  run.plays.delete(id);
+  if(answer.card!==undefined)run.discard.push(answer.card);
+  run.order=run.order.filter(entry=>entry!==answer);
  }
  run.votes.delete(id);
- for(const [voter,card] of run.votes)if(card===answer)run.votes.delete(voter);
+ if(answer)for(const [voter,token] of run.votes)if(token===answer.token)run.votes.delete(voter);
  if(run.players.size<3){run.phase='finished';return;}
  updatePhase(run);
 }
 function snapshot(run,id){
- const player=run.players.get(id);
+ const player=run.players.get(id), played=run.plays?.get(id);
  return {
   code,phase:run.phase,round:run.round,prompt:run.prompt,host:id===hostId,
   players:[...run.players].map(([key,{name,points}])=>({name,points,you:id===key})),
-  hand:player.hand,played:run.plays?.get(id),voted:run.votes?.get(id),
+  hand:player.hand,played:played?{token:played.token,text:played.text}:null,voted:run.votes?.get(id),
   done:run.phase==='write'?run.plays.size:run.phase==='vote'?run.votes.size:0,
-  answers:run.phase==='vote'?run.order:[],result:run.phase==='result'?run.result:[]
+  answers:run.phase==='vote'?run.order.map(({token,text})=>({token,text})):[],result:run.phase==='result'?run.result:[]
  };
 }
 function publish(){
@@ -103,9 +113,9 @@ function publish(){
   else rooms.send(id,{type:'state',view});
  }
 }
-function request(type,card){
+function request(type,data={}){
  if(!state||pending)return;
- const packet={type,round:state.round,card};
+ const packet={type,round:state.round,...data};
  if(role==='host'){
   if(action(game,hostId,packet))publish();
  }else{
@@ -117,6 +127,7 @@ function render(){
  el('entry').hidden=Boolean(state);
  el('lobby').hidden=!state;
  el('round').hidden=true;
+ el('writeForm').hidden=true;
  el('advance').hidden=true;
  if(!state){el('stageTitle').textContent='Crea una sala o únete';return;}
  const {players,phase,round}=state;
@@ -136,6 +147,7 @@ function render(){
    el('status').textContent=players.length<3?'Partida cerrada porque quedan menos de tres personas.':
     winners.length===1?'Gana '+winners[0]+' con '+highest+(highest===1?' punto.':' puntos.'):'Empate entre '+winners.join(', ')+' con '+highest+' puntos.';
   }else el('status').textContent=players.length<minimum?'Comparte el código. Faltan '+(minimum-players.length)+' para empezar.':'Todo listo. Quien creó la sala puede empezar.';
+  draftRound=0;
   if(state.host){
    el('advance').hidden=false;el('advance').disabled=players.length<minimum;
    el('advance').textContent=finished?'Jugar otra partida':'Empezar partida';
@@ -148,15 +160,22 @@ function render(){
  const title='Ronda '+round+'/'+totalRounds+' · ';
  if(phase==='write'){
   el('stageTitle').textContent=title+'Completa la frase';
-  const submitted=state.played!==undefined;
-  const hand=submitted?[state.played,...state.hand]:state.hand;
-  el('choices').replaceChildren(...hand.map(id=>answerButton(id,'play',submitted,id===state.played)));
+  const submitted=Boolean(state.played);
+  if(draftRound!==round){el('written').value='';draftRound=round;}
+  el('writeForm').hidden=submitted;
+  el('submitWritten').disabled=pending;
+  const hand=state.hand.map(card=>answerButton(replies[card],()=>request('play',{card}),submitted));
+  if(submitted)hand.unshift(answerButton(state.played.text,null,true,true,true));
+  el('choices').replaceChildren(...hand);
   el('status').textContent=pending?'Enviando tu respuesta…':
    (submitted?'Respuesta enviada. ':'Elige una carta. ')+state.done+'/'+players.length+' han respondido.';
  }else if(phase==='vote'){
   el('stageTitle').textContent=title+'Vota tu favorita';
   const submitted=state.voted!==undefined;
-  el('choices').replaceChildren(...state.answers.map(id=>answerButton(id,'vote',submitted||id===state.played,id===state.voted,id===state.played)));
+  el('choices').replaceChildren(...state.answers.map(({token,text})=>{
+   const mine=token===state.played?.token;
+   return answerButton(text,()=>request('vote',{token}),submitted||mine,token===state.voted,mine);
+  }));
   el('status').textContent=pending?'Enviando tu voto…':
    (submitted?'Voto enviado. ':'Elige una respuesta ajena. ')+state.done+'/'+players.length+' han votado.';
  }else{
@@ -165,7 +184,7 @@ function render(){
    const item=document.createElement('div'), label=document.createElement('small');
    item.className='phrase-card'+(answer.winner?' winner':'');
    label.textContent=answer.name+' · '+answer.votes+(answer.votes===1?' voto':' votos')+(answer.winner?' · +1 punto':'');
-   item.append(replies[answer.id],label);return item;
+   item.append(answer.text,label);return item;
   }));
   el('status').textContent=state.host?'Puedes continuar cuando todos hayan leído las respuestas.':'Esperando a que quien creó la sala continúe.';
   if(state.host){
@@ -175,21 +194,24 @@ function render(){
   }
  }
 }
-function answerButton(id,type,disabled,selected,mine=false){
+function answerButton(text,handler,disabled,selected=false,mine=false){
  const button=document.createElement('button');
  button.className='phrase-card'+(mine?' mine':'');
- button.textContent=replies[id];
+ button.textContent=text;
  if(mine){const label=document.createElement('small');label.textContent='Tu respuesta';button.append(label);}
  button.disabled=disabled||pending;
  button.setAttribute('aria-pressed',String(selected));
- button.onclick=()=>request(type,id);
+ button.onclick=handler;
  return button;
 }
 function status(text){el('status').textContent=text;}
 function entryBusy(busy){el('create').disabled=busy;el('join').disabled=busy;}
 function exit(message=''){
- rooms.close();role='';state=null;game=null;hostPeer='';pending=false;
+ rooms.close();role='';state=null;game=null;hostPeer='';pending=false;draftRound=0;el('written').value='';
  entryBusy(false);render();status(message);
+}
+function cleanReply(value){
+ return typeof value==='string'?value.trim().replace(/\s+/g,' ').slice(0,maxReply):'';
 }
 function cleanName(value){return typeof value==='string'?value.trim().replace(/\s+/g,' ').slice(0,24):'';}
 async function enter(asHost){
@@ -206,6 +228,13 @@ async function enter(asHost){
   }else await rooms.join(key);
  }catch(error){exit(error.message);}
 }
+el('writeForm').onsubmit=event=>{
+ event.preventDefault();
+ if(state?.phase!=='write'||state.played)return;
+ const text=cleanReply(el('written').value);
+ if(text)request('write',{text});
+ else el('written').focus();
+};
 el('create').onclick=()=>enter(true);
 el('joinForm').onsubmit=event=>{event.preventDefault();enter(false);};
 el('code').oninput=event=>{event.target.value=event.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);};

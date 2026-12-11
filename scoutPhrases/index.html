@@ -8,12 +8,12 @@
 <link rel="icon" type="image/png" href="../media/favicon.png">
 <link rel="stylesheet" href="../media/scout-theme.css">
 <link rel="stylesheet" href="../media/scout-games.css">
-<link rel="stylesheet" href="phrases.css">
+<link rel="stylesheet" href="phrases.css?v=2">
 <title>Frases de campamento · ScoutGames</title>
 <script src="../media/scout-games.js" defer></script>
-<script src="deck.js" defer></script>
-<script src="rooms.js" defer></script>
-<script src="game.js" defer></script>
+<script src="deck.js?v=2" defer></script>
+<script src="rooms.js?v=2" defer></script>
+<script src="game.js?v=2" defer></script>
 </head>
 <body>
 <header><div class="wrap"><h1 class="brand"><span class="brand-icon" aria-hidden="true">◆</span> Frases de campamento</h1><a class="back-button" href="../" aria-label="Volver a ScoutGames">Volver</a></div></header>
@@ -35,6 +35,10 @@
    <div id="round" hidden>
     <p id="prompt" class="prompt"></p>
     <div id="choices" class="phrase-cards" aria-label="Cartas de la ronda"></div>
+    <form id="writeForm" hidden>
+     <label for="written">O escribe tu propia respuesta</label>
+     <div class="entry-actions"><input id="written" maxlength="120" placeholder="Completa la frase…" required><button id="submitWritten" type="submit">Enviar respuesta</button></div>
+    </form>
    </div>
    <p id="status" role="status"></p>
    <div class="entry-actions"><button id="advance" class="primary" hidden></button></div>
@@ -51,7 +55,7 @@
    <summary>Cómo se juega</summary>
    <ol class="log">
     <li>Con al menos cuatro personas, quien creó la sala empieza la partida.</li>
-    <li>Cada participante elige una de sus seis cartas para completar la frase de la ronda.</li>
+    <li>Cada participante completa la frase con una de sus seis cartas o escribe su propia respuesta.</li>
     <li>Las respuestas se mezclan y aparecen sin apodos. Cada persona vota una respuesta ajena.</li>
     <li>La respuesta con más votos suma un punto. Si hay empate, puntúan todas las respuestas empatadas. En cinco rondas gana quien acumule más puntos.</li>
    </ol>

@@ -1,7 +1,7 @@
 'use strict';
 globalThis.PhraseRooms=(()=>{
  const events=new EventTarget();
- const namespace='scoutgames-phrases-v1-';
+ const namespace='scoutgames-phrases-v2-';
  const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
  const library='https://cdn.jsdelivr.net/npm/peerjs@1.5.5/+esm';
  let peer, role, serial=0, timer;
