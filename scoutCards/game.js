@@ -143,7 +143,6 @@ function closeTurn(run){
   run.resources[event.stat]=Math.max(0,run.resources[event.stat]-event.loss);
   note(run,event.name+' · −'+event.loss+' '+labels[event.stat].toLowerCase()+'.');
  }
- if(reached(run)){run.result='win';return true;}
  if(run.resources.mood===0||run.turn>=run.rules.turns){run.result='loss';return true;}
  run.turn++;run.energy=startEnergy;run.covered=false;run.turnPlays=0;
  return true;
@@ -154,19 +153,21 @@ function advance(session){
   session.result=run.result;
  }else{
   const winner=session.runs.findIndex(player=>player.result==='win');
-  if(winner>=0){
-   const first=session.runs[winner], other=session.runs[1-winner];
-   if(other.result==='win'){
-    session.result=other.turn===first.turn?'tie':other.turn<first.turn?1-winner:winner;
-   }else if(other.result||other.turn>first.turn){
-    session.result=winner;
-   }
-  }else if(session.runs.every(player=>player.result==='loss')){
-   session.result='loss';
-  }
+  if(winner>=0)session.result=winner;
+  else if(session.runs.every(player=>player.result==='loss'))session.result='loss';
   if(session.result===null&&!session.runs[1-session.active].result)session.active=1-session.active;
  }
  session.phase=session.result===null?(drawCount(session.runs[session.active])?'draw':'hand'):'finished';
+}
+function completeObjectives(session){
+ const run=session.runs[session.active];
+ if(session.phase==='finished'||run.result||!reached(run))return false;
+ run.result='win';
+ if(session.mode==='solo'&&run.balanced&&(!records[run.camp]||run.turn<records[run.camp])){
+  records[run.camp]=run.turn;write('cards-records-v2',records);
+ }
+ advance(session);
+ return true;
 }
 function resultText(run){
  if(match.mode!=='solo'){
@@ -218,7 +219,7 @@ function show(message=''){
   resourceBar('energy',run.energy,startEnergy)
  );
  const missing=stats.filter(stat=>run.resources[stat]<run.rules.goal[stat]).map(stat=>symbols[stat]+' '+(run.rules.goal[stat]-run.resources[stat])+' '+labels[stat].toLowerCase());
- el('goalStatus').textContent=missing.length?'Te falta: '+missing.join(' · ')+'.':'Metas alcanzadas. Conserva los recursos al resolver el imprevisto.';
+ el('goalStatus').textContent=missing.length?'Te falta: '+missing.join(' · ')+'.':'Metas alcanzadas. ¡Campamento abierto!';
  const turnsLeft=run.rules.turns-run.turn+1;
  el('goalDeadline').textContent=finished?'Partida terminada.':turnsLeft===1?'Último turno.':'Quedan '+turnsLeft+' turnos, contando este.';
  renderWeather(run,event);
@@ -256,7 +257,7 @@ function show(message=''){
  const last=match.lastPlayed;
  el('playedTitle').textContent=last&&hasRival?'Última carta · '+playerName(last.player):'Última carta jugada';
  el('playedCard').replaceChildren(...(cards[last?.id]?[cardFace(last.id,'div')]:[]));
- el('endTurn').hidden=discarding||refilling||waiting;
+ el('endTurn').hidden=finished||discarding||refilling||waiting;
  el('endTurn').disabled=!playing||!run.turnPlays;
  el('keepHand').hidden=!discarding;
  el('turnRule').hidden=!playing||Boolean(run.turnPlays);
@@ -439,9 +440,10 @@ async function playCard(index,button){
  finally {button.classList.remove('card-in-flight');busy=false;}
  play(run,index);
  match.lastPlayed={id,player:match.active};
+ const won=completeObjectives(match);
  show('Has jugado «'+card.name+'».');
  const available=el('hand').children;
- (available[Math.min(index,available.length-1)]||el('endTurn')).focus({preventScroll:true});
+ (won?el('message'):available[Math.min(index,available.length-1)]||el('endTurn')).focus({preventScroll:true});
 }
 async function chooseDiscard(index,button){
  if(online()){onlineAction('discard',index);return;}
@@ -475,9 +477,6 @@ el('endTurn').onclick=()=>{
 function finishTurn(){
  const run=current();
  if(!closeTurn(run))return;
- if(match.mode==='solo'&&run.balanced&&run.result==='win'&&(!records[run.camp]||run.turn<records[run.camp])){
-  records[run.camp]=run.turn;write('cards-records-v2',records);
- }
  advance(match);
  if(match.phase==='draw'&&match.mode==='solo')match.phase='hand';
  show();
@@ -497,6 +496,7 @@ function applyOnlineAction(player,{action,index}){
  }else if(action==='play'&&match.phase==='hand'&&cards[id]&&play(run,index)){
   match.lastPlayed={id,player};
   move.id=id;
+  completeObjectives(match);
  }else if(action==='end'&&match.phase==='hand'&&run.turnPlays){
   match.phase=run.hand.length?'discard':'refill';
  }else if(action==='discard'&&match.phase==='discard'&&cards[id]){
@@ -533,5 +533,6 @@ async function presentOnlineMove(move){
  if(own&&move.action==='discard'&&canAct())el('draw').focus({preventScroll:true});
 }
 
-if(initialDeal)showOpeningHand();
+if(!online()&&completeObjectives(match))show();
+else if(initialDeal)showOpeningHand();
 else show();

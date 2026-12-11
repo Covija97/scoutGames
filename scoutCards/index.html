@@ -11,7 +11,7 @@
 <title>Cartas de campamento · ScoutGames</title>
 <script src="../media/scout-games.js" defer></script>
 <script src="../media/scout-rooms.js" defer></script>
-<script src="game.js?v=movimiento-v3" defer></script>
+<script src="game.js?v=victoria-inmediata" defer></script>
 <script src="online.js" defer></script>
 </head>
 <body>
@@ -51,7 +51,7 @@
   <div id="hand" class="hand" aria-labelledby="handTitle"></div>
   <div class="actions player-actions"><button id="endTurn" class="primary" aria-describedby="turnRule">Terminar turno</button><button id="keepHand" class="primary" hidden>Conservar mano</button></div>
   <p id="turnRule" class="muted" hidden>Juega al menos una carta antes de terminar el turno.</p>
-  <p id="message" role="status"></p>
+  <p id="message" role="status" tabindex="-1"></p>
  </div>
 </section>
 <aside class="panel pad">
@@ -80,7 +80,7 @@
 <div class="actions"><button id="newGame">Empezar partida</button></div>
 <p class="muted" id="record"></p>
 <details><summary>Cómo se juega</summary>
-<ol class="log"><li>Recibes cinco cartas al empezar. Cuando sea tu turno, pulsa una carta para jugarla. La carta queda boca arriba en el tapete. Los efectos con signo menos consumen el recurso indicado.</li><li>Juega al menos una carta en cada turno.</li><li>Al terminar se aplica el imprevisto, a menos que una carta lo haya cubierto. Puedes descartar una carta o conservar la mano. Después, pulsa el mazo para reponerla hasta cinco cartas.</li><li>Abres el campamento si alcanzas los tres objetivos tras resolver el imprevisto. Si el ánimo llega a cero o se acaba el tiempo, tu patrulla queda fuera.</li><li>En el VS gana quien abra primero su campamento. Si las dos patrullas lo logran en la misma ronda, hay empate.</li></ol></details>
+<ol class="log"><li>Recibes cinco cartas al empezar. Cuando sea tu turno, pulsa una carta para jugarla. La carta queda boca arriba en el tapete. Los efectos con signo menos consumen el recurso indicado.</li><li>Juega al menos una carta en cada turno.</li><li>Al terminar se aplica el imprevisto, a menos que una carta lo haya cubierto. Puedes descartar una carta o conservar la mano. Después, pulsa el mazo para reponerla hasta cinco cartas.</li><li>Abres el campamento en cuanto una carta completa los tres objetivos. Si el ánimo llega a cero o se acaba el tiempo, tu patrulla queda fuera.</li><li>En el VS, la primera patrulla que complete los tres objetivos gana al instante.</li></ol></details>
 <details open><summary>Colores de las cartas</summary>
 <ul class="card-legend">
  <li><span class="map-color"></span><strong>Verde</strong> · planes y orientación</li>
