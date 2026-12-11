@@ -7,14 +7,14 @@
 <link rel="icon" href="../media/favicon.png">
 <link rel="stylesheet" href="../media/scout-theme.css">
 <link rel="stylesheet" href="../media/scout-games.css">
-<link rel="stylesheet" href="party.css?v=torneo">
+<link rel="stylesheet" href="party.css?v=presentador">
 <title>Festival de patrullas · ScoutGames</title>
 <script src="../media/scout-games.js" defer></script>
 <script src="../media/scout-rooms.js" defer></script>
-<script src="arcade.js?v=torneo" defer></script>
-<script src="rules.js?v=torneo" defer></script>
-<script src="arcade-view.js?v=torneo" defer></script>
-<script src="game.js?v=torneo" defer></script>
+<script src="arcade.js?v=presentador" defer></script>
+<script src="rules.js?v=presentador" defer></script>
+<script src="arcade-view.js?v=presentador" defer></script>
+<script src="game.js?v=presentador" defer></script>
 </head>
 <body>
 <header><div class="wrap"><h1 class="brand"><span class="brand-icon" aria-hidden="true">◆</span> Festival de patrullas</h1><a class="back-button" href="../">Volver a ScoutGames</a></div></header>
@@ -27,6 +27,7 @@
    <div class="split"><h2 id="phase">Torneo</h2><strong id="round" class="gold"></strong></div>
    <div id="matchup" class="matchup" hidden></div>
    <ul id="roulette" class="roulette" aria-label="Minijuegos del sorteo" hidden></ul>
+   <div id="presenter" class="presenter"><strong>Tejo · Presentador</strong><p id="presenterLine">¡Bienvenidas, patrullas! Preparad vuestro apodo y entrad en una sala.</p></div>
    <div id="challenge" hidden>
     <div class="split"><h3 id="challengeTitle"></h3><strong id="miniClock" class="gold"></strong></div>
     <p id="challengeHint"></p>
@@ -35,7 +36,7 @@
     <ul id="miniScores" class="players" hidden></ul>
    </div>
    <p id="status" role="status"></p>
-   <div class="actions"><button id="next" class="primary" hidden></button></div>
+   <div class="actions"><button id="readyButton" class="primary" hidden>Listo</button><button id="next" class="primary" hidden></button></div>
   </div>
  </section>
  <aside class="panel pad">
@@ -48,6 +49,10 @@
   <section id="room" hidden>
    <div class="split"><h2>Patrullas</h2><strong id="count"></strong></div>
    <div class="actions"><strong id="roomCode"></strong><button id="copy">Copiar código</button></div>
+   <details id="inviteQr"><summary>Compartir por QR</summary>
+    <canvas id="qrCanvas" width="160" height="160" aria-label="Código QR de la sala" hidden></canvas>
+    <p id="qrStatus" role="status"></p><button id="copyLink" type="button">Copiar enlace de sala</button>
+   </details>
    <ul id="players" class="players"></ul>
    <div id="roundSettings" hidden><label for="roundTotal">Rondas del torneo</label><select id="roundTotal"></select></div>
    <table id="standings" hidden><caption>Clasificación</caption>
@@ -57,7 +62,7 @@
    <button id="leave">Salir de la sala</button>
   </section>
   <details open><summary>Cómo se juega</summary>
-   <ol class="log"><li>Quien crea la sala elige entre 3 y 12 rondas.</li><li>En cada ronda se sortean un minijuego y el reparto de equipos. Todos jugáis a la vez.</li><li>En equipos se compara la media de puntos del minijuego, para que un equipo grande y uno pequeño compitan en igualdad.</li><li>Cada integrante del equipo ganador recibe 3 puntos. Si varios equipos empatan con la mejor puntuación, reciben 2 por persona. Gana quien sume más puntos del torneo.</li></ol>
+   <ol class="log"><li>Quien crea la sala elige entre 3 y 12 rondas.</li><li>En cada ronda se sortean un minijuego y el reparto de equipos. Leed la explicación y pulsad «Listo». La prueba empieza cuando todas las personas estén listas.</li><li>En equipos se compara la media de puntos del minijuego, para que un equipo grande y uno pequeño compitan en igualdad.</li><li>Cada integrante del equipo ganador recibe 3 puntos. Si varios equipos empatan con la mejor puntuación, reciben 2 por persona. Gana quien sume más puntos del torneo.</li></ol>
   </details>
  </aside>
 </div>

@@ -1,7 +1,7 @@
 'use strict';
 const {el,shuffle,painter,tree,scout}=ScoutGame;
 const {start,action,view}=CampParty;
-const rooms=createScoutRooms('scoutgames-festival-v3-',3);
+const rooms=createScoutRooms('scoutgames-festival-v4-',3);
 const arcade=FestivalArcadeView;
 const members=new Map();
 const colors=['#edb573','#8bcbae','#d6abd9','#92bce1'];
@@ -17,6 +17,7 @@ function busy(value){el('create').disabled=value;el('join').disabled=value;}
 function exit(message){
  rooms.close();role='';code='';guestHost='';run=null;state=null;waiting=false;
  nextId=1;members.clear();notice='';arcade.stop();resetTimers();
+ el('inviteQr').open=false;el('qrCanvas').hidden=true;qrCode='';
  busy(false);render();status(message);
 }
 function resetTimers(){
@@ -28,7 +29,7 @@ function schedule(){
  const key=type?run.round+':'+type:'';
  if(key===scheduled)return;
  clearTimeout(hostTimer);scheduled=key;
- if(key)hostTimer=setTimeout(()=>request(type),type==='reveal'?3200:6200);
+ if(key)hostTimer=setTimeout(()=>request(type),type==='reveal'?3600:11000);
 }
 function publish(){
  const group=[...members.values()];
@@ -57,9 +58,9 @@ function piece(index,kind){
 }
 function roulette(){
  const list=el('roulette'), phase=state?.phase;
- list.hidden=phase!=='roulette'&&phase!=='challenge';
+ list.hidden=!['roulette','ready','challenge'].includes(phase);
  if(list.hidden){clearInterval(rouletteTimer);spinRound=0;return;}
- if(phase==='challenge'||spinRound!==state.round){
+ if(phase!=='roulette'||spinRound!==state.round){
   clearInterval(rouletteTimer);
   list.replaceChildren(...state.candidates.map(key=>{
    const card=document.createElement('li');card.textContent=FestivalArcade.games[key].title;
@@ -96,17 +97,22 @@ function teams(){
  const format=document.createElement('b');format.className='format';format.textContent=state.format;
  panel.replaceChildren(format,...state.teams.map(team=>{
   const label=document.createElement('span');
-  label.textContent=team.map(id=>state.players.find(p=>p.id===id).name+(id===state.me?' (tú)':'')).join(' + ');
+  label.className='team-members';
+  team.forEach((id,index)=>{
+   const seat=state.players.findIndex(p=>p.id===id);
+   if(index)label.append(' + ');
+   label.append(piece(seat,'token'),state.players[seat].name+(id===state.me?' (tú)':''));
+  });
   return label;
  }));
 }
 function render(){
  el('entry').hidden=Boolean(state);el('room').hidden=!state;
- el('next').hidden=true;el('challenge').hidden=true;
+ el('next').hidden=true;el('readyButton').hidden=true;el('challenge').hidden=true;
  el('round').textContent=state?.round?'Ronda '+state.round+'/'+state.total:'';
  el('roundSettings').hidden=role!=='host'||!['lobby','finished'].includes(state?.phase);
  roulette();teams();standings();
- if(!state){arcade.stop();el('phase').textContent='Torneo';return;}
+ if(!state){arcade.stop();el('phase').textContent='Torneo';say('¡Bienvenidas, patrullas! Preparad vuestro apodo y entrad en una sala.');return;}
  const {players,me,phase}=state;
  if(phase!=='challenge')arcade.stop();
  el('roomCode').textContent=code;el('count').textContent=players.length+'/4';
@@ -122,26 +128,38 @@ function render(){
  }
  if(phase==='lobby'){
   el('phase').textContent='Sala del torneo';
+  say('Ya estamos en el campamento. Compartid el código o el QR para reunir a las patrullas.');
   status(notice||(players.length>=2?'Todo listo. Elige las rondas y empieza el torneo.':'Comparte el código para que se una otra persona.'));
   startButton('Empezar torneo');return;
  }
  if(phase==='finished'){
   el('phase').textContent='Clasificación final';
+  say('¡Se acabó el festival! Ahí tenéis la clasificación de las patrullas.');
   const best=Math.max(...players.map(p=>p.points));
   const names=players.filter(p=>p.points===best).map(p=>p.name);
   status(names.length===1?'Gana '+names[0]+' con '+best+' puntos.':'Empate entre '+names.join(', ')+' con '+best+' puntos.');
   startButton('Jugar otro torneo');return;
  }
  if(phase==='roulette'){
-  el('phase').textContent='Sorteando minijuego';status('El reto empieza en cuanto termine el sorteo.');return;
+  el('phase').textContent='Sorteando minijuego';say('¡Ronda '+state.round+'! Vamos a sortear la siguiente prueba.');status('El reto empieza en cuanto termine el sorteo.');return;
  }
  el('challenge').hidden=false;
  const {challenge}=state, mini=FestivalArcade.games[challenge.kind];
  el('challengeTitle').textContent=mini.title;
  el('miniScores').hidden=phase!=='recap';
- el('miniCanvas').hidden=phase==='recap';el('miniControls').hidden=phase==='recap';
+ el('miniCanvas').hidden=phase!=='challenge';el('miniControls').hidden=phase!=='challenge';
+ if(phase==='ready'){
+  el('phase').textContent='Preparaos para jugar';el('miniClock').textContent='';
+  el('challengeHint').textContent='';
+  say('La prueba es «'+mini.title+'». '+mini.hint+' Pulsad «Listo» cuando hayáis terminado de leer.');
+  const ready=el('readyButton');ready.hidden=false;ready.disabled=waiting||state.ready;
+  ready.textContent=state.ready?'Listo ✓':'Listo';
+  status(state.readyCount+'/'+players.length+' personas listas.');
+  return;
+ }
  if(phase==='recap'){
-  el('phase').textContent='Resultados de la ronda';el('miniClock').textContent='';
+  el('phase').textContent='Resultados de la ronda';
+  say('¡Buen trabajo, patrullas! Tenéis unos segundos para leer el marcador.');el('miniClock').textContent='';
   el('challengeHint').textContent='Puntuaciones por equipo';
   el('miniScores').replaceChildren(...state.results.map(entry=>{
    const row=document.createElement('li');
@@ -153,8 +171,9 @@ function render(){
   return;
  }
  el('phase').textContent='Minijuego';
+ say('¡Todas las patrullas están listas! Atentos a la cuenta atrás.');
  el('challengeHint').textContent=mini.hint;
- if(!state.submitted)arcade.show(state.round,challenge,inputs=>request('answer',inputs));
+ if(!state.submitted)arcade.show(state.round,challenge,inputs=>request('answer',inputs),colors[players.findIndex(p=>p.id===me)]);
  status((state.submitted?'Has terminado. ':'')+state.answered+'/'+players.length+' han terminado.');
 }
 function cleanName(value){return typeof value==='string'?value.trim().replace(/\s+/g,' ').slice(0,24):'';}
@@ -178,6 +197,36 @@ el('copy').onclick=async()=>{
  catch{status('Comparte este código: '+code+'.');}
 };
 el('leave').onclick=()=>exit('Has salido de la sala.');
+el('readyButton').onclick=()=>request('ready');
+const inviteCode=new URLSearchParams(location.search).get('sala')?.toUpperCase();
+if(/^[A-Z0-9]{6}$/.test(inviteCode||''))el('code').value=inviteCode;
+function inviteLink(){
+ const link=new URL(location.href);
+ link.searchParams.set('sala',code);link.hash='';
+ return link.href;
+}
+let qrCode='';
+el('inviteQr').ontoggle=async()=>{
+ if(!el('inviteQr').open||!code||qrCode===code)return;
+ const room=code,url=inviteLink(),canvas=el('qrCanvas');
+ canvas.hidden=true;el('qrStatus').textContent='Generando QR…';
+ try{
+  const {default:encoder}=await import('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/+esm');
+  if(room!==code)return;
+  const qr=encoder(0,'M');qr.addData(url);qr.make();
+  const cells=qr.getModuleCount(),size=5,margin=4;
+  canvas.width=canvas.height=(cells+margin*2)*size;
+  const rect=painter(canvas);rect(0,0,canvas.width,canvas.height,'#ffffff');
+  for(let y=0;y<cells;y++)for(let x=0;x<cells;x++)if(qr.isDark(y,x))rect((margin+x)*size,(margin+y)*size,size,size,'#17281f');
+  qrCode=room;canvas.hidden=false;el('qrStatus').textContent='Escanea para abrir la sala '+room+'.';
+ }catch{el('qrStatus').textContent='El QR no ha cargado. Puedes copiar el enlace.';}
+};
+el('copyLink').onclick=async()=>{
+ if(!code)return;
+ const url=inviteLink();
+ try{await navigator.clipboard.writeText(url);el('qrStatus').textContent='Enlace copiado.';}
+ catch{el('qrStatus').textContent=url;}
+};
 rooms.addEventListener('open',event=>{
  if(role==='guest'){guestHost=event.detail;rooms.send(guestHost,{type:'hello',name:nickname});}
 });
@@ -211,7 +260,8 @@ rooms.addEventListener('problem',event=>{
  if(!state)exit(event.detail);
  else status(event.detail);
 });
-function drawScene(){
+function say(line){if(el('presenterLine').textContent!==line)el('presenterLine').textContent=line;}
+function drawScene(frame=0){
  const rect=painter(el('scene'));
  rect(0,0,160,110,'#528177');rect(0,58,160,52,'#678755');
  for(let i=0;i<75;i++)rect((i*37)%160,61+(i*19)%48,3,1,i%2?'#83a063':'#52764d');
@@ -219,7 +269,12 @@ function drawScene(){
  [12,35,131,150].forEach((x,i)=>tree(rect,x,72+i%2*8));
  for(let row=0;row<20;row++)rect(75-row,49+row,row*2+1,1,'#e0ad6d');
  rect(71,62,8,7,'#645040');
- scout(rect,51,76,'#dd9b65');scout(rect,99,73,'#86afcc');
+ scout(rect,76,62+(frame%2),'#f4cb75','#5e4236');
+ const players=state?.players||[];
+ players.forEach((person,i)=>scout(rect,22+i*33,82-((frame+i)%3===0?3:0),colors[i]));
+ if(frame%3===0){rect(100,73,3,3,'#ffd77c');rect(94,68,2,2,'#ffd77c');}
  rect(75,101,21,3,'#574535');rect(82,93,7,9,'#ed954e');
 }
 drawScene();render();
+let sceneFrame=0;
+setInterval(()=>{if(!document.hidden)drawScene(matchMedia('(prefers-reduced-motion: reduce)').matches?0:++sceneFrame);},190);

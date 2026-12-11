@@ -1,8 +1,8 @@
 'use strict';
 globalThis.FestivalArcadeView=(()=>{
- const {el,painter}=ScoutGame;
+ const {el,painter,scout,tree}=ScoutGame;
  const arcade=FestivalArcade;
- const labels={up:'↑ Arriba',left:'← Izquierda',down:'↓ Abajo',right:'→ Derecha',hit:'Encender'};
+ const labels={up:['↑','Arriba'],left:['←','Izquierda'],down:['↓','Abajo'],right:['→','Derecha']};
  const keyMap={ArrowUp:'up',ArrowLeft:'left',ArrowDown:'down',ArrowRight:'right',' ':'hit'};
  let game=null,frame=0,timer=0;
  function stop(){
@@ -20,7 +20,22 @@ globalThis.FestivalArcadeView=(()=>{
   if(!command||!game||game.sent||!arcade.games[game.challenge.kind].keys.includes(command))return;
   event.preventDefault();input(command);
  });
- function paintAcorns(rect,simulation){
+ function avatar(rect,x,y,color,time,scale=.65){
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const bob=reduced?0:Math.floor(time/2)%2;
+  scout((a,b,w,h,tint)=>rect(Math.round(a*scale),Math.round(b*scale),Math.max(1,Math.round(w*scale)),Math.max(1,Math.round(h*scale)),tint),
+   x/scale,(y-bob)/scale,color);
+ }
+ function landscape(rect,kind,time){
+  const night=kind==='lantern'||kind==='flags';
+  rect(0,0,240,128,night?'#263b4a':'#83a98a');
+  rect(0,64,240,64,night?'#3e5b46':'#658852');
+  rect(208,12,13,12,night?'#dce4c5':'#f8e0a1');
+  for(let i=0;i<60;i++)rect(i*71%240,66+i*29%61,2+i%3,1,i%2?'#7b975d':'#4c724b');
+  [7,20,223,236].forEach((x,index)=>tree(rect,x,64+(index%2)*11));
+  if(night)for(let i=0;i<16;i++)rect(i*53%240,4+i*17%41,1+Number((i+time)%5===0),1,'#e1dcc1');
+ }
+ function paintAcorns(rect,simulation,time,color){
   for(let y=0;y<4;y++)for(let x=0;x<6;x++){
    rect(24+32*x,4+30*y,30,28,(x+y)%2?'#56764b':'#466b43');
   }
@@ -29,9 +44,9 @@ globalThis.FestivalArcadeView=(()=>{
   rect(32+x*32,11+y*30,16,4,'#79563a');
   rect(38+x*32,8+y*30,5,4,'#76503a');
   rect(31+simulation.x*32,10+simulation.y*30,17,17,'#243f35');
-  rect(33+simulation.x*32,12+simulation.y*30,13,13,'#c7e595');
+  avatar(rect,36+simulation.x*32,5+simulation.y*30,color,time);
  }
- function paintRiver(rect,challenge,simulation,time){
+ function paintRiver(rect,challenge,simulation,time,color){
   for(let lane=0;lane<5;lane++)rect(16+42*lane,0,39,128,lane%2?'#3b7987':'#326b80');
   for(let wave=0;wave<2;wave++){
    const current=Math.floor(time/12)+wave,{blocked,bonus}=arcade.wave(challenge.seed,current);
@@ -40,7 +55,7 @@ globalThis.FestivalArcadeView=(()=>{
    rect(32+bonus*42,y,9,9,'#f3c477');
   }
   rect(23+simulation.lane*42,103,24,16,'#c8d690');
-  rect(27+simulation.lane*42,106,16,8,'#385740');
+  avatar(rect,30+simulation.lane*42,93,color,time);
   if(simulation.mark&&time-simulation.mark.tick<4&&!simulation.mark.hit)rect(17+simulation.lane*42,102,4,16,'#e38d79');
  }
  function paintLantern(rect,challenge,simulation,time){
@@ -69,15 +84,47 @@ globalThis.FestivalArcadeView=(()=>{
   rect(43,106,154*(1-(time%10)/10),6,'#b9d984');
   if(simulation.mark&&time-simulation.mark.tick<4)rect(111,94,18,5,simulation.mark.hit?'#b9d984':'#e08873');
  }
+ function paintMeadow(rect,challenge,simulation,time,color){
+  const wave=Math.floor(time/20), wanted=arcade.wanted(challenge.seed,wave);
+  const palette=['#d0a570','#91bcaa','#c0a3ce'];
+  function symbol(type,x,y,shade){
+   if(type===0){rect(x-4,y,9,3,shade);rect(x-1,y-3,3,9,shade);}
+   else if(type===1){rect(x-4,y-4,9,9,shade);rect(x-2,y-2,5,5,'#53716a');}
+   else{rect(x-1,y-4,3,3,shade);rect(x-4,y-1,9,3,shade);rect(x-1,y+2,3,3,shade);}
+  }
+  for(let y=0;y<4;y++)for(let x=0;x<6;x++){
+   const type=arcade.clearings(challenge.seed,wave,x,y);
+   rect(24+32*x,26+24*y,29,21,palette[type]);
+   symbol(type,38+32*x,35+24*y,'#354a42');
+  }
+  rect(84,4,71,16,'#304d3d');symbol(wanted,120,11,palette[wanted]);
+  rect(26,3,51*(1-(time%20)/20),4,'#f3d09a');
+  avatar(rect,36+simulation.x*32,23+simulation.y*24,color,time);
+ }
+ function paintPuddles(rect,challenge,simulation,time,color){
+  const wave=Math.floor(time/20), cue=arcade.puddle(challenge.seed,wave);
+  const x=58+(cue-time%20)*10;
+  rect(12,82,216,31,'#af9064');rect(12,107,216,4,'#74684a');
+  rect(x,96,23,6,'#518e9f');rect(x+4,98,15,2,'#9cc7c8');
+  const elapsed=time-simulation.jump;
+  const jump=elapsed>=0&&elapsed<=6?4+Math.min(elapsed,6-elapsed)*5:0;
+  avatar(rect,64,74-jump,color,time,.9);
+  if(simulation.mark&&time-simulation.mark.tick<4)rect(59,64,23,4,simulation.mark.hit?'#b9d984':'#e08873');
+ }
  function draw(time){
-  const {challenge,inputs}=game,rect=painter(el('miniCanvas'));
+  const {challenge,inputs,color}=game,rect=painter(el('miniCanvas'));
   const current=Math.max(0,Math.min(time,arcade.length-1));
   const simulation=arcade.simulate(challenge,inputs,current);
-  rect(0,0,240,128,'#273b32');
-  if(challenge.kind==='acorns')paintAcorns(rect,simulation);
-  else if(challenge.kind==='river')paintRiver(rect,challenge,simulation,current);
-  else if(challenge.kind==='flags')paintFlags(rect,challenge,simulation,current);
-  else paintLantern(rect,challenge,simulation,current);
+  landscape(rect,challenge.kind,current);
+  if(challenge.kind==='acorns')paintAcorns(rect,simulation,current,color);
+  else if(challenge.kind==='river')paintRiver(rect,challenge,simulation,current,color);
+  else if(challenge.kind==='meadow')paintMeadow(rect,challenge,simulation,current,color);
+  else if(challenge.kind==='puddles')paintPuddles(rect,challenge,simulation,current,color);
+  else{
+   if(challenge.kind==='flags')paintFlags(rect,challenge,simulation,current);
+   else paintLantern(rect,challenge,simulation,current);
+   avatar(rect,30,95,color,current);
+  }
   const seconds=time<0?'Empieza en '+Math.ceil(-time/10):Math.max(0,Math.ceil((arcade.length-time)/10))+' s';
   el('miniClock').textContent=seconds+' · '+simulation.score+' puntos';
  }
@@ -94,16 +141,22 @@ globalThis.FestivalArcadeView=(()=>{
   if(time>=arcade.length){finish();return;}
   draw(time);frame=requestAnimationFrame(loop);
  }
- function show(round,challenge,submit){
+ function show(round,challenge,submit,color='#edb573'){
   if(game?.round===round)return;
   stop();
-  game={round,challenge,submit,starts:performance.now()+2400,inputs:[],sent:false};
+  game={round,challenge,submit,color,starts:performance.now()+4000,inputs:[],sent:false};
   el('miniCanvas').hidden=false;
   el('challenge').scrollIntoView({block:'nearest'});
-  el('miniControls').replaceChildren(...arcade.games[challenge.kind].keys.map(command=>{
-   const button=document.createElement('button');button.textContent=labels[command];button.onclick=()=>input(command);return button;
+  const controls=el('miniControls'),keys=arcade.games[challenge.kind].keys;
+  controls.classList.toggle('dpad',!keys.includes('hit'));
+  controls.replaceChildren(...keys.map(command=>{
+   const button=document.createElement('button');
+   button.dataset.dir=command;
+   if(command==='hit')button.textContent=challenge.kind==='puddles'?'Saltar':'Encender';
+   else {button.textContent=labels[command][0];button.setAttribute('aria-label',labels[command][1]);}
+   button.onclick=()=>input(command);return button;
   }));
-  timer=setTimeout(finish,2400+arcade.length*arcade.tickMs+60);
+  timer=setTimeout(finish,4000+arcade.length*arcade.tickMs+60);
   loop();
  }
  return {show,stop};

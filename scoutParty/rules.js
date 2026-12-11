@@ -23,7 +23,7 @@ globalThis.CampParty=(()=>{
   const kind=fresh[Math.floor(random()*fresh.length)];
   run.lastKind=kind;
   run.challenge={kind,seed:Math.floor(random()*0x100000000)};
-  run.answers={};run.results=[];
+  run.answers={};run.results=[];run.ready={};
   run.phase='roulette';
  }
  function start(members,total,random,shuffle){
@@ -50,7 +50,12 @@ globalThis.CampParty=(()=>{
  }
  function action(run,id,packet,random,shuffle){
   if(!run||packet.round!==run.round||packet.phase!==run.phase||!run.players.some(p=>p.id===id))return false;
-  if(packet.type==='reveal'&&id===0&&run.phase==='roulette'){run.phase='challenge';return true;}
+  if(packet.type==='reveal'&&id===0&&run.phase==='roulette'){run.phase='ready';return true;}
+  if(packet.type==='ready'&&run.phase==='ready'&&!Object.hasOwn(run.ready,id)){
+   run.ready[id]=true;
+   if(Object.keys(run.ready).length===run.players.length)run.phase='challenge';
+   return true;
+  }
   if(packet.type==='answer'&&run.phase==='challenge'&&!Object.hasOwn(run.answers,id)){
    const score=arcade.grade(run.challenge,packet.choice);
    if(score===null)return false;
@@ -70,6 +75,7 @@ globalThis.CampParty=(()=>{
   return {phase:run.phase,round:run.round,total:run.total,players:run.players,me:id,
    candidates:run.candidates,format:run.format,teams:run.teams,
    challenge:run.phase==='roulette'?null:run.challenge,
+   ready:Object.hasOwn(run.ready,id),readyCount:Object.keys(run.ready).length,
    submitted:Object.hasOwn(run.answers,id),answered:Object.keys(run.answers).length,
    scores:run.phase==='recap'?run.answers:{},results:run.phase==='recap'?run.results:[]};
  }
