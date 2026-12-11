@@ -80,7 +80,7 @@ canvas{image-rendering:pixelated}
    </article>
    <article class="game">
     <canvas id="party" width="360" height="120" aria-hidden="true"></canvas>
-    <div class="card-copy"><h3>Festival de patrullas</h3><p>Tira el dado y compite en pruebas de habilidad. Para 2 a 4 personas online.</p><a class="play" href="./scoutParty/" aria-label="Jugar a Festival de patrullas">Jugar</a></div>
+    <div class="card-copy"><h3>Festival de patrullas</h3><p>Entra en un torneo de minijuegos con equipos variables. Para 2 a 4 personas online.</p><a class="play" href="./scoutParty/" aria-label="Jugar a Festival de patrullas">Jugar</a></div>
    </article>
   </div>
  </section>
@@ -159,13 +159,11 @@ function landscape(id){
   if(x<w*.15||x>w*.9||y<h*.68)tree(x,y,4+random(id==='hero'?12:8));
  }
  if(id==='party'){
-  rect(130,24,107,78,'#3b5139');rect(134,28,99,70,'#57774d');
-  for(let y=0;y<4;y++)for(let x=0;x<4;x++){
-   if(x>0&&x<3&&y>0&&y<3)continue;
-   rect(139+x*23,33+y*16,20,13,['#dec38e','#b6cba3','#c3aac9','#a4c5cc','#e2b294'][(y+x)%5]);
-  }
-  rect(169,60,10,10,'#f8e6bf');rect(171,62,2,2,'#48382e');rect(175,66,2,2,'#48382e');
-  rect(185,55,7,10,'#eeaa61');rect(198,61,7,10,'#94d4ae');
+  rect(130,92,106,5,'#465b40');
+  [[144,52,'#d68a64'],[185,43,'#e1ba70'],[228,54,'#88bdaf']].forEach(([x,y,color],i)=>{
+   rect(x,y,3,39,'#5d4c35');rect(x+3,y,25,11,color);rect(x+6,y+3,10,3,'#e5d4ac');
+   scout(x-6,90-i*3,['#dd9b65','#e6ce78','#8ab7d1'][i],'#514037',7);
+  });
  }else if(id==='sleep'){
   tent(166,92,'#c38d68','#7e6555');tent(237,96,'#9baf83','#606c57');
   rect(212,103,23,4,'#52483c');rect(220,95,9,10,'#ee804b');rect(223,91,4,9,'#ffcb73');

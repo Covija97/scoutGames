@@ -3,30 +3,30 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#131f1a">
-<meta name="description" content="Tablero y minijuegos de campamento para 2 a 4 personas online.">
+<meta name="description" content="Torneo de minijuegos de campamento para 2 a 4 personas online.">
 <link rel="icon" href="../media/favicon.png">
 <link rel="stylesheet" href="../media/scout-theme.css">
 <link rel="stylesheet" href="../media/scout-games.css">
-<link rel="stylesheet" href="party.css?v=arcade">
+<link rel="stylesheet" href="party.css?v=torneo">
 <title>Festival de patrullas · ScoutGames</title>
 <script src="../media/scout-games.js" defer></script>
 <script src="../media/scout-rooms.js" defer></script>
-<script src="arcade.js" defer></script>
-<script src="rules.js?v=arcade" defer></script>
-<script src="arcade-view.js" defer></script>
-<script src="game.js?v=arcade" defer></script>
+<script src="arcade.js?v=torneo" defer></script>
+<script src="rules.js?v=torneo" defer></script>
+<script src="arcade-view.js?v=torneo" defer></script>
+<script src="game.js?v=torneo" defer></script>
 </head>
 <body>
 <header><div class="wrap"><h1 class="brand"><span class="brand-icon" aria-hidden="true">◆</span> Festival de patrullas</h1><a class="back-button" href="../">Volver a ScoutGames</a></div></header>
 <main class="wrap">
-<p class="intro">Reúne bellotas, supera los minijuegos y consigue más insignias que las demás patrullas. De 2 a 4 personas online.</p>
+<p class="intro">Compite en un torneo de minijuegos para 2 a 4 personas. Cada ronda cambia el reto o el reparto de equipos.</p>
 <div class="board">
  <section class="panel stage" aria-labelledby="phase">
-  <div class="pad"><div class="split"><h2 id="phase">Tablero</h2><strong id="round" class="gold"></strong></div></div>
-  <div id="trailBoard" class="trail-board" aria-label="Circuito de doce casillas">
-   <div class="board-center"><canvas id="scene" width="160" height="110" aria-hidden="true"></canvas><span id="partyDie" class="party-die" hidden></span></div>
-  </div>
+  <canvas id="scene" width="160" height="110" aria-hidden="true"></canvas>
   <div class="pad">
+   <div class="split"><h2 id="phase">Torneo</h2><strong id="round" class="gold"></strong></div>
+   <div id="matchup" class="matchup" hidden></div>
+   <ul id="roulette" class="roulette" aria-label="Minijuegos del sorteo" hidden></ul>
    <div id="challenge" hidden>
     <div class="split"><h3 id="challengeTitle"></h3><strong id="miniClock" class="gold"></strong></div>
     <p id="challengeHint"></p>
@@ -35,7 +35,7 @@
     <ul id="miniScores" class="players" hidden></ul>
    </div>
    <p id="status" role="status"></p>
-   <div class="actions"><button id="roll" class="primary" hidden>Tirar dado</button><button id="next" class="primary" hidden></button></div>
+   <div class="actions"><button id="next" class="primary" hidden></button></div>
   </div>
  </section>
  <aside class="panel pad">
@@ -49,10 +49,15 @@
    <div class="split"><h2>Patrullas</h2><strong id="count"></strong></div>
    <div class="actions"><strong id="roomCode"></strong><button id="copy">Copiar código</button></div>
    <ul id="players" class="players"></ul>
+   <div id="roundSettings" hidden><label for="roundTotal">Rondas del torneo</label><select id="roundTotal"></select></div>
+   <table id="standings" hidden><caption>Clasificación</caption>
+    <thead><tr><th scope="col">Puesto</th><th scope="col">Patrulla</th><th scope="col">Puntos</th></tr></thead>
+    <tbody id="ranking"></tbody>
+   </table>
    <button id="leave">Salir de la sala</button>
   </section>
   <details open><summary>Cómo se juega</summary>
-   <ol class="log"><li>Tirad el dado por turnos. Las casillas dan material, intercambian bellotas o deparan una sorpresa.</li><li>Cuando todas las patrullas hayan movido, jugáis un minijuego a la vez. La mejor puntuación vale cuatro bellotas. Las demás patrullas que puntúen reciben dos.</li><li>Cada diez bellotas recibes una insignia. Tras cinco rondas gana quien tenga más insignias. Las bellotas restantes desempatan.</li></ol>
+   <ol class="log"><li>Quien crea la sala elige entre 3 y 12 rondas.</li><li>En cada ronda se sortean un minijuego y el reparto de equipos. Todos jugáis a la vez.</li><li>En equipos se compara la media de puntos del minijuego, para que un equipo grande y uno pequeño compitan en igualdad.</li><li>Cada integrante del equipo ganador recibe 3 puntos. Si varios equipos empatan con la mejor puntuación, reciben 2 por persona. Gana quien sume más puntos del torneo.</li></ol>
   </details>
  </aside>
 </div>

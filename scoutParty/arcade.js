@@ -4,6 +4,7 @@ globalThis.FestivalArcade=(()=>{
  const games={
   acorns:{title:'Atrapa las bellotas',hint:'Mueve tu ficha con las flechas y recoge tantas bellotas como puedas.',keys:['up','left','down','right']},
   river:{title:'Rápidos del arroyo',hint:'Cambia de carril para esquivar los troncos. Las bellotas del río valen un punto extra.',keys:['left','right']},
+  flags:{title:'Señales del banderín',hint:'Pulsa la flecha que marca el banderín antes de que cambie. Tienes un intento por señal.',keys:['up','left','down','right']},
   lantern:{title:'Enciende los faroles',hint:'Pulsa cuando la luz pase por la zona dorada. Después de cada intento, la zona cambia.',keys:['hit']}
  };
  function rand(seed,index){return (Math.imul(seed^Math.imul(index+1,0x9e3779b9),0x85ebca6b)>>>0);}
@@ -14,6 +15,7 @@ globalThis.FestivalArcade=(()=>{
   if(bonus===first)bonus=(bonus+1)%5;
   return {blocked:[first,second],bonus};
  }
+ function signal(seed,index){return games.flags.keys[(rand(seed,index)>>>7)%4];}
  function meter(tick){const step=tick%24;return step<12?step:24-step;}
  function zone(seed,index){return 1+rand(seed,index)%9;}
  function simulate({kind,seed},inputs,until){
@@ -33,6 +35,9 @@ globalThis.FestivalArcade=(()=>{
      }
     }else if(kind==='river'&&tick-lastAction>=2&&(command==='left'||command==='right')){
      lastAction=tick;out.lane=Math.max(0,Math.min(4,out.lane+(command==='left'?-1:1)));
+    }else if(kind==='flags'&&out.attempt<=Math.floor(tick/10)){
+     const cue=Math.floor(tick/10),hit=command===signal(seed,cue);
+     out.attempt=cue+1;out.score+=Number(hit);out.mark={tick,hit};
     }else if(kind==='lantern'&&command==='hit'&&tick-lastHit>=7){
      lastHit=tick;
      const hit=Math.abs(meter(tick)-zone(seed,out.attempt))<=1;
@@ -55,5 +60,5 @@ globalThis.FestivalArcade=(()=>{
   }
   return simulate(challenge,inputs,length-1).score;
  }
- return {games,length,tickMs,simulate,grade,wave,meter,zone};
+ return {games,length,tickMs,simulate,grade,wave,meter,zone,signal};
 })();

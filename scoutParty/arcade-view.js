@@ -53,6 +53,22 @@ globalThis.FestivalArcadeView=(()=>{
   }
   if(simulation.mark&&time-simulation.mark.tick<5)rect(112,29,16,9,simulation.mark.hit?'#a9d686':'#e08873');
  }
+ function paintFlags(rect,challenge,simulation,time){
+  const cue=Math.floor(time/10), direction=arcade.signal(challenge.seed,cue);
+  rect(86,20,68,70,'#456456');
+  const shafts={up:[116,42,8,35],down:[116,34,8,35],left:[102,52,35,8],right:[103,52,35,8]};
+  rect(...shafts[direction],'#ffda88');
+  for(let i=0;i<13;i++){
+   const width=2*i+1;
+   if(direction==='up')rect(120-i,32+i,width,1,'#ffda88');
+   if(direction==='down')rect(120-i,78-i,width,1,'#ffda88');
+   if(direction==='left')rect(99+i,55-i,1,width,'#ffda88');
+   if(direction==='right')rect(141-i,55-i,1,width,'#ffda88');
+  }
+  rect(43,106,154,6,'#466552');
+  rect(43,106,154*(1-(time%10)/10),6,'#b9d984');
+  if(simulation.mark&&time-simulation.mark.tick<4)rect(111,94,18,5,simulation.mark.hit?'#b9d984':'#e08873');
+ }
  function draw(time){
   const {challenge,inputs}=game,rect=painter(el('miniCanvas'));
   const current=Math.max(0,Math.min(time,arcade.length-1));
@@ -60,6 +76,7 @@ globalThis.FestivalArcadeView=(()=>{
   rect(0,0,240,128,'#273b32');
   if(challenge.kind==='acorns')paintAcorns(rect,simulation);
   else if(challenge.kind==='river')paintRiver(rect,challenge,simulation,current);
+  else if(challenge.kind==='flags')paintFlags(rect,challenge,simulation,current);
   else paintLantern(rect,challenge,simulation,current);
   const seconds=time<0?'Empieza en '+Math.ceil(-time/10):Math.max(0,Math.ceil((arcade.length-time)/10))+' s';
   el('miniClock').textContent=seconds+' · '+simulation.score+' puntos';
