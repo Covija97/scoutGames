@@ -12,19 +12,19 @@ const icons={
 };
 const cards=[
  {name:'Leer el mapa',type:'map',description:'Traza el camino hasta el campamento.',cost:1,plans:2},
- {name:'Marcar el sendero',type:'map',description:'Señaliza el camino entre la niebla.',cost:2,plans:4,gear:-1,guard:'fog'},
- {name:'Consejo de patrulla',type:'map',description:'Reúne a la patrulla y reparte tareas.',cost:2,plans:2,mood:2,guard:'delay'},
+ {name:'Marcar el sendero',type:'map',description:'Señaliza el camino entre la niebla.',cost:2,plans:3,guard:'fog'},
+ {name:'Consejo de patrulla',type:'map',description:'Reúne a la patrulla y reparte tareas.',cost:2,plans:3,mood:1,guard:'delay'},
  {name:'Señales de pista',type:'map',description:'Deja marcas para que nadie se pierda.',cost:1,plans:1,mood:1,guard:'fog'},
  {name:'Revisar el almacén',type:'gear',description:'Haz recuento de las herramientas.',cost:1,gear:2},
  {name:'Reparar las tiendas',type:'gear',description:'Refuerza las costuras y los vientos.',cost:2,gear:4,guard:'wind'},
  {name:'Pedir prestado',type:'gear',description:'Pide equipo a la patrulla vecina.',cost:1,gear:3,mood:-1},
- {name:'Montar el toldo',type:'tarp',description:'Cubre las mochilas antes del chaparrón.',cost:1,gear:1,guard:'rain'},
+ {name:'Montar el toldo',type:'tarp',description:'Cubre las mochilas antes del chaparrón.',cost:1,gear:1,mood:1,guard:'rain'},
  {name:'Refugio de lona',type:'tarp',description:'Prepara un rincón seco para el grupo.',cost:2,gear:2,mood:2,guard:'rain'},
  {name:'Chocolate caliente',type:'flame',description:'Sirve algo caliente a toda la patrulla.',cost:1,mood:2,guard:'cold'},
  {name:'Preparar la velada',type:'flame',description:'Ensaya un número para la fogata.',cost:2,mood:4,guard:'delay'},
  {name:'Compartir la merienda',type:'flame',description:'Reparte la merienda y recobra fuerzas.',cost:1,mood:1,energy:1},
  {name:'Asegurar las cuerdas',type:'tarp',description:'Sujeta las lonas antes de que sople el viento.',cost:1,gear:1,mood:1,guard:'wind'},
- {name:'Ronda de cuentos',type:'flame',description:'Anima la noche con una historia.',cost:2,mood:3,plans:1,guard:'cold'}
+ {name:'Ronda de cuentos',type:'flame',description:'Anima la noche con una historia.',cost:2,mood:2,plans:2,guard:'cold'}
 ];
 const weather={
  rain:{name:'Llega la lluvia',stat:'gear',loss:2},
@@ -44,22 +44,26 @@ const weatherArt={
 };
 const weatherPalette={c:'#b8ccd2',s:'#e5eee0',b:'#90c6eb',g:'#c5dea0',y:'#ffcb72'};
 const camps=[
- {name:'Pinar de primavera',turns:7,goal:{plans:6,gear:6,mood:6},forecast:['clear','rain','delay','wind','rain','clear','clear']},
- {name:'Refugio de Navidad',turns:8,goal:{plans:7,gear:7,mood:7},forecast:['cold','clear','fog','cold','wind','delay','clear','clear']},
- {name:'Travesía de verano',turns:9,goal:{plans:8,gear:8,mood:8},forecast:['fog','delay','clear','wind','fog','rain','cold','clear','clear']}
+ {name:'Pinar de primavera',difficulty:'Inicial',tip:'Empiezas con más material y ánimo. La lluvia y el viento cuestan un punto.',turns:7,goal:{plans:6,gear:6,mood:6},initial:{plans:0,gear:4,mood:5},losses:{rain:1,wind:1},forecast:['clear','rain','delay','wind','rain','clear','clear']},
+ {name:'Refugio de Navidad',difficulty:'Intermedia',tip:'Reúne más recursos y prepara cartas contra el frío y la niebla.',turns:7,goal:{plans:9,gear:9,mood:8},initial:{plans:0,gear:3,mood:4},losses:{},forecast:['cold','clear','fog','cold','wind','delay','clear']},
+ {name:'Travesía de verano',difficulty:'Avanzada',tip:'La niebla y el viento cuestan tres puntos. Guarda cartas para cubrirlos.',turns:7,goal:{plans:10,gear:9,mood:9},initial:{plans:0,gear:3,mood:4},losses:{fog:3,wind:3},forecast:['fog','clear','wind','fog','rain','cold','clear']}
+];
+const previousRules=[
+ {turns:7,goal:{plans:6,gear:6,mood:6},losses:{}},
+ {turns:8,goal:{plans:7,gear:7,mood:7},losses:{}},
+ {turns:9,goal:{plans:8,gear:8,mood:8},losses:{}}
 ];
 const enemies=[
  {name:'Patrulla Zorro',style:'Principiante. Prioriza los planes y usa hasta 2 de energía por turno.',energy:2,weights:{plans:1.12,gear:1,mood:1}},
  {name:'Patrulla Tejón',style:'Intermedia. Da prioridad a conseguir material.',energy:3,weights:{plans:1,gear:1.18,mood:1}},
- {name:'Patrulla Lince',style:'Avanzada. Equilibra los tres recursos para cerrar cuanto antes.',energy:3,weights:{plans:1,gear:1,mood:1}},
+ {name:'Patrulla Lince',cycleDuplicates:true,style:'Avanzada. Equilibra los tres recursos para cerrar cuanto antes.',energy:3,weights:{plans:1,gear:1,mood:1}},
  {name:'Patrulla Nutria',style:'Intermedia. Invierte más en mantener alto el ánimo.',energy:3,weights:{plans:1,gear:1,mood:1.24}},
- {name:'Patrulla Búho',style:'Avanzada. Da prioridad a protegerse de los imprevistos.',energy:3,weights:{plans:1,gear:1,mood:1},guardBonus:0.9}
+ {name:'Patrulla Búho',cycleDuplicates:true,style:'Avanzada. Da prioridad a protegerse de los imprevistos.',energy:3,weights:{plans:1,gear:1,mood:1},guardBonus:0.9}
 ];
 const iconColors={map:'#a1bc64',gear:'#70a9b5',tarp:'#a794c8',flame:'#df974f'};
 const threats={rain:'lluvia',wind:'viento',cold:'frío',fog:'niebla',delay:'retraso'};
 const startEnergy=3;
-const initialResources={plans:0,gear:3,mood:4};
-const records=read('cards-records',{});
+const records=read('cards-records-v2',{});
 let match=read('cards-table',null);
 if(!validMatch(match)){
  const previous=read('cards-run',null);
@@ -71,7 +75,8 @@ if(!validMatch(match)){
  }
 }
 for(const run of match.runs){
- while(run.forecast.length<camps[run.camp].turns)run.forecast.push('clear');
+ run.rules??=previousRules[run.camp];
+ while(run.forecast.length<run.rules.turns)run.forecast.push('clear');
  run.turnPlays??=run.log.some(entry=>cards.some(card=>entry.startsWith('Turno '+run.turn+' · '+card.name)))?1:0;
 }
 let busy=false;
@@ -86,16 +91,23 @@ function validMatch(value){
   ['draw','hand','discard','refill','finished'].includes(value.phase);
 }
 function start(camp,deck,forecast){
- return {camp,turn:1,energy:startEnergy,resources:{...initialResources},forecast:[...forecast],hand:[],deck:[...deck],discard:[],covered:false,result:null,played:0,turnPlays:0,log:[]};
+ const {turns,goal,initial,losses}=camps[camp];
+ return {camp,balanced:true,rules:{turns,goal,losses},turn:1,energy:startEnergy,resources:{...initial},forecast:[...forecast],hand:[],deck:[...deck],discard:[],covered:false,result:null,played:0,turnPlays:0,log:[]};
 }
 function newMatch(camp,mode,enemy=camp){
  const deck=shuffle([...cards.keys(),...cards.keys()]);
- const forecast=shuffle(camps[camp].forecast);
+ const opening=stats.map(stat=>deck.splice(deck.findIndex(id=>cards[id][stat]>=2),1)[0]);
+ deck.push(...opening);
+ const schedule=camps[camp].forecast;
+ const forecast=camp===0?[schedule[0],...shuffle(schedule.slice(1))]:shuffle(schedule);
  return {mode,enemy,runs:Array.from({length:mode==='solo'?1:2},(_,index)=>start(camp,index?[...shuffle(deck.slice(0,-5)),...deck.slice(-5)]:deck,forecast)),active:0,phase:'draw',result:null};
 }
-function activeWeather(run){return weather[run.forecast[run.turn-1]];}
+function activeWeather(run){
+ const type=run.forecast[run.turn-1],event=weather[type];
+ return {...event,loss:run.rules.losses[type]??event.loss};
+}
 function reached(run){
- return stats.every(stat=>run.resources[stat]>=camps[run.camp].goal[stat]);
+ return stats.every(stat=>run.resources[stat]>=run.rules.goal[stat]);
 }
 function note(run,message){run.log.unshift('Turno '+run.turn+' · '+message);}
 function play(run,position){
@@ -126,7 +138,7 @@ function closeTurn(run){
   note(run,event.name+' · −'+event.loss+' '+labels[event.stat].toLowerCase()+'.');
  }
  if(reached(run)){run.result='win';return true;}
- if(run.resources.mood===0||run.turn>=camps[run.camp].turns){run.result='loss';return true;}
+ if(run.resources.mood===0||run.turn>=run.rules.turns){run.result='loss';return true;}
  run.turn++;run.energy=startEnergy;run.covered=false;run.turnPlays=0;
  return true;
 }
@@ -151,7 +163,7 @@ function advance(session){
  session.phase=session.result===null?'draw':'finished';
 }
 function enemyScore(run,enemy){
- const event=activeWeather(run),goal=camps[run.camp].goal;
+ const event=activeWeather(run),goal=run.rules.goal;
  const after=stat=>Math.max(0,run.resources[stat]-(event.stat===stat&&!run.covered?event.loss:0));
  if(stats.every(stat=>after(stat)>=goal[stat]))return 1000;
  if(after('mood')===0)return -100;
@@ -181,6 +193,10 @@ function playEnemyTurns(session){
    play(rival,index);
   }
   session.rivalMove=played.length?'Última jugada: '+played.join(', ')+'.':'Terminó su turno sin jugar cartas.';
+  if(enemy.cycleDuplicates){
+   const duplicate=rival.hand.findIndex((id,index)=>rival.hand.indexOf(id)!==index);
+   if(duplicate>=0)rival.discard.push(...rival.hand.splice(duplicate,1));
+  }
   drawHand(rival);
   closeTurn(rival);
   advance(session);
@@ -230,14 +246,14 @@ function show(message=''){
  const refilling=match.phase==='refill', finished=match.phase==='finished';
  const toDraw=drawCount(run);
  el('campName').textContent=camp.name;
- el('turn').textContent=(duel?playerName(match.active)+' · ':'')+'Turno '+run.turn+'/'+camp.turns;
+ el('turn').textContent=(duel?playerName(match.active)+' · ':'')+'Turno '+run.turn+'/'+run.rules.turns;
  el('resources').replaceChildren(
-  ...stats.map(stat=>resourceBar(stat,run.resources[stat],camp.goal[stat])),
+  ...stats.map(stat=>resourceBar(stat,run.resources[stat],run.rules.goal[stat])),
   resourceBar('energy',run.energy,startEnergy)
  );
- const missing=stats.filter(stat=>run.resources[stat]<camp.goal[stat]).map(stat=>symbols[stat]+' '+(camp.goal[stat]-run.resources[stat])+' '+labels[stat].toLowerCase());
+ const missing=stats.filter(stat=>run.resources[stat]<run.rules.goal[stat]).map(stat=>symbols[stat]+' '+(run.rules.goal[stat]-run.resources[stat])+' '+labels[stat].toLowerCase());
  el('goalStatus').textContent=missing.length?'Te falta: '+missing.join(' · ')+'.':'Metas alcanzadas. Conserva los recursos al resolver el imprevisto.';
- const turnsLeft=camp.turns-run.turn+1;
+ const turnsLeft=run.rules.turns-run.turn+1;
  el('goalDeadline').textContent=finished?'Partida terminada.':turnsLeft===1?'Último turno.':'Quedan '+turnsLeft+' turnos, contando este.';
  renderWeather(run,event);
  el('rival').hidden=!hasRival;
@@ -245,7 +261,7 @@ function show(message=''){
   const rival=match.runs[1-match.active];
   el('rivalName').textContent=playerName(1-match.active);
   el('rivalMove').textContent=match.rivalMove||'';
-  el('rivalScore').replaceChildren(...stats.map(stat=>resourceBar(stat,rival.resources[stat],camp.goal[stat])));
+  el('rivalScore').replaceChildren(...stats.map(stat=>resourceBar(stat,rival.resources[stat],run.rules.goal[stat])));
   el('rivalCards').replaceChildren(...Array.from({length:rival.result||finished?0:rival.hand.length},()=>{
    const card=document.createElement('span');card.className='card-back';card.textContent='◆';return card;
   }));
@@ -315,13 +331,14 @@ function buildCard(id,index){
 function showCampChoice(){
  const pick=Number(el('campPick').value),camp=camps[pick];
  const cpu=el('modePick').value==='cpu', enemy=enemies[Number(el('enemyPick').value)];
- el('objective').textContent='Abre el campamento en '+camp.turns+' turnos: '+stats.map(stat=>camp.goal[stat]+' '+labels[stat].toLowerCase()).join(' · ')+'.';
+ el('objective').textContent=camp.difficulty+' · '+camp.turns+' turnos. Meta: '+stats.map(stat=>camp.goal[stat]+' '+labels[stat].toLowerCase()).join(' · ')+'.';
+ el('difficultyTip').textContent=camp.tip;
  el('enemyOptions').hidden=!cpu;
  el('enemyStyle').textContent=cpu?enemy.style:'';
  el('record').textContent=records[pick]?'Récord en solitario en este lugar · '+records[pick]+' turnos.':'Completa este campamento en solitario para guardar tu récord.';
 }
 el('campPick').append(...camps.map((camp,index)=>{
- const option=document.createElement('option');option.value=String(index);option.textContent='Nivel '+(index+1)+' · '+camp.name;return option;
+ const option=document.createElement('option');option.value=String(index);option.textContent=camp.difficulty+' · '+camp.name;return option;
 }));
 el('enemyPick').append(...enemies.map((enemy,index)=>{
  const option=document.createElement('option');option.value=String(index);option.textContent=enemy.name;return option;
@@ -423,8 +440,8 @@ el('endTurn').onclick=()=>{
 function finishTurn(){
  const run=current();
  if(!closeTurn(run))return;
- if(match.mode==='solo'&&run.result==='win'&&(!records[run.camp]||run.turn<records[run.camp])){
-  records[run.camp]=run.turn;write('cards-records',records);
+ if(match.mode==='solo'&&run.balanced&&run.result==='win'&&(!records[run.camp]||run.turn<records[run.camp])){
+  records[run.camp]=run.turn;write('cards-records-v2',records);
  }
  advance(match);playEnemyTurns(match);
  if(match.phase==='draw'&&match.mode!=='duel')match.phase='hand';
