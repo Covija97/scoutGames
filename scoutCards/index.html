@@ -6,19 +6,19 @@
 <meta name="theme-color" content="#131f1a">
 <link rel="stylesheet" href="../media/scout-theme.css">
 <link rel="stylesheet" href="../media/scout-games.css">
-<link rel="stylesheet" href="cards.css?v=vs-motion">
+<link rel="stylesheet" href="cards.css?v=reparto-visible">
 <link rel="icon" type="image/png" href="../media/favicon.png">
 <title>Cartas de campamento · ScoutGames</title>
 <script src="../media/scout-games.js" defer></script>
 <script src="connection.js" defer></script>
-<script src="game.js?v=reparto-inicial" defer></script>
+<script src="game.js?v=reparto-visible" defer></script>
 </head>
 <body>
 <header><div class="wrap"><h1 class="brand"><span class="brand-icon" aria-hidden="true">◆</span> Cartas de campamento</h1><a class="back-button" href="../" aria-label="Volver a ScoutGames">Volver</a></div></header>
 <main class="wrap">
 <p class="intro">Las cinco cartas iniciales se reparten automáticamente. Al terminar tu turno puedes descartar una y robar hasta volver a tener cinco.</p>
 <div class="board">
-<section class="panel table" aria-labelledby="campName">
+<section id="table" class="panel table" aria-labelledby="campName">
  <div class="table-top split"><h2 id="campName"></h2><strong id="turn" class="gold"></strong></div>
  <div class="played-area">
   <section class="camp-goals" aria-labelledby="goalsTitle">

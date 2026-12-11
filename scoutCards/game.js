@@ -80,7 +80,7 @@ for(const run of match.runs){
 if(match.phase==='draw'&&match.runs[0].turn===1&&!match.runs[0].played){
  drawHand(match.runs[0]);match.phase='hand';initialDeal=true;
 }
-let busy=false;
+let busy=false,openingDeal=false,nextSnapshot=null;
 const current=()=>match.runs[match.active];
 const playerName=index=>'Patrulla '+(index+1);
 const link=CardLink;
@@ -364,17 +364,37 @@ async function flyCard(from,target,{id,delay=0,land}={}){
  ghost.remove();land?.classList.remove('card-in-flight');
 }
 function dealAnimation(origin,firstNew,focusNew,hand=el('hand')){
- if(focusNew&&hand.children[firstNew]){
+ if(hand===el('hand')&&hand.children[firstNew]&&!openingDeal){
   revealCardTarget(hand.children[firstNew]);
-  hand.children[firstNew].focus({preventScroll:true});
+  if(focusNew)hand.children[firstNew].focus({preventScroll:true});
  }
  return Promise.all(Array.from(hand.children).slice(firstNew).map((card,index)=>
   flyCard(origin,card,{delay:index*45,land:card})
  ));
 }
-function showOpeningHand(focus=false){
- show();
- dealAnimation(el('deckFace').getBoundingClientRect(),0,focus);
+async function showOpeningHand(focus=false){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){show();return;}
+ openingDeal=true;busy=true;
+ const table=el('table');
+ table.classList.add('opening-deal');
+ show('Repartiendo las cinco cartas…');
+ const deck=el('deckFace'), hand=el('hand');
+ const height=document.documentElement.clientHeight;
+ const top=deck.getBoundingClientRect().top,bottom=hand.getBoundingClientRect().bottom;
+ if(top<0||bottom>height)table.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});
+ try {
+  await dealAnimation(deck.getBoundingClientRect(),0,false);
+ }finally{
+  table.classList.remove('opening-deal');
+  openingDeal=false;busy=false;
+ }
+ const snapshot=nextSnapshot;nextSnapshot=null;
+ if(snapshot)receiveOnlineState(snapshot);
+ else show();
+ if(hand.children[0]){
+  revealCardTarget(hand.children[0]);
+  if(focus&&canAct())hand.children[0].focus({preventScroll:true});
+ }
 }
 el('draw').onclick=async()=>{
  if(online()){onlineAction('draw');return;}
@@ -402,15 +422,16 @@ async function playCard(index,button){
   return;
  }
  busy=true;
- const origin=button.getBoundingClientRect();
+ const origin=button.getBoundingClientRect(),target=el('playedCard');
+ revealCardTarget(target);
  button.classList.add('card-in-flight');
- try {await flyCard(origin,el('playedCard'),{id});}
+ try {await flyCard(origin,target,{id});}
  finally {button.classList.remove('card-in-flight');busy=false;}
  play(run,index);
  match.lastPlayed={id,player:match.active};
  show('Has jugado «'+card.name+'».');
  const available=el('hand').children;
- (available[Math.min(index,available.length-1)]||el('endTurn')).focus();
+ (available[Math.min(index,available.length-1)]||el('endTurn')).focus({preventScroll:true});
 }
 function chooseDiscard(index){
  if(online()){onlineAction('discard',index);return;}
@@ -501,7 +522,7 @@ function sendState(){
  link.send({type:'state',revision,match:guestView});
 }
 function onlineAction(action,index){
- if(!canAct())return;
+ if(busy||!canAct())return;
  if(side==='host'){
   if(applyOnlineAction(0,{action,index})){presentOnlineMove(match.lastMove);sendState();}
   else if(action==='play')el('message').textContent='No tienes energía suficiente para jugar esta carta.';
@@ -564,6 +585,19 @@ link.addEventListener('problem',event=>{
  connected=false;awaiting=false;status(event.detail);
  if(online())show();
 });
+function receiveOnlineState(packet){
+ if(packet.revision<revision||packet.revision===revision&&!awaiting)return;
+ if(openingDeal){
+  if(!nextSnapshot||packet.revision>=nextSnapshot.revision)nextSnapshot=packet;
+  return;
+ }
+ const opening=revision<0;
+ const move=!opening&&online()&&packet.revision>revision?packet.match.lastMove:null;
+ revision=packet.revision;match=packet.match;awaiting=false;
+ el('modePick').value='online';el('campPick').value=String(current().camp);
+ if(opening)showOpeningHand();
+ else presentOnlineMove(move);
+}
 link.addEventListener('message',event=>{
  const packet=event.detail;
  if(!connected||!packet||typeof packet!=='object')return;
@@ -571,13 +605,7 @@ link.addEventListener('message',event=>{
   if(packet.type==='action'&&packet.revision===revision&&applyOnlineAction(1,packet))presentOnlineMove(match.lastMove);
   if(packet.type==='action'||packet.type==='hello')sendState();
  }else if(side==='guest'&&packet.type==='state'&&validMatch(packet.match)&&packet.match.mode==='online'&&Number.isInteger(packet.revision)){
-  if(online()&&packet.revision<revision)return;
-  const opening=revision<0;
-  const move=!opening&&online()&&packet.revision>revision?packet.match.lastMove:null;
-  revision=packet.revision;match=packet.match;awaiting=false;
-  el('modePick').value='online';el('campPick').value=String(current().camp);
-  if(opening)showOpeningHand();
-  else presentOnlineMove(move);
+  receiveOnlineState(packet);
  }
 });
 

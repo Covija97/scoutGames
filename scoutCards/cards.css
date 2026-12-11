@@ -101,6 +101,14 @@ button.card[aria-disabled=true]{opacity:.66;cursor:default}
 .played-card{width:100%;min-height:222px;border-radius:4px;outline:1px dashed #c3ae80;outline-offset:3px}
 .played-card .card{width:100%;--card-height:222px;padding:12px}
 .played-card .card strong{font-size:15px}
+.opening-deal .played-area{display:flex;justify-content:center;padding-block:10px}
+.opening-deal :is(.camp-goals,.last-play,#discard,#rival,.table-center,#handoff,.player-actions,#turnRule){display:none}
+.opening-deal .hand{pointer-events:none}
+@media(max-width:600px){
+ .opening-deal .hand{--card-height:125px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding-inline:4px}
+ .opening-deal .hand button.card{width:100%;margin-inline:0;padding:4px;overflow:hidden;transform:none}
+ .opening-deal .hand .card-description,.opening-deal .hand .card-effects{display:none}
+}
 .card-in-flight{visibility:hidden}
 .flight-card{position:fixed;z-index:100;pointer-events:none;margin:0;transform-origin:top left;animation:card-flight .32s ease-out var(--flight-delay,0ms) both}
 @keyframes card-flight{
