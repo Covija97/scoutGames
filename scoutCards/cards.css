@@ -14,10 +14,10 @@
 }
 .seat{border-bottom:1px solid #597258;text-align:center}
 .seat p{margin:4px auto;max-width:37ch}
-.table-center{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px;padding-block:15px}
+.table-center{padding-block:15px}
 .forecast{padding:10px 12px;border:1px solid #597258;border-left:3px solid var(--amber);background:#192d24}
 .forecast p:last-child{margin-bottom:0}
-.piles{display:flex;align-items:center;gap:14px}
+.piles{display:grid;justify-items:center;align-content:center;gap:12px}
 button.deck,.discard{display:grid;justify-items:center;gap:7px;min-width:80px;text-align:center;color:var(--text);font:700 12px var(--mono)}
 button.deck{padding:6px;border-color:#78906c;background:#223a2d}
 button.deck:disabled{opacity:1}
@@ -89,13 +89,16 @@ button.card[aria-disabled=true]{opacity:.66;cursor:default}
 @keyframes deal{
  from{opacity:0;transform:translate(var(--from-x),var(--from-y)) rotate(10deg) scale(.5)}
 }
-.played-area{display:grid;justify-items:center;gap:7px;padding:8px 12px 12px;background:var(--felt);border-inline:1px solid #597258;border-top:1px dashed #829474}
-.played-area h3{font-size:14px;color:var(--muted)}
-.played-card{width:170px;min-height:222px;border-radius:4px;outline:1px dashed #c3ae80;outline-offset:3px}
+.played-area{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,170px) auto;gap:14px;padding:14px 12px;background:var(--felt);border-inline:1px solid #597258;border-top:1px dashed #829474}
+.played-area h3{font-size:14px}
+.camp-goals .resource-bars{grid-template-columns:repeat(2,minmax(0,1fr));margin:9px 0}
+.camp-goals p{font-size:13px}
+.last-play{display:grid;gap:8px;align-content:start;justify-items:center;text-align:center}
+.played-card{width:100%;min-height:222px;border-radius:4px;outline:1px dashed #c3ae80;outline-offset:3px}
 .played-card .card{width:100%;--card-height:222px;padding:12px}
 .played-card .card strong{font-size:15px}
 .flight-card{position:fixed;z-index:100;pointer-events:none;margin:0;transform-origin:top left}
-#campPick,#modePick{display:block;width:100%;margin:4px 0 10px}
+#campPick,#modePick,#enemyPick{display:block;width:100%;margin:4px 0 10px}
 details{border-top:1px solid var(--line);margin-top:14px;padding-top:10px}
 summary{cursor:pointer;font-weight:700}
 @media(max-width:850px){.board{grid-template-columns:1fr}}
@@ -105,6 +108,9 @@ summary{cursor:pointer;font-weight:700}
  button.deck,.discard{min-width:52px;font-size:10px}
  .piles .card-back,.discard>span{width:32px;height:44px;font-size:16px}
  .resource-bars{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .played-area{grid-template-columns:minmax(0,1fr) minmax(0,112px) 57px;gap:7px;padding-inline:8px}
+ .camp-goals .resource-bars{grid-template-columns:1fr}
+ .played-card .card{padding:9px}
  .hand{overflow-x:auto;justify-content:flex-start;padding-inline:12px}
  .hand .card{flex:0 0 116px}
 }

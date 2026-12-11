@@ -40,9 +40,11 @@ const camps=[
  {name:'Travesía de verano',turns:9,goal:{plans:8,gear:8,mood:8},forecast:['fog','delay','clear','wind','fog','rain','cold','clear','clear']}
 ];
 const enemies=[
- {name:'Patrulla Zorro',energy:2,weights:{plans:1.12,gear:1,mood:1}},
- {name:'Patrulla Tejón',energy:3,weights:{plans:1,gear:1.18,mood:1}},
- {name:'Patrulla Lince',energy:3,weights:{plans:1,gear:1,mood:1}}
+ {name:'Patrulla Zorro',style:'Principiante. Prioriza los planes y usa hasta 2 de energía por turno.',energy:2,weights:{plans:1.12,gear:1,mood:1}},
+ {name:'Patrulla Tejón',style:'Intermedia. Da prioridad a conseguir material.',energy:3,weights:{plans:1,gear:1.18,mood:1}},
+ {name:'Patrulla Lince',style:'Avanzada. Equilibra los tres recursos para cerrar cuanto antes.',energy:3,weights:{plans:1,gear:1,mood:1}},
+ {name:'Patrulla Nutria',style:'Intermedia. Invierte más en mantener alto el ánimo.',energy:3,weights:{plans:1,gear:1,mood:1.24}},
+ {name:'Patrulla Búho',style:'Avanzada. Da prioridad a protegerse de los imprevistos.',energy:3,weights:{plans:1,gear:1,mood:1},guardBonus:0.9}
 ];
 const iconColors={map:'#a1bc64',gear:'#70a9b5',tarp:'#a794c8',flame:'#df974f'};
 const threats={rain:'lluvia',wind:'viento',cold:'frío',fog:'niebla',delay:'retraso'};
@@ -52,7 +54,7 @@ const records=read('cards-records',{});
 let match=read('cards-table',null);
 if(!validMatch(match)){
  const previous=read('cards-run',null);
- match=newMatch(camps[previous?.camp]?previous.camp:0,'solo');
+ match=newMatch(camps[previous?.camp]?previous.camp:0,previous?'solo':'cpu');
  if(camps[previous?.camp]&&Array.isArray(previous.hand)&&previous.resources){
   match.runs[0]=previous;
   match.result=previous.result;
@@ -65,21 +67,22 @@ for(const run of match.runs){
 }
 let busy=false;
 const current=()=>match.runs[match.active];
-const playerName=index=>match.mode==='cpu'&&index===1?enemies[current().camp].name:'Patrulla '+(index+1);
+const opponent=session=>enemies[session.enemy]??enemies[session.runs[0].camp];
+const playerName=index=>match.mode==='cpu'&&index===1?opponent(match).name:'Patrulla '+(index+1);
 
 function validMatch(value){
  return value&&['solo','duel','cpu'].includes(value.mode)&&
   value.runs?.length===(value.mode==='solo'?1:2)&&value.runs[value.active]&&
   value.runs.every(run=>camps[run.camp]&&Array.isArray(run.hand)&&run.resources)&&
-  ['draw','hand','finished'].includes(value.phase);
+  ['draw','hand','discard','refill','finished'].includes(value.phase);
 }
 function start(camp,deck,forecast){
  return {camp,turn:1,energy:startEnergy,resources:{...initialResources},forecast:[...forecast],hand:[],deck:[...deck],discard:[],covered:false,result:null,played:0,turnPlays:0,log:[]};
 }
-function newMatch(camp,mode){
+function newMatch(camp,mode,enemy=camp){
  const deck=shuffle([...cards.keys(),...cards.keys()]);
  const forecast=shuffle(camps[camp].forecast);
- return {mode,runs:Array.from({length:mode==='solo'?1:2},(_,index)=>start(camp,index?[...shuffle(deck.slice(0,-5)),...deck.slice(-5)]:deck,forecast)),active:0,phase:'draw',result:null};
+ return {mode,enemy,runs:Array.from({length:mode==='solo'?1:2},(_,index)=>start(camp,index?[...shuffle(deck.slice(0,-5)),...deck.slice(-5)]:deck,forecast)),active:0,phase:'draw',result:null};
 }
 function activeWeather(run){return weather[run.forecast[run.turn-1]];}
 function reached(run){
@@ -98,7 +101,7 @@ function play(run,position){
  note(run,card.name+(protectedNow?' cubre el imprevisto.':'.'));
  return true;
 }
-function drawCount(run){return run.turn===1?5:1;}
+function drawCount(run){return Math.max(0,5-run.hand.length);}
 function drawHand(run){
  for(let count=drawCount(run);count>0;count--){
   if(!run.deck.length){run.deck=shuffle(run.discard);run.discard=[];}
@@ -143,7 +146,7 @@ function enemyScore(run,enemy){
  const after=stat=>Math.max(0,run.resources[stat]-(event.stat===stat&&!run.covered?event.loss:0));
  if(stats.every(stat=>after(stat)>=goal[stat]))return 1000;
  if(after('mood')===0)return -100;
- return stats.reduce((sum,stat)=>sum+Math.min(after(stat),goal[stat]+1)*enemy.weights[stat],0);
+ return stats.reduce((sum,stat)=>sum+Math.min(after(stat),goal[stat]+1)*enemy.weights[stat],run.covered?(enemy.guardBonus||0):0);
 }
 function enemyPlan(run,enemy){
  let best={score:run.turnPlays?enemyScore(run,enemy):-Infinity,actions:[]};
@@ -160,7 +163,7 @@ function enemyPlan(run,enemy){
 }
 function playEnemyTurns(session){
  while(session.mode==='cpu'&&session.phase!=='finished'&&session.active===1){
-  const rival=session.runs[1],enemy=enemies[rival.camp];
+  const rival=session.runs[1],enemy=opponent(session);
   const played=[];
   rival.energy=enemy.energy;
   drawHand(rival);
@@ -169,6 +172,7 @@ function playEnemyTurns(session){
    play(rival,index);
   }
   session.rivalMove=played.length?'Última jugada: '+played.join(', ')+'.':'Terminó su turno sin jugar cartas.';
+  drawHand(rival);
   closeTurn(rival);
   advance(session);
  }
@@ -200,13 +204,20 @@ function resourceBar(stat,value,target){
 }
 function show(message=''){
  const run=current(),camp=camps[run.camp],event=activeWeather(run);
- const duel=match.mode==='duel', hasRival=match.mode!=='solo', drawing=match.phase==='draw', playing=match.phase==='hand', finished=match.phase==='finished';
+ const duel=match.mode==='duel', hasRival=match.mode!=='solo';
+ const drawing=match.phase==='draw', playing=match.phase==='hand', discarding=match.phase==='discard';
+ const refilling=match.phase==='refill', finished=match.phase==='finished';
+ const toDraw=drawCount(run);
  el('campName').textContent=camp.name;
  el('turn').textContent=(duel?playerName(match.active)+' · ':'')+'Turno '+run.turn+'/'+camp.turns;
  el('resources').replaceChildren(
   ...stats.map(stat=>resourceBar(stat,run.resources[stat],camp.goal[stat])),
   resourceBar('energy',run.energy,startEnergy)
  );
+ const missing=stats.filter(stat=>run.resources[stat]<camp.goal[stat]).map(stat=>symbols[stat]+' '+(camp.goal[stat]-run.resources[stat])+' '+labels[stat].toLowerCase());
+ el('goalStatus').textContent=missing.length?'Te falta: '+missing.join(' · ')+'.':'Metas alcanzadas. Conserva los recursos al resolver el imprevisto.';
+ const turnsLeft=camp.turns-run.turn+1;
+ el('goalDeadline').textContent=finished?'Partida terminada.':turnsLeft===1?'Último turno.':'Quedan '+turnsLeft+' turnos, contando este.';
  el('weatherTitle').textContent=event.name;
  el('weatherText').textContent=event.loss?'Al terminar el turno · −'+event.loss+' '+labels[event.stat].toLowerCase()+'.':'No se pierde ningún recurso este turno.';
  el('ward').hidden=!run.covered;
@@ -220,15 +231,15 @@ function show(message=''){
    const card=document.createElement('span');card.className='card-back';card.textContent='◆';return card;
   }));
  }
- el('draw').disabled=!drawing;
+ el('draw').disabled=!(drawing||refilling);
  el('deckCount').textContent='Mazo · '+run.deck.length;
- el('drawLabel').textContent=drawing?(drawCount(run)===5?'Robar 5 cartas':'Robar 1 carta'):'';
- el('drawLabel').hidden=!drawing;
+ el('drawLabel').textContent=toDraw?'Robar '+toDraw+(toDraw===1?' carta':' cartas'):refilling?'Cerrar turno':'Empezar turno';
+ el('drawLabel').hidden=!(drawing||refilling);
  el('discardLabel').textContent='Descarte · '+run.discard.length;
  el('discard').classList.toggle('has-cards',run.discard.length>0);
  el('handoff').hidden=!drawing;
- el('handoff').textContent=duel?'Pasa el dispositivo a '+playerName(match.active)+'. Cuando esté lista, que pulse el mazo.':'Pulsa el mazo para robar tu mano.';
- const handVisible=playing||drawing&&!duel;
+ el('handoff').textContent=duel?'Pasa el dispositivo a '+playerName(match.active)+'. Cuando esté lista, que pulse el mazo.':toDraw?'Pulsa el mazo para robar tu mano.':'Pulsa el mazo para empezar el turno.';
+ const handVisible=playing||discarding||refilling||drawing&&!duel;
  el('handTitle').textContent=handVisible?'Tu mano · '+run.hand.length+' cartas':'Tu mano';
  el('hand').hidden=!handVisible||!run.hand.length;
  el('hand').classList.remove('dealing');
@@ -237,9 +248,12 @@ function show(message=''){
  const last=match.lastPlayed;
  el('playedTitle').textContent=last&&hasRival?'Última carta · '+playerName(last.player):'Última carta jugada';
  el('playedCard').replaceChildren(...(cards[last?.id]?[cardFace(last.id,'div')]:[]));
+ el('endTurn').hidden=discarding||refilling;
  el('endTurn').disabled=!playing||!run.turnPlays;
+ el('keepHand').hidden=!discarding;
  el('turnRule').hidden=!playing||Boolean(run.turnPlays);
- el('message').textContent=finished?resultText(run):message;
+ el('message').textContent=finished?resultText(run):message||
+  (discarding?'Pulsa una carta para descartarla o conserva tu mano.':refilling?'Pulsa el mazo para terminar de preparar tu mano.':'');
  const log=(!duel||playing||finished?run.log:[]).map(text=>{const li=document.createElement('li');li.textContent=text;return li;});
  el('log').replaceChildren(...log);
  el('history').hidden=!log.length;
@@ -271,40 +285,43 @@ function buildCard(id,index){
  button.style.setProperty('--angle',offset*5+'deg');
  button.style.setProperty('--drop',Math.abs(offset)*6+'px');
  button.style.setProperty('--delay',index*45+'ms');
+ const discardChoice=match.phase==='discard';
  const canPlay=match.phase==='hand', affordable=current().energy>=card.cost;
- button.disabled=!canPlay;
- button.setAttribute('aria-label',card.name+', '+card.cost+' de energía. '+card.description+' '+details(card).join('. ')+(affordable?'':' · Falta energía.'));
- button.setAttribute('aria-disabled',String(!affordable));
- button.onclick=()=>playCard(index,button);
+ button.disabled=!(canPlay||discardChoice);
+ button.setAttribute('aria-label',discardChoice?'Descartar '+card.name:card.name+', '+card.cost+' de energía. '+card.description+' '+details(card).join('. ')+(affordable?'':' · Falta energía.'));
+ button.setAttribute('aria-disabled',String(button.disabled||canPlay&&!affordable));
+ button.onclick=()=>discardChoice?chooseDiscard(index):playCard(index,button);
  return button;
 }
 function showCampChoice(){
  const pick=Number(el('campPick').value),camp=camps[pick];
- el('objective').textContent=(el('modePick').value==='cpu'?'Rival: '+enemies[pick].name+' · ':'')+camp.turns+' turnos · '+stats.map(stat=>camp.goal[stat]+' '+labels[stat].toLowerCase()).join(' · ');
+ const cpu=el('modePick').value==='cpu', enemy=enemies[Number(el('enemyPick').value)];
+ el('objective').textContent='Abre el campamento en '+camp.turns+' turnos: '+stats.map(stat=>camp.goal[stat]+' '+labels[stat].toLowerCase()).join(' · ')+'.';
+ el('enemyOptions').hidden=!cpu;
+ el('enemyStyle').textContent=cpu?enemy.style:'';
  el('record').textContent=records[pick]?'Récord en solitario en este lugar · '+records[pick]+' turnos.':'Completa este campamento en solitario para guardar tu récord.';
 }
 el('campPick').append(...camps.map((camp,index)=>{
  const option=document.createElement('option');option.value=String(index);option.textContent='Nivel '+(index+1)+' · '+camp.name;return option;
 }));
+el('enemyPick').append(...enemies.map((enemy,index)=>{
+ const option=document.createElement('option');option.value=String(index);option.textContent=enemy.name;return option;
+}));
+el('enemyPick').value=String(enemies.indexOf(opponent(match)));
 el('campPick').value=String(current().camp);
 el('modePick').value=match.mode;
 el('campPick').onchange=showCampChoice;
 el('modePick').onchange=showCampChoice;
+el('enemyPick').onchange=showCampChoice;
 el('newGame').onclick=()=>{
  if(busy)return;
  if(match.phase!=='finished'&&match.runs.some(run=>run.played||run.turn>1)&&!confirm('¿Abandonar la partida actual y empezar otra?'))return;
- match=newMatch(Number(el('campPick').value),el('modePick').value);show();
+ match=newMatch(Number(el('campPick').value),el('modePick').value,Number(el('enemyPick').value));show();
  el('draw').focus();
 };
-el('draw').onclick=()=>{
- if(busy||match.phase!=='draw')return;
- const origin=el('draw').getBoundingClientRect();
- const run=current(),firstNew=run.hand.length;
- drawHand(run);match.phase='hand';
- const drawn=run.hand.length-firstNew;
- show(drawn===1?'Has robado una carta.':drawn?'Has robado cinco cartas.':'El mazo está vacío.');
+function dealAnimation(origin,firstNew,focusNew){
  const hand=el('hand');
- hand.children[firstNew]?.focus();
+ if(focusNew)hand.children[firstNew]?.focus();
  Array.from(hand.children).slice(firstNew).forEach(button=>{
   button.classList.add('dealt-card');
   const target=button.getBoundingClientRect();
@@ -312,6 +329,25 @@ el('draw').onclick=()=>{
   button.style.setProperty('--from-y',origin.top-target.top+'px');
  });
  hand.classList.add('dealing');
+}
+el('draw').onclick=async()=>{
+ if(busy||!['draw','refill'].includes(match.phase))return;
+ const origin=el('draw').getBoundingClientRect();
+ const run=current(),firstNew=run.hand.length;
+ const refilling=match.phase==='refill';
+ drawHand(run);
+ const drawn=run.hand.length-firstNew;
+ if(!refilling)match.phase='hand';
+ show(drawn?'Has robado '+drawn+(drawn===1?' carta.':' cartas.'):'La mano está lista.');
+ if(drawn)dealAnimation(origin,firstNew,!refilling);
+ else if(!refilling)el('hand').children[0]?.focus();
+ if(!refilling)return;
+ if(drawn&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  busy=true;
+  await new Promise(resolve=>setTimeout(resolve,350+(drawn-1)*45));
+  busy=false;
+ }
+ finishTurn();
 };
 async function animatePlay(button,id){
  if(matchMedia('(prefers-reduced-motion: reduce)').matches||!button.animate)return;
@@ -344,14 +380,36 @@ async function playCard(index,button){
  const available=el('hand').children;
  (available[Math.min(index,available.length-1)]||el('endTurn')).focus();
 }
+function chooseDiscard(index){
+ if(busy||match.phase!=='discard')return;
+ const run=current(),card=cards[run.hand[index]];
+ if(!card)return;
+ run.discard.push(...run.hand.splice(index,1));
+ note(run,'Descartas «'+card.name+'».');
+ prepareRefill('Has descartado «'+card.name+'». Pulsa el mazo para reponer tu mano.');
+}
+function prepareRefill(message){
+ match.phase='refill';show(message);
+ el('draw').focus();
+}
+el('keepHand').onclick=()=>{
+ if(!busy&&match.phase==='discard')prepareRefill();
+};
 el('endTurn').onclick=()=>{
- if(busy||match.phase!=='hand')return;
+ if(busy||match.phase!=='hand'||!current().turnPlays)return;
+ if(!current().hand.length){prepareRefill();return;}
+ match.phase='discard';show();
+ el('keepHand').focus();
+};
+function finishTurn(){
  const run=current();
  if(!closeTurn(run))return;
  if(match.mode==='solo'&&run.result==='win'&&(!records[run.camp]||run.turn<records[run.camp])){
   records[run.camp]=run.turn;write('cards-records',records);
  }
- advance(match);playEnemyTurns(match);show();
- (match.phase==='finished'?el('newGame'):el('draw')).focus();
-};
+ advance(match);playEnemyTurns(match);
+ if(match.phase==='draw'&&match.mode!=='duel')match.phase='hand';
+ show();
+ (match.phase==='finished'?el('newGame'):match.phase==='draw'?el('draw'):el('hand').children[0])?.focus();
+}
 show();
