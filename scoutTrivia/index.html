@@ -8,12 +8,12 @@
 <link rel="icon" type="image/png" href="../media/favicon.png">
 <link rel="stylesheet" href="../media/scout-theme.css">
 <link rel="stylesheet" href="../media/scout-games.css">
-<link rel="stylesheet" href="trivia.css?v=online">
+<link rel="stylesheet" href="trivia.css?v=dado-tablero">
 <title>Ruta de las insignias · ScoutGames</title>
 <script src="../media/scout-games.js" defer></script>
 <script src="questions.js" defer></script>
 <script src="../media/scout-rooms.js" defer></script>
-<script src="game.js?v=online" defer></script>
+<script src="game.js?v=dado-tablero" defer></script>
 <script src="online.js" defer></script>
 </head>
 <body>
@@ -22,12 +22,12 @@
 <p class="intro">Reúne cuatro insignias de categorías distintas y supera la última pregunta en el refugio central.</p>
 <div class="board">
  <section class="panel map-panel" aria-label="Tablero de juego">
-  <div class="map"><canvas id="terrain" width="300" height="300" aria-hidden="true"></canvas><div id="tiles" class="tiles"></div></div>
+  <div class="map"><canvas id="terrain" width="300" height="300" aria-hidden="true"></canvas><div id="tiles" class="tiles"></div><div id="die" class="die" aria-hidden="true" hidden></div></div>
   <div id="legend" class="legend" aria-label="Categorías"></div>
  </section>
  <div class="side">
   <section class="panel pad turn-panel" aria-labelledby="turnTitle">
-   <div class="split"><h2 id="turnTitle">Prepara la partida</h2><span id="die" class="die" aria-label="Dado" hidden></span></div>
+   <div class="split"><h2 id="turnTitle">Prepara la partida</h2><span id="dieResult" class="die-result" hidden></span></div>
    <p id="status" role="status"></p>
    <div id="quiz" hidden><p id="category" class="gold"></p><h3 id="question" tabindex="-1"></h3><div id="answers" class="actions"></div></div>
    <div class="actions"><button id="roll" class="primary" hidden>Tirar dado</button><button id="continue" class="primary" hidden>Continuar</button></div>

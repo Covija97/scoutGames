@@ -17,7 +17,8 @@ const teams=[
 ];
 const tileKind=map.flat();
 const byId=id=>categories.find(category=>category.id===id);
-const refugeTile={name:'Refugio central',icon:'🏕️',color:'#f8dcb0'};
+const refugeTile={name:'Refugio central',icon:'🏕️',color:'#e4d3b9'};
+const pastel={nature:'#b8cba5',map:'#a6c4ca',camp:'#d8bd9d',culture:'#ceb5c5',logic:'#d8cea7'};
 const tileInfo=index=>index===refuge?refugeTile:byId(tileKind[index]);
 const neighbors=tileKind.map((kind,index)=>{
  if(!kind)return [];
@@ -92,7 +93,7 @@ const tileButtons=tileKind.map((kind,index)=>{
  const button=document.createElement('button');
  button.type='button';button.className='tile';
  button.style.gridArea=(Math.floor(index/5)+1)+' / '+(index%5+1);
- button.style.setProperty('--tile',tileInfo(index).color);
+ button.style.setProperty('--tile',pastel[kind]??refugeTile.color);
  button.onclick=()=>{
   if(!canTakeTurn())return;
   if(multiplayer){multiplayer.act('move',index);return;}
@@ -100,9 +101,9 @@ const tileButtons=tileKind.map((kind,index)=>{
  };
  el('tiles').append(button);return button;
 });
-categories.concat(refugeTile).forEach(({name,icon,color})=>{
+categories.concat(refugeTile).forEach(({id,name,icon,color})=>{
  const item=document.createElement('span'),chip=document.createElement('b');
- chip.style.setProperty('--tile',color);chip.setAttribute('aria-hidden','true');
+ chip.style.setProperty('--tile',pastel[id]??color);chip.setAttribute('aria-hidden','true');
  item.append(chip,icon+' '+name);el('legend').append(item);
 });
 function drawTerrain(){
@@ -135,7 +136,6 @@ const pips=Array.from({length:9},()=>{
 });
 function showDie(face){
  el('die').hidden=!face;
- el('die').setAttribute('aria-label',rolling?'Dado rodando':'Dado: '+face);
  pips.forEach((pip,index)=>pip.classList.toggle('pip',Boolean(diceFaces[face-1]?.includes(index))));
 }
 function updateBoard(){
@@ -213,7 +213,10 @@ function show(){
  updateBoard();showTeams();
  const phase=state?.phase, question=state?.question;
  el('roll').hidden=phase!=='roll'||!canTakeTurn();el('continue').hidden=phase!=='feedback'||!canTakeTurn();
- el('quiz').hidden=!question;showDie(state?.die);
+ el('quiz').hidden=!question;
+ if(!rolling)showDie();
+ el('dieResult').hidden=!state?.die||rolling;
+ el('dieResult').textContent=state?.die?'Dado: '+state.die:'';
  el('start').textContent=state&&!multiplayer?'Nueva partida en solitario':'Jugar en solitario';
  if(!state){el('status').textContent=multiplayer?'Esperando a que empiece la partida en la sala.':'Juega en solitario o crea una sala en línea.';return;}
  const name='Patrulla '+teams[state.active].name;
@@ -241,14 +244,17 @@ async function animateDie(){
 
  rolling=true;el('roll').disabled=true;el('start').disabled=true;
  el('status').textContent='El dado está rodando…';
- const die=el('die');
- showDie(1);
+ const die=el('die'),face=state.die;
+ el('dieResult').hidden=true;
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
-  let face=1;
-  die.classList.add('rolling');
-  const cycle=setInterval(()=>{face=face%3+1;showDie(face);},90);
-  await new Promise(resolve=>setTimeout(resolve,560));
+  if(el('roll')===document.activeElement)el('terrain').scrollIntoView({block:'nearest',behavior:'instant'});
+  let preview=1;
+  showDie(preview);die.classList.add('rolling');
+  const cycle=setInterval(()=>{preview=preview%3+1;showDie(preview);},95);
+  await new Promise(resolve=>setTimeout(resolve,720));
   clearInterval(cycle);die.classList.remove('rolling');
+  showDie(face);
+  await new Promise(resolve=>setTimeout(resolve,280));
  }
  rolling=false;el('roll').disabled=false;el('start').disabled=false;
  show();
