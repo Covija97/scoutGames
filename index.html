@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#131f1a">
-<meta name="description" content="Juega a Entre Pinos y Pañoletas y a Historias de Pañoleta, dos aventuras scout en pixel art.">
+<meta name="description" content="Descubre tres juegos scout en pixel art: gestiona un grupo, vive tu historia o resuelve un misterio.">
 <title>ScoutGames</title>
 <link rel="icon" type="image/png" sizes="32x32" href="./media/favicon.png">
 <style>
@@ -53,7 +53,7 @@ canvas{image-rendering:pixelated}
 <main class="wrap">
  <section class="hero" aria-labelledby="title">
   <canvas id="hero" width="520" height="172" aria-hidden="true"></canvas>
-  <div class="hero-copy"><h1 id="title">ScoutGames</h1><p>Dos maneras de vivir el escultismo en pixel art.</p></div>
+  <div class="hero-copy"><h1 id="title">ScoutGames</h1><p>Tres maneras de vivir el escultismo en pixel art.</p></div>
  </section>
  <section aria-labelledby="games-title">
   <h2 class="games-heading" id="games-title">Elige tu juego</h2>
@@ -65,6 +65,10 @@ canvas{image-rendering:pixelated}
    <article class="game">
     <canvas id="story" width="360" height="120" aria-hidden="true"></canvas>
     <div class="card-copy"><h3>Historias de Pañoleta</h3><p>Vive tu propia historia de Castores a Rutas y reúne tus insignias de progreso.</p><a class="play" href="./scoutStory/" aria-label="Jugar a Historias de Pañoleta">Jugar</a></div>
+   </article>
+   <article class="game">
+    <canvas id="mystery" width="360" height="120" aria-hidden="true"></canvas>
+    <div class="card-copy"><h3>El misterio del refugio</h3><p>El banderín ha desaparecido en el campamento de Navidad. Reúne pistas y resuelve el caso antes de la velada.</p><a class="play" href="./scoutMystery/" aria-label="Jugar a El misterio del refugio">Jugar</a></div>
    </article>
   </div>
  </section>
@@ -152,6 +156,25 @@ function landscape(id){
  }
 }
 ['hero','manager','story'].forEach(landscape);
+const winter = document.getElementById('mystery').getContext('2d');
+if (winter) {
+ const block=(x,y,w,h,color)=>{winter.fillStyle=color;winter.fillRect(x,y,w,h)};
+ block(0,0,360,120,'#354962');block(0,87,360,33,'#bcd1de');
+ block(91,16,15,15,'#ffe7b5');
+ for(let i=0;i<60;i++) block((i*71)%360,(i*31)%120,2,1,'#e1eef2');
+ for(const x of [25,48,78,112,293,319,342]){
+  block(x-2,74,4,22,'#4e4b54');
+  for(let i=1;i<=5;i++){
+   block(x-i*3,45+i*7,i*6,7,'#2d4b53');block(x-i*3,45+i*7,i*4,2,'#d7e5ea');
+  }
+ }
+ block(134,49,135,49,'#68493d');block(126,42,151,7,'#342c34');block(126,40,151,4,'#e1eef2');
+ for(let y=52;y<96;y+=6) block(134,y,135,2,'#906449');
+ block(191,63,27,34,'#382c30');block(149,60,30,22,'#eeb471');
+ block(163,60,2,22,'#674739');block(149,70,30,2,'#674739');
+ block(233,60,23,14,'#eeb471');block(129,97,145,5,'#8e6e5f');
+ for(let i=0;i<6;i++) block(243+i*9,102+i*2,4,2,'#6e899e');
+}
 </script>
 </body>
 </html>

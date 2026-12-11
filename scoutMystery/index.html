@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#17232f">
+<link rel="icon" type="image/png" href="../media/favicon.png">
+<title>El misterio del refugio · ScoutGames</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{color-scheme:dark;--bg:#141f2b;--panel:#1d2c3b;--line:#475d71;--ink:#f2ecdc;--muted:#c0cfdb;--gold:#ffcb83;--mono:ui-monospace,Consolas,monospace}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+.wrap{width:min(1060px,calc(100% - 32px));margin:auto}
+header{border-bottom:1px solid var(--line);padding:17px 0}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1,h2,h3{font-family:var(--mono);line-height:1.15;margin:0}
+h1{font-size:clamp(24px,4vw,36px);letter-spacing:-.06em}
+h2{font-size:22px} h3{font-size:17px}
+.actions,.places{display:flex;flex-wrap:wrap;gap:8px}
+button,a,select{font:inherit}
+button,select,.back{border:1px solid var(--line);background:#26384a;color:var(--ink);padding:7px 12px;min-height:44px}
+button,.back{cursor:pointer;font-weight:650}
+.back{text-decoration:none;display:inline-flex;align-items:center}
+button:hover,.back:hover{border-color:var(--gold)}
+button[aria-current],.primary{background:var(--gold);color:#322719;border-color:var(--gold);box-shadow:0 3px #8e633e}
+:focus-visible{outline:2px solid #fff0c8;outline-offset:3px}
+main{padding:18px 0 30px}
+.intro{margin:0 0 14px;color:var(--muted)}
+.board{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:14px;align-items:start}
+.panel{border:1px solid var(--line);background:var(--panel)}
+canvas{display:block;width:100%;height:auto;image-rendering:pixelated;background:#31465a}
+.pad{padding:15px}
+.places{padding:10px;border-bottom:1px solid var(--line)}
+p{margin:8px 0}
+#sceneText,.muted{color:var(--muted)}
+#clue{min-height:2em;margin-bottom:12px}
+#notes{padding-left:22px;margin-bottom:0}
+#notes li{margin-top:9px}
+#notes strong{display:block;color:var(--gold);font-size:14px}
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);padding:20px;width:min(470px,calc(100% - 28px))}
+dialog::backdrop{background:#0b1522cf}
+form,label{display:grid;gap:8px}
+form{margin-top:14px;gap:13px}
+#feedback{color:var(--gold)}
+@media(max-width:700px){.board{grid-template-columns:1fr}.places button{flex:1 0 42%}header .wrap{align-items:flex-start;flex-direction:column}}
+</style>
+<script src="game.js" defer></script>
+</head>
+<body>
+<header><div class="wrap"><h1>El misterio del refugio</h1><a class="back" href="../">← Volver a ScoutGames</a></div></header>
+<main class="wrap">
+<p class="intro">Campamento de Navidad. Falta el banderín y la velada está a punto de empezar. Explora el refugio, habla con los demás y averigua quién se lo llevó, dónde lo dejó y por qué.</p>
+<div class="board">
+<section class="panel" aria-labelledby="sceneTitle">
+<nav class="places" id="places" aria-label="Lugares del campamento"></nav>
+<canvas id="scene" width="320" height="144" aria-hidden="true"></canvas>
+<div class="pad">
+<h2 id="sceneTitle"></h2>
+<p id="sceneText"></p>
+<div class="actions"><button id="inspect">Examinar</button><button id="talk">Hablar</button></div>
+<p id="clue" role="status"></p>
+</div>
+</section>
+<aside class="panel pad" aria-labelledby="notebook">
+<h2 id="notebook">Cuaderno de pistas</h2>
+<p class="muted" id="count"></p>
+<div class="actions"><button class="primary" id="deduce">Resolver el misterio</button><button id="hint">Pedir una pista</button></div>
+<p id="hintText" role="status"></p>
+<ol id="notes"></ol>
+</aside>
+</div>
+</main>
+<dialog id="answer" aria-labelledby="answerTitle">
+<h2 id="answerTitle">Tu deducción</h2>
+<form id="guess">
+<label>¿Quién se llevó el banderín?<select id="who" required></select></label>
+<label>¿Dónde lo dejó?<select id="where" required></select></label>
+<label>¿Por qué?<select id="why" required></select></label>
+<button class="primary" type="submit">Comprobar</button>
+</form>
+<p id="feedback" role="status"></p>
+<div class="actions"><button id="close">Seguir explorando</button><button id="restart" hidden>Nuevo misterio</button></div>
+</dialog>
+</body>
+</html>
