@@ -49,7 +49,7 @@ canvas{image-rendering:pixelated}
 <main class="wrap">
  <section class="hero" aria-labelledby="title">
   <canvas id="hero" width="520" height="172" aria-hidden="true"></canvas>
-  <div class="hero-copy"><h1 id="title">ScoutGames</h1><p>Gestiona tu grupo, vive tu historia scout o juega una partida de cartas en pixel art.</p></div>
+  <div class="hero-copy"><h1 id="title">ScoutGames</h1><p>Gestiona tu grupo, vive tu historia scout o juega a las cartas con tus amigos.</p></div>
  </section>
  <section aria-labelledby="games-title">
   <h2 class="games-heading" id="games-title">Elige tu juego</h2>
@@ -66,6 +66,10 @@ canvas{image-rendering:pixelated}
     <canvas id="cards" width="360" height="120" aria-hidden="true"></canvas>
     <div class="card-copy"><h3>Cartas de campamento</h3><p>Juega tu mano, planta cara a los imprevistos y reúne lo necesario para abrir el campamento.</p><a class="play" href="./scoutCards/" aria-label="Jugar a Cartas de campamento">Jugar</a></div>
    </article>
+   <article class="game">
+    <canvas id="phrases" width="360" height="120" aria-hidden="true"></canvas>
+    <div class="card-copy"><h3>Frases de campamento</h3><p>Completad frases disparatadas y votad la respuesta más divertida. Para 4 a 10 personas por sala.</p><a class="play" href="./scoutPhrases/" aria-label="Jugar a Frases de campamento">Jugar</a></div>
+   </article>
   </div>
  </section>
 </main>
@@ -74,7 +78,8 @@ const colors={
  hero:['#e4ad78','#e6bb86','#927f79','#637a71','#536c53','#71906a','#c3a26f'],
  manager:['#c9dda5','#f4eab0','#829c8c','#547b6d','#618452','#7c9f61','#bdad78'],
  story:['#e8b880','#f8d891','#9b8b7b','#647e72','#5a795d','#81a06c','#cdb080'],
- cards:['#c7dab1','#fff0b0','#8b997f','#62766b','#64845e','#87a76d','#c6a575']
+ cards:['#c7dab1','#fff0b0','#8b997f','#62766b','#64845e','#87a76d','#c6a575'],
+ phrases:['#516971','#f4c989','#698086','#486666','#557b58','#739160','#c19b6f']
 };
 function landscape(id){
  const canvas=document.getElementById(id);
@@ -138,7 +143,18 @@ function landscape(id){
   const x=random(w),y=Math.floor(h*.58)+random(Math.floor(h*.36));
   if(x<w*.15||x>w*.9||y<h*.68)tree(x,y,4+random(id==='hero'?12:8));
  }
- if(id==='cards'){
+ if(id==='phrases'){
+  [145,188,229].forEach((x,i)=>{
+   const y=i===1?38:49;
+   rect(x+3,y+3,33,23,'#394e45');
+   rect(x,y,33,23,'#f3d9a8');
+   rect(x+3,y+3,27,3,['#af754a','#6b9b81','#c87662'][i]);
+   rect(x+5,y+10,23,2,'#947957');rect(x+5,y+15,16,2,'#947957');
+  });
+  rect(196,101,32,4,'#4e4934');rect(203,93,15,8,'#e0824b');rect(209,91,5,8,'#efc37a');
+  scout(167,76,'#dd9b65','#534337',7);scout(183,83,'#dcd277','#544439',6);
+  scout(231,82,'#81b4d2','#50433a',8);scout(247,77,'#d57f76','#644740',8);
+ }else if(id==='cards'){
   const covers=[['#a8c882',131,47],['#89bacc',167,37],['#efba72',203,47]];
   covers.forEach(([color,x,y],i)=>{
    rect(x+4,y+4,35,48,'#38463a');
@@ -168,7 +184,7 @@ function landscape(id){
   rect(x+49,y-29,2,23,'#634c42');rect(x+51,y-29,15,8,'#edbc73');rect(x+56,y-27,3,4,'#4b7053');
  }
 }
-['hero','manager','story','cards'].forEach(landscape);
+['hero','manager','story','cards','phrases'].forEach(landscape);
 </script>
 </body>
 </html>
