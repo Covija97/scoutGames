@@ -37,6 +37,7 @@
 .roulette li:nth-child(3){grid-area:2/2;background:#51516b}
 .roulette li:nth-child(4){grid-area:2/1;background:#5d5244}
 .roulette li>div{width:63%;min-width:0;overflow-wrap:anywhere;transform:translate(5%,8%)}
+.roulette li small{display:block;margin-top:3px;font-size:clamp(9px,2vw,12px);line-height:1.2}
 .roulette li:nth-child(2)>div{transform:translate(-5%,8%)}
 .roulette li:nth-child(3)>div{transform:translate(-5%,-8%)}
 .roulette li:nth-child(4)>div{transform:translate(5%,-8%)}
@@ -80,6 +81,9 @@ details{padding-top:10px;margin-top:12px;border-top:1px solid var(--line)}
 summary{cursor:pointer;font-weight:700}
 
 .presenter{padding:10px 12px;margin:12px 0;border-left:3px solid var(--amber);background:#294234;border-radius:4px}
+.presenter-header{display:flex;align-items:center;justify-content:space-between;gap:4px 10px;flex-wrap:wrap}
+.presenter-header button{padding:4px 8px;font-size:12px}
+.presenter-header button[aria-pressed="true"]{border-color:var(--amber)}
 .presenter strong{color:var(--amber);font:800 14px var(--mono)}
 .presenter p{margin:5px 0 0}
 #miniControls.dpad{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(3,44px);justify-content:center;gap:4px}

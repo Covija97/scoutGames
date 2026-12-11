@@ -7,7 +7,7 @@
 <link rel="icon" href="../media/favicon.png">
 <link rel="stylesheet" href="../media/scout-theme.css">
 <link rel="stylesheet" href="../media/scout-games.css">
-<link rel="stylesheet" href="party.css?v=ruleta-circular">
+<link rel="stylesheet" href="party.css?v=ruleta-y-voz">
 <title>Festival de minijuegos · ScoutGames</title>
 <script src="../media/scout-games.js" defer></script>
 <script src="../media/scout-rooms.js" defer></script>
@@ -17,9 +17,10 @@
 <script src="sky.js?v=bosque-ilustrado" defer></script>
 <script src="art.js?v=40-pruebas" defer></script>
 <script src="arcade.js?v=40-pruebas" defer></script>
-<script src="rules.js?v=catalogo" defer></script>
-<script src="arcade-view.js?v=40-pruebas" defer></script>
-<script src="game.js?v=40-pruebas" defer></script>
+<script src="rules.js?v=ruleta-mixta" defer></script>
+<script src="arcade-view.js?v=ruleta-y-voz" defer></script>
+<script src="voice.js?v=1" defer></script>
+<script src="game.js?v=ruleta-y-voz" defer></script>
 </head>
 <body>
 <header><div class="wrap"><h1 class="brand"><span class="brand-icon" aria-hidden="true">◆</span> Festival de minijuegos</h1><a class="back-button" href="../">Volver a ScoutGames</a></div></header>
@@ -37,10 +38,14 @@
     <div id="confetti" class="final-confetti" aria-hidden="true"></div>
    </div>
    <div id="presenter" class="presenter">
-    <strong>Tejo · Presentador</strong>
+    <div class="presenter-header">
+     <strong>Tejo · Presentador</strong>
+     <button id="presenterVoice" type="button" aria-label="Voz del presentador" aria-pressed="false" hidden>Activar voz</button>
+    </div>
     <p id="presenterTitle" class="presenter-title" hidden></p>
     <p id="presenterLine">¡Bienvenidos al festival! Preparad vuestro apodo y entrad en una sala.</p>
-    <p id="presenterReady" class="presenter-ready" hidden>Pulsad «Listo» cuando hayáis terminado de leer.</p>
+    <p id="presenterReady" class="presenter-ready" hidden>Pulsad «Listo» cuando estéis preparados.</p>
+    <p id="presenterVoiceStatus" class="presenter-ready" role="status" hidden></p>
    </div>
   </div>
   <div class="pad">
@@ -88,7 +93,7 @@
    <button id="leave">Salir de la sala</button>
   </section>
   <details open><summary>Cómo se juega</summary>
-   <ol class="log"><li>Quien crea la sala elige entre 3 y 12 rondas.</li><li>En cada ronda aparecen cuatro minijuegos posibles para el formato sorteado y sale uno al azar. Leed la explicación y pulsad «Listo». La prueba empieza cuando todas las personas estén listas.</li><li>En equipos se compara la media de puntos del minijuego, para que un equipo grande y uno pequeño compitan en igualdad.</li><li>Cada integrante del equipo ganador recibe 3 puntos. Si varios equipos empatan con la mejor puntuación, reciben 2 por persona. Gana quien sume más puntos del torneo.</li></ol>
+   <ol class="log"><li>Quien crea la sala elige entre 3 y 12 rondas.</li><li>La ruleta mezcla cuatro minijuegos de los formatos compatibles con quienes estáis en la sala. El minijuego elegido decide cómo os repartís. Leed la explicación y pulsad «Listo». La prueba empieza cuando todas las personas estén listas.</li><li>En equipos se compara la media de puntos del minijuego, para que un equipo grande y uno pequeño compitan en igualdad.</li><li>Cada integrante del equipo ganador recibe 3 puntos. Si varios equipos empatan con la mejor puntuación, reciben 2 por persona. Gana quien sume más puntos del torneo.</li></ol>
   </details>
  </aside>
 </div>

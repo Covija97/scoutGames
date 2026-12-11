@@ -1,7 +1,7 @@
 'use strict';
 const {el,shuffle,painter}=ScoutGame;
-const {start,action,view}=CampParty;
-const rooms=createScoutRooms('scoutgames-festival-v7-',3);
+const {start,action,view,formatFor}=CampParty;
+const rooms=createScoutRooms('scoutgames-festival-v8-',3);
 const arcade=FestivalArcadeView;
 const members=new Map();
 const {colors,paint}=FestivalCharacters;
@@ -70,8 +70,9 @@ function roulette(){
   clearInterval(rouletteTimer);
   list.replaceChildren(...state.candidates.map(key=>{
    const card=document.createElement('li'),game=FestivalArcade.games[key];
-   const content=document.createElement('div'),label=document.createElement('strong');
-   label.textContent=game.title;content.append(FestivalArt.preview(game),label);card.append(content);
+   const content=document.createElement('div'),label=document.createElement('strong'),format=document.createElement('small');
+   label.textContent=game.title;format.textContent=formatFor(state.players.length,key).label;
+   content.append(FestivalArt.preview(game),label,format);card.append(content);
    if(key===state.challenge?.kind){card.classList.add('chosen');card.setAttribute('aria-current','true');}
    return card;
   }));
@@ -272,6 +273,7 @@ async function enter(host){
  const key=el('code').value.trim().toUpperCase();
  if(!nickname){status('Escribe un apodo para entrar.');return;}
  if(!host&&!/^[A-Z0-9]{6}$/.test(key)){status('Introduce el código de seis caracteres.');return;}
+ FestivalVoice.activate();
  role=host?'host':'guest';busy(true);status(host?'Creando sala…':'Buscando sala…');
  try{
   if(host){code=await rooms.create();members.set('host',{id:0,name:nickname});publish();}
@@ -354,9 +356,13 @@ function say(line,mood='neutral',title=''){
  const heading=el('presenterTitle');
  heading.hidden=!title;
  if(heading.textContent!==title)heading.textContent=title;
- el('presenterReady').hidden=!title;
+ const ready=el('presenterReady');
+ ready.hidden=!title;
  if(el('presenterLine').textContent!==line)el('presenterLine').textContent=line;
  el('presenter').dataset.mood=mood;
+ const phase=state?.phase||'welcome';
+ const message=title?[title+'.',line,ready.textContent].join(' '):line;
+ FestivalVoice.announce(message,mood,phase,state?.round);
 }
 function drawScene(frame=0){
  FestivalSky.draw(el('scene'),podium.altitude(),frame);

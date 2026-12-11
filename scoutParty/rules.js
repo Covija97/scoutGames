@@ -6,10 +6,17 @@ globalThis.CampParty=(()=>{
   3:[{label:'1 vs 2',group:'asym',sizes:[1,2]},{label:'1 vs 1 vs 1',group:'free',sizes:[1,1,1]}],
   4:[{label:'2 vs 2',group:'teams',sizes:[2,2]},{label:'1 vs 3',group:'asym',sizes:[1,3]},{label:'1 vs 1 vs 1 vs 1',group:'free',sizes:[1,1,1,1]}]
  };
+ function formatFor(size,kind){
+  return formats[size].find(format=>format.group===arcade.games[kind].group);
+ }
  function beginRound(run,random,shuffle){
   const pool=formats[run.players.length];
-  if(!run.formats.length)run.formats=shuffle(pool);
-  const format=run.formats.pop(),seats=shuffle(run.players.map(p=>p.id));
+  const options=pool.map(format=>shuffle(Object.values(arcade.games).filter(game=>game.group===format.group).map(game=>game.id)));
+  const diverse=options.map(group=>group.shift());
+  const extras=shuffle(options.flat()).slice(0,4-diverse.length);
+  run.candidates=shuffle([...diverse,...extras]);
+  const kind=run.candidates[Math.floor(random()*run.candidates.length)];
+  const format=formatFor(run.players.length,kind),seats=shuffle(run.players.map(p=>p.id));
   const alone=format.sizes.length===2&&format.sizes[0]===1&&format.sizes[1]>1;
   if(alone){
    if(!run.soloSeats.length)run.soloSeats=shuffle(seats);
@@ -18,16 +25,13 @@ globalThis.CampParty=(()=>{
   }
   run.format=format.label;
   run.teams=format.sizes.map(size=>seats.splice(0,size));
-  const eligible=Object.values(arcade.games).filter(game=>game.group===format.group).map(game=>game.id);
-  run.candidates=shuffle(eligible).slice(0,4);
-  const kind=run.candidates[Math.floor(random()*run.candidates.length)];
   run.challenge={kind,seed:Math.floor(random()*0x100000000)};
   run.answers={};run.results=[];run.ready={};
   run.phase='roulette';
  }
  function start(members,total,random,shuffle){
   if(!formats[members.length]||!Number.isInteger(total)||total<3||total>12)return null;
-  const run={round:1,total,players:members.map(p=>({...p,points:0,wins:0})),formats:[],soloSeats:[]};
+  const run={round:1,total,players:members.map(p=>({...p,points:0,wins:0})),soloSeats:[]};
   beginRound(run,random,shuffle);
   return run;
  }
@@ -71,12 +75,13 @@ globalThis.CampParty=(()=>{
  }
  function view(run,id,members){
   if(!run)return {phase:'lobby',me:id,players:members};
+  const revealed=run.phase!=='roulette';
   return {phase:run.phase,round:run.round,total:run.total,players:run.players,me:id,
-   candidates:run.candidates,format:run.format,teams:run.teams,
-   challenge:run.phase==='roulette'?null:run.challenge,
+   candidates:run.candidates,format:revealed?run.format:null,teams:revealed?run.teams:null,
+   challenge:revealed?run.challenge:null,
    ready:Object.hasOwn(run.ready,id),readyCount:Object.keys(run.ready).length,
    submitted:Object.hasOwn(run.answers,id),answered:Object.keys(run.answers).length,
    scores:run.phase==='recap'?run.answers:{},results:run.phase==='recap'?run.results:[]};
  }
- return {start,action,view};
+ return {start,action,view,formatFor};
 })();
