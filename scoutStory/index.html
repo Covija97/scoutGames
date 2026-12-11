@@ -97,6 +97,12 @@ header .controls{grid-column:3;grid-row:1}
 .current-progress{margin-top:11px;padding-top:7px;border-top:1px solid var(--line);font-size:13px;overflow-wrap:anywhere}
 .current-progress summary{cursor:pointer;color:var(--accent);font-weight:750}.current-progress ul{margin:4px 0;padding-left:17px;color:var(--muted)}
 .current-progress li+li{margin-top:3px}
+.journal-controls{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.journal-controls label{margin:0}.journal-controls select{width:100%;padding:5px 7px;background:#22362b;color:var(--paper);border:1px solid var(--line);border-radius:3px;font:inherit}
+.journal-controls p{margin:0 0 3px;color:var(--muted);font-size:13px}
+.ending-summary{margin:0 0 8px;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.ending-summary div{min-width:0;background:#23382d;border-left:2px solid var(--accent);padding:7px 8px}
+.ending-summary dt{font-size:12px;color:var(--muted)}.ending-summary dd{margin:2px 0 0;font-weight:650;font-size:14px;overflow-wrap:anywhere}
 </style></head>
 <body>
 <header><div class="brand"><span class="brand-icon" aria-hidden="true">◆</span> Historias de Pañoleta</div>
@@ -146,7 +152,14 @@ header .controls{grid-column:3;grid-row:1}
   <div class="controls"><button class="secondary" type="button" id="reset">Nueva historia</button><button class="secondary" type="button" id="cancel">Cancelar</button><button id="profileSubmit" class="primary">Guardar</button></div>
  </form>
 </dialog>
-<dialog id="diary"><h2 id="diaryTitle">Mi diario</h2><div id="memories"></div><form method="dialog"><button class="secondary">Cerrar</button></form></dialog>
+<dialog id="diary" aria-labelledby="diaryTitle">
+ <h2 id="diaryTitle">Mi diario</h2>
+ <div class="journal-controls"><label>Mostrar<select id="journalFilter">
+  <option value="all">Todas las entradas</option><option value="badges">Insignias y progresos</option>
+  <option value="friends">Amistades</option><option value="camps">Campamentos y veladas</option><option value="roles">Cargos y pasos de rama</option>
+ </select></label><p id="journalCount" role="status"></p></div>
+ <div id="memories"></div><form method="dialog"><button class="secondary">Cerrar</button></form>
+</dialog>
 <script>
 const traits={cuidado:'Cuidado',iniciativa:'Iniciativa',equipo:'Equipo'};
 const moment=(title,prompt,symbol,meaning,choices)=>({title,prompt,symbol,meaning,choices});
@@ -1565,14 +1578,7 @@ function render(focus=false){
   actions.append(button(label,'primary',advance),button('Leer mi diario','secondary',openJournal));
   options.append(box,actions);
  }else{
-  const counts={cuidado:0,iniciativa:0,equipo:0};
-  state.history.forEach(record=>counts[entry(record).selected.trait]++);
-  const themes=Object.keys(counts).filter(t=>counts[t]===Math.max(...Object.values(counts))).map(t=>traits[t].toLowerCase());
-  el('heading').textContent='La historia de '+state.profile.name;
-  const closest=state.friendNames.filter((_,index)=>points[index]>0&&points[index]===Math.max(...points));
-  const adult=entry(finalChoice).selected.role;
-  el('prompt').textContent='He recorrido las cinco ramas y hoy empiezo como '+adult.toLowerCase()+'. En mi camino me acompañaron '+themes.join(' y ')+(closest.length?'. Me llevo la amistad de '+closest.join(' y '):'')+'. Ahora me toca hacer sitio para quien llega por primera vez.';
-  options.append(button('Leer el diario','primary',openJournal));
+  renderEnding(options,entry(finalChoice).selected,points);
  }
  renderAchievements();
  renderStats(branch.shirt);
@@ -1645,38 +1651,80 @@ function memoryVoice(chapter,turn,selected){
  const add=chapter===0||chapter===1&&turn%3!==0||chapter>1&&turn%4===0;
  return add&&endings?memory+' '+endings[(turn+yearAt(turn))%endings.length]:memory;
 }
-function openJournal(){
- el('diaryTitle').textContent='Diario de '+state.profile.name;
- const groups=new Map();
+function renderEnding(options,adult,points){
+ const stats=playerStats(),bestScore=Math.max(...Object.values(stats));
+ const themes=traitKeys.filter(key=>stats[key]===bestScore).map(key=>traits[key].toLowerCase());
+ el('heading').textContent='La historia de '+state.profile.name;
+ el('prompt').textContent='He recorrido las cinco ramas. En mi camino destaqué por '+themes.join(' y ')+'. Ahora empiezo como '+adult.role.toLowerCase()+'.';
+ const project=state.history.find(record=>record.chapter===4&&record.turn===progressTurn);
+ const closeFriend=bestFriend(),met=points.filter(points=>points>0).length;
+ const awardCount=chapters.reduce((sum,_,index)=>sum+issuedAwards(index).size,0);
+ const completedCamps=chapters.reduce((sum,_,index)=>{
+  const visited=new Set(state.history.filter(record=>record.chapter===index).map(record=>record.turn));
+  return sum+campYears.reduce((total,row,year)=>total+row.filter((day,season)=>{
+   const [,ceremony,night]=campPair(year+1,season);
+   return visited.has(ceremony)||visited.has(day)&&visited.has(night);
+  }).length,0);
+ },0);
+ const rows=[
+  ['Insignias y logros',awardCount],['Campamentos completados',completedCamps],
+  [closeFriend===null?'Amistades':'Mi mejor amistad',closeFriend===null?met:friendName(closeFriend)],
+  ['Mi proyecto en Rutas',project?entry(project).selected.label:'Mi Proyecto Personal de Vida']
+ ];
+ const summary=make('dl','','ending-summary');
+ rows.forEach(([label,value])=>{
+  const row=make('div','');row.append(make('dt',label),make('dd',value));summary.append(row);
+ });
+ options.append(summary,make('p',adult.outcome),button('Leer el diario','primary',openJournal));
+}
+function journalAwards(record,event,selected){
+ return record.legacyGrant?[symbolFor(event,selected),event.bonus].filter(Boolean):record.awards||[];
+}
+function showJournalEntries(){
+ const filter=el('journalFilter').value,container=el('memories');
+ const openStates=new Map(Array.from(container.children,group=>[group.dataset.branch,group.open]));
+ const groups=new Map(),ledgers=chapters.map((_,chapter)=>progressLedger(chapter));
+ let count=0;
  for(const record of state.history){
   const {branch,year,event,selected}=entry(record);
   const isResponsible=record.turn===responsibilityTurn;
+  const {goals}=ledgers[record.chapter],awarded=journalAwards(record,event,selected);
+  const completed=[...goals].filter(([,goal])=>goal.earnedAt===record.turn).map(([name])=>name);
+  const matches={badges:awarded.length||record.goal||completed.length,
+   friends:isFriendMeeting(record.turn)||record.assistedBy!==undefined,
+   camps:event.camp||record.turn===8,roles:isCargoTurn(record.turn)||record.turn===8||isResponsible};
+  if(filter!=='all'&&!matches[filter])continue;
+  count++;
   const title=isResponsible?'Paso a responsable':branch.name;
   if(!groups.has(title)){
    const group=make('details','','memory-group');
    group.style.setProperty('--memory-color',isResponsible?responsibleShirt:branch.shirt);
-   group.open=isResponsible?state.turn===responsibilityTurn:record.chapter===state.chapter&&state.turn!==responsibilityTurn;
+   group.dataset.branch=title;
+   group.open=openStates.get(title)??(isResponsible?state.turn===responsibilityTurn:record.chapter===state.chapter&&state.turn!==responsibilityTurn);
    group.append(make('summary',title));groups.set(title,group);
   }
   const item=make('article','','memory');
   const stamp=isResponsible?'Mi primera reunión':'Año '+year;
   item.append(make('small',stamp+(selected.role?' · '+selected.role:'')),make('strong',event.title),
    make('p',memoryVoice(record.chapter,record.turn,selected)));
-  const symbol=symbolFor(event,selected);
-  const awarded=record.legacyGrant?[symbol,event.bonus].filter(Boolean):record.awards||[];
   if(awarded.length)item.append(make('small','Recibí: '+awarded.join(', ')+'.'));
-  const {goals}=progressLedger(record.chapter);
   if(record.assistedBy!==undefined)item.append(make('small','Recibí ayuda de '+friendName(record.assistedBy)+'.'));
   if(record.goal&&!record.legacyProgress)item.append(make('small','Me propuse trabajar '+record.goal.name+'.'));
-  if(!record.goal)for(const [name,goal] of goals)if(goal.earnedAt===record.turn)item.append(make('small','Completé el progreso de '+name+'.'));
+  if(!record.goal)for(const name of completed)item.append(make('small','Completé el progreso de '+name+'.'));
   const note=state.notes[record.chapter+'-'+record.turn];
   if(note?.trim())item.append(make('p',note,'personal-note'));
   groups.get(title).append(item);
  }
  for(const group of groups.values())group.firstElementChild.append(make('span',' · '+(group.children.length-1)+' entradas'));
- el('memories').replaceChildren(...(groups.size?groups.values():[make('p','Aquí aparecerán los recuerdos de tu aventura.')]));
- el('diary').showModal();
+ if(groups.size&&![...groups.values()].some(group=>group.open))groups.values().next().value.open=true;
+ container.replaceChildren(...(groups.size?groups.values():[make('p',state.history.length?'Aún no tienes entradas de este tipo.':'Aquí aparecerán los recuerdos de tu aventura.')]));
+ el('journalCount').textContent=count+(count===1?' entrada':' entradas');
 }
+function openJournal(){
+ el('diaryTitle').textContent='Diario de '+state.profile.name;
+ showJournalEntries();el('diary').showModal();
+}
+el('journalFilter').onchange=showJournalEntries;
 el('journalButton').onclick=openJournal;
 const scarfPresets=[
  ['Morado y blanco','#785ca0','#ffffff'],
