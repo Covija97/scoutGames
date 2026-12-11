@@ -1,8 +1,8 @@
 'use strict';
 globalThis.CampSleep=(()=>{
  const roles={
-  scout:{name:'Acampista',icon:'⛺',hint:'Observa, debate y vota. Tu equipo gana si descubre a quienes sabotean.'},
-  guard:{name:'Guardián del farol',icon:'🏮',hint:'Protege a una persona cada noche. El farol debe cambiar de sitio cada vez.'},
+  scout:{name:'Campista',icon:'⛺',hint:'Observa, debate y vota. Tu equipo gana si descubre a quienes sabotean.'},
+  guard:{name:'Guardián',icon:'🏮',hint:'Protege a una persona cada noche. El farol debe cambiar de sitio cada vez.'},
   look:{name:'Vigía del bosque',icon:'🔍',hint:'Investiga a una persona cada noche. Solo tú verás si es saboteadora.'},
   fox:{name:'Zorro',icon:'🦊',hint:'Elige a quién sacar del juego por la noche. Los Zorros ganan si igualan en número a las demás personas activas.'}
  };
