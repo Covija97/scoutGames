@@ -12,16 +12,16 @@ const icons={
 };
 const cards=[
  {name:'Leer el mapa',type:'map',description:'Traza el camino hasta el campamento.',cost:1,plans:2},
- {name:'Marcar el sendero',type:'map',description:'Señaliza el camino entre la niebla.',cost:2,plans:3,guard:'fog'},
+ {name:'Marcar el sendero',type:'map',description:'Gasta balizas para señalizar el sendero.',cost:2,plans:4,gear:-1,guard:'fog'},
  {name:'Consejo de patrulla',type:'map',description:'Reúne a la patrulla y reparte tareas.',cost:2,plans:3,mood:1,guard:'delay'},
  {name:'Señales de pista',type:'map',description:'Deja marcas para que nadie se pierda.',cost:1,plans:1,mood:1,guard:'fog'},
  {name:'Revisar el almacén',type:'gear',description:'Haz recuento de las herramientas.',cost:1,gear:2},
- {name:'Reparar las tiendas',type:'gear',description:'Refuerza las costuras y los vientos.',cost:2,gear:4,guard:'wind'},
- {name:'Pedir prestado',type:'gear',description:'Pide equipo a la patrulla vecina.',cost:1,gear:3,mood:-1},
+ {name:'Reparar las tiendas',type:'gear',description:'Pospón una actividad para reforzar las tiendas.',cost:2,gear:4,plans:-1,guard:'wind'},
+ {name:'Pedir prestado',type:'gear',description:'Consigue equipo a cambio de un turno extra de guardia.',cost:1,gear:3,mood:-1},
  {name:'Montar el toldo',type:'tarp',description:'Cubre las mochilas antes del chaparrón.',cost:1,gear:1,mood:1,guard:'rain'},
  {name:'Refugio de lona',type:'tarp',description:'Prepara un rincón seco para el grupo.',cost:2,gear:2,mood:2,guard:'rain'},
  {name:'Chocolate caliente',type:'flame',description:'Sirve algo caliente a toda la patrulla.',cost:1,mood:2,guard:'cold'},
- {name:'Preparar la velada',type:'flame',description:'Ensaya un número para la fogata.',cost:2,mood:4,guard:'delay'},
+ {name:'Preparar la velada',type:'flame',description:'Usa material para montar el decorado.',cost:2,mood:4,gear:-1,guard:'delay'},
  {name:'Compartir la merienda',type:'flame',description:'Reparte la merienda y recobra fuerzas.',cost:1,mood:1,energy:1},
  {name:'Asegurar las cuerdas',type:'tarp',description:'Sujeta las lonas antes de que sople el viento.',cost:1,gear:1,mood:1,guard:'wind'},
  {name:'Ronda de cuentos',type:'flame',description:'Anima la noche con una historia.',cost:2,mood:2,plans:2,guard:'cold'}
@@ -58,8 +58,8 @@ const threats={rain:'lluvia',wind:'viento',cold:'frío',fog:'niebla',delay:'retr
 const startEnergy=3;
 const records=read('cards-records-v2',{});
 let match=read('cards-table',null);
-if(match?.mode==='cpu'&&match.runs?.[0]){
- const run=match.runs[0];
+if(['cpu','duel'].includes(match?.mode)&&match.runs?.[0]){
+ const run=match.runs[match.active]||match.runs[0];
  match={mode:'solo',runs:[run],active:0,phase:run.result?'finished':match.phase,result:run.result};
 }
 if(!validMatch(match)){
@@ -86,7 +86,7 @@ const ownIndex=()=>side==='guest'?1:0;
 const canAct=()=>!online()||connected&&!awaiting&&match.active===ownIndex();
 
 function validMatch(value){
- return value&&['solo','duel','online'].includes(value.mode)&&
+ return value&&['solo','online'].includes(value.mode)&&
   value.runs?.length===(value.mode==='solo'?1:2)&&value.runs[value.active]&&
   value.runs.every(run=>camps[run.camp]&&Array.isArray(run.hand)&&run.resources)&&
   ['draw','hand','discard','refill','finished'].includes(value.phase);
@@ -202,7 +202,7 @@ function renderWeather(run,event){
 function show(message=''){
  const index=online()?ownIndex():match.active;
  const run=match.runs[index],camp=camps[run.camp],event=activeWeather(run);
- const duel=match.mode==='duel', hasRival=match.mode!=='solo', action=canAct();
+ const hasRival=online(), action=canAct();
  const drawing=action&&match.phase==='draw', playing=action&&match.phase==='hand', discarding=action&&match.phase==='discard';
  const refilling=action&&match.phase==='refill', finished=match.phase==='finished';
  const toDraw=drawCount(run);
@@ -234,9 +234,17 @@ function show(message=''){
  el('discard').classList.toggle('has-cards',run.discard.length>0);
  const waiting=online()&&!finished&&!action;
  el('handoff').hidden=!drawing&&!waiting;
- el('handoff').textContent=waiting?(awaiting?'Enviando tu jugada…':connected?'Turno de '+playerName(match.active)+'.':'Conexión cerrada. Crea una invitación nueva.'):duel?'Pasa el dispositivo a '+playerName(match.active)+'. Cuando esté lista, que pulse el mazo.':toDraw?'Pulsa el mazo para robar tu mano.':'Pulsa el mazo para empezar el turno.';
- const handVisible=playing||discarding||refilling||drawing&&!duel||online()&&!action&&!finished;
- el('handTitle').textContent=handVisible?'Tu mano · '+run.hand.length+' cartas':'Tu mano';
+ el('handoff').textContent=waiting?(awaiting?'Enviando tu jugada…':connected?'Turno de '+playerName(match.active)+'.':'Conexión cerrada. Crea una sala nueva.'):toDraw?'Pulsa el mazo para robar tu mano.':'Pulsa el mazo para empezar el turno.';
+ const handVisible=playing||discarding||refilling||drawing||online()&&!action&&!finished;
+ let stage;
+ if(finished)stage='Partida terminada';
+ else if(waiting)stage=awaiting?'Enviando jugada':connected?'Turno de '+playerName(match.active):'Conexión cerrada';
+ else if(discarding)stage='Descarta una carta (opcional)';
+ else if(drawing||refilling)stage=toDraw?'Roba del mazo':refilling?'Cierra el turno':'Empieza el turno';
+ else stage='Juega cartas';
+ if(el('handTitle').textContent!==stage)el('handTitle').textContent=stage;
+ el('handCount').hidden=!handVisible;
+ el('handCount').textContent=run.hand.length+(run.hand.length===1?' carta en mano':' cartas en mano');
  el('hand').hidden=!handVisible||!run.hand.length;
  el('hand').classList.remove('dealing');
  el('hand').classList.toggle('wide-hand',run.hand.length>5);
@@ -250,7 +258,7 @@ function show(message=''){
  el('turnRule').hidden=!playing||Boolean(run.turnPlays);
  el('message').textContent=finished?resultText(run):message||
   (discarding?'Pulsa una carta para descartarla o conserva tu mano.':refilling?'Pulsa el mazo para terminar de preparar tu mano.':'');
- const log=(!duel||playing||finished?run.log:[]).map(text=>{const li=document.createElement('li');li.textContent=text;return li;});
+ const log=run.log.map(text=>{const li=document.createElement('li');li.textContent=text;return li;});
  el('log').replaceChildren(...log);
  el('history').hidden=!log.length;
  showCampChoice();
@@ -459,24 +467,31 @@ function setUpLink(role){
 }
 function connectionTask(button,message,task){
  button.onclick=async()=>{
-  for(const id of ['invite','join','accept'])el(id).disabled=true;
+  for(const id of ['invite','join'])el(id).disabled=true;
   status(message);
   try {await task();}
   catch(error){status(error?.message||'No se pudo completar la conexión.');}
-  finally {for(const id of ['invite','join','accept'])el(id).disabled=false;}
+  finally {for(const id of ['invite','join'])el(id).disabled=false;}
  };
 }
-connectionTask(el('invite'),'Generando invitación…',async()=>{
+connectionTask(el('invite'),'Abriendo sala…',async()=>{
  setUpLink('host');
  const code=await link.invite();
- if(code){el('signalOut').value=code;status('Copia la invitación y envíala a la otra persona. Después pega su respuesta aquí.');}
+ if(code){el('signalOut').value=code;status('Comparte este código de seis caracteres y espera a que se una tu rival.');}
 });
-connectionTask(el('join'),'Generando respuesta…',async()=>{
+connectionTask(el('join'),'Buscando la partida…',async()=>{
+ const code=link.normalize(el('signalIn').value);
+ if(!/^[A-Z0-9]{6}$/.test(code))throw new Error('Introduce un código de seis letras o números.');
+ el('signalIn').value=code;
  setUpLink('guest');
- const code=await link.join(el('signalIn').value);
- if(code){el('signalOut').value=code;status('Copia esta respuesta y envíala a quien creó la invitación.');}
+ await link.join(code);
 });
-connectionTask(el('accept'),'Conectando…',()=>link.accept(el('signalIn').value));
+el('signalIn').oninput=event=>{
+ event.target.value=event.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
+};
+el('signalIn').onkeydown=event=>{
+ if(event.key==='Enter'&&!el('join').disabled){event.preventDefault();el('join').click();}
+};
 el('copyCode').onclick=async()=>{
  const output=el('signalOut');
  if(!output.value)return;

@@ -1,91 +1,113 @@
 'use strict';
 
 globalThis.CardLink=(()=>{
- const connection=new EventTarget();
- let peer,channel,role,session=0,timer;
- const emit=(type,detail)=>connection.dispatchEvent(new CustomEvent(type,{detail}));
- const iceServers=[{urls:'stun:stun.l.google.com:19302'}];
- const codePrefix='SCOUT1.';
- function encode(description){
-  return codePrefix+btoa(JSON.stringify({type:description.type,sdp:description.sdp}));
+ const events=new EventTarget();
+ const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+ const prefix='scoutgames-cards-v2-';
+ const library='https://cdn.jsdelivr.net/npm/peerjs@1.5.5/+esm';
+ let peer, channel, timer, generation=0;
+ const emit=(type,detail)=>events.dispatchEvent(new CustomEvent(type,{detail}));
+ function generate(){
+  return Array.from(crypto.getRandomValues(new Uint8Array(6)),byte=>alphabet[byte%alphabet.length]).join('');
  }
- function decode(value,expected){
-  const code=value.replace(/\s/g,'');
-  if(!code.startsWith(codePrefix)||code.length>30000)throw new Error('Código no válido.');
-  let description;
-  try {description=JSON.parse(atob(code.slice(codePrefix.length)));} catch {throw new Error('Código no válido.');}
-  if(description?.type!==expected||typeof description.sdp!=='string')throw new Error(expected==='offer'?'Pega el código de invitación.':'Pega el código de respuesta.');
-  return description;
- }
+ function normalize(value){return value.trim().toUpperCase();}
  function close(){
-  session++;
+  generation++;
   clearTimeout(timer);
-  channel?.close();peer?.close();
-  channel=null;peer=null;role=null;
+  const old=peer;
+  peer=null;channel=null;
+  old?.destroy();
  }
- function begin(side){
-  close();
-  if(!globalThis.RTCPeerConnection)throw new Error('Este navegador no permite partidas por conexión directa.');
-  const rtc=new RTCPeerConnection({iceServers}),id=session;
-  peer=rtc;role=side;
-  rtc.addEventListener('connectionstatechange',()=>{
-   if(session!==id)return;
-   if(rtc.connectionState==='failed')emit('problem','No se pudo conectar directamente. Podéis probar con otra red y generar códigos nuevos.');
+ async function loadPeer(){
+  if(!globalThis.RTCPeerConnection)throw new Error('Este navegador no admite el VS en red.');
+  try {return (await import(library)).Peer;}
+  catch {throw new Error('No se pudo cargar el servicio de conexión. Inténtalo de nuevo.');}
+ }
+ function openPeer(Peer,id){
+  return new Promise((resolve,reject)=>{
+   const candidate=id?new Peer(id):new Peer();
+   peer=candidate;
+   const wait=setTimeout(()=>fail(new Error('El servicio de conexión no responde.')),12000);
+   function clean(){
+    clearTimeout(wait);
+    candidate.off('open',opened);
+    candidate.off('error',fail);
+   }
+   function fail(error){clean();candidate.destroy();reject(error);}
+   function opened(){clean();resolve(candidate);}
+   candidate.on('open',opened);
+   candidate.on('error',fail);
   });
-  return {rtc,id};
  }
- function attach(data,id){
-  if(session!==id){data.close();return;}
+ function monitor(candidate,id){
+  candidate.on('error',error=>{
+   if(id!==generation||channel?.open)return;
+   clearTimeout(timer);
+   emit('problem',error.type==='peer-unavailable'?'No hay una partida abierta con ese código. Compruébalo con tu rival.':'No se pudo conectar. Volved a intentarlo o probad con otra red.');
+  });
+ }
+ function attach(data,id,role){
+  if(generation!==id||channel){data.close();return;}
   channel=data;
-  data.onopen=()=>{if(session===id){clearTimeout(timer);emit('open',role);}};
-  data.onmessage=event=>{
-   if(session!==id||typeof event.data!=='string'||event.data.length>60000)return;
-   try {emit('message',JSON.parse(event.data));} catch {}
-  };
-  data.onclose=()=>{if(session===id){clearTimeout(timer);emit('problem','La otra persona se ha desconectado. Cread una invitación nueva para volver a jugar.');}};
-  data.onerror=()=>{if(session===id)emit('problem','Se interrumpió la conexión. Podéis intentar conectar de nuevo.');};
- }
- async function collect(rtc){
-  if(rtc.iceGatheringState==='complete')return;
-  await new Promise(resolve=>{
-   const done=()=>{clearTimeout(wait);rtc.removeEventListener('icegatheringstatechange',check);resolve();};
-   const check=()=>{if(rtc.iceGatheringState==='complete')done();};
-   const wait=setTimeout(done,6500);
-   rtc.addEventListener('icegatheringstatechange',check);
+  data.on('open',()=>{
+   if(id===generation){clearTimeout(timer);emit('open',role);}
   });
- }
- function watchConnection(){
-  clearTimeout(timer);
-  const id=session;
-  if(channel?.readyState==='open')return;
-  timer=setTimeout(()=>{
-   if(id===session&&channel?.readyState!=='open')emit('problem','La conexión no se abrió. Comprobad que ambos códigos se copiaron completos. Si sigue fallando, probad con otra red.');
-  },25000);
+  data.on('data',packet=>{
+   if(id===generation&&typeof packet==='string'&&packet.length<=60000){
+    try {emit('message',JSON.parse(packet));} catch {}
+   }
+  });
+  data.on('close',()=>{
+   if(id!==generation)return;
+   close();
+   emit('problem','La otra persona se ha desconectado. Cread una sala nueva para volver a jugar.');
+  });
+  data.on('error',()=>{
+   if(id!==generation)return;
+   close();
+   emit('problem','Se interrumpió la conexión. Podéis crear una sala nueva.');
+  });
  }
  async function invite(){
-  const {rtc,id}=begin('host');
-  attach(rtc.createDataChannel('scout-cards'),id);
-  await rtc.setLocalDescription(await rtc.createOffer());await collect(rtc);
-  return session===id?encode(rtc.localDescription):'';
+  close();
+  const id=generation, Peer=await loadPeer();
+  if(id!==generation)return '';
+  for(let attempt=0;attempt<5;attempt++){
+   const code=generate();
+   let room;
+   try {room=await openPeer(Peer,prefix+code);}
+   catch(error){
+    if(id!==generation)return '';
+    if(error.type==='unavailable-id')continue;
+    throw new Error('No se pudo abrir la sala. Inténtalo de nuevo.');
+   }
+   if(id!==generation){room.destroy();return '';}
+   monitor(room,id);
+   room.on('connection',data=>attach(data,id,'host'));
+   return code;
+  }
+  throw new Error('No se pudo generar un código libre. Inténtalo de nuevo.');
  }
- async function join(code){
-  const invitation=decode(code,'offer');
-  const {rtc,id}=begin('guest');
-  rtc.ondatachannel=event=>attach(event.channel,id);
-  await rtc.setRemoteDescription(invitation);
-  await rtc.setLocalDescription(await rtc.createAnswer());await collect(rtc);
-  if(session!==id)return '';
-  watchConnection();
-  return encode(rtc.localDescription);
- }
- async function accept(code){
-  if(!peer||role!=='host')throw new Error('Primero crea la invitación.');
-  await peer.setRemoteDescription(decode(code,'answer'));
-  watchConnection();
+ async function join(input){
+  const code=normalize(input);
+  if(!/^[A-Z0-9]{6}$/.test(code))throw new Error('Escribe un código de seis letras o números.');
+  close();
+  const id=generation,Peer=await loadPeer();
+  if(id!==generation)return;
+  let guest;
+  try {guest=await openPeer(Peer);}
+  catch {throw new Error('No se pudo acceder al servicio de conexión. Inténtalo de nuevo.');}
+  if(id!==generation){guest.destroy();return;}
+  monitor(guest,id);
+  attach(guest.connect(prefix+code,{reliable:true,serialization:'json'}),id,'guest');
+  timer=setTimeout(()=>{
+   if(id!==generation||channel?.open)return;
+   close();emit('problem','No se pudo conectar. Revisa el código o prueba con otra red.');
+  },20000);
  }
  function send(packet){
-  if(channel?.readyState!=='open')return false;
+  if(!channel?.open)return false;
   try {channel.send(JSON.stringify(packet));return true;} catch {return false;}
  }
- return Object.assign(connection,{invite,join,accept,send,close});
+ return Object.assign(events,{invite,join,send,close,normalize});
 })();

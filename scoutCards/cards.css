@@ -38,6 +38,9 @@ button.deck{min-height:110px}
 .rival-hand .card-back:nth-child(odd){transform:translateY(-2px)}
 .player{border-radius:0 0 4px 4px;padding-top:12px}
 .player .markers,.player-actions{justify-content:center}
+.hand-heading{display:flex;justify-content:center;align-items:baseline;gap:6px 12px;flex-wrap:wrap}
+.hand-heading h3{color:var(--amber);font-size:clamp(15px,3vw,19px)}
+#handCount{font-size:13px}
 .handoff{min-height:155px;display:grid;place-items:center;color:var(--amber);padding:16px;font:700 16px/1.35 var(--mono)}
 .hand{
  --card-height:210px;
@@ -127,7 +130,8 @@ summary{cursor:pointer;font-weight:700}
 
 #onlineSetup{padding:10px;border:1px solid var(--control-line);background:#22352b}
 #onlineSetup h3{font-size:15px}
-#onlineSetup textarea{display:block;width:100%;margin:4px 0 8px;padding:6px;border:1px solid var(--control-line);border-radius:3px;background:var(--background);color:var(--text);font:13px var(--mono);resize:vertical}
+#onlineSetup .room-controls{display:flex;align-items:stretch;gap:6px;margin:4px 0 10px}
+#onlineSetup input{width:100%;min-width:0;padding:6px;border:1px solid var(--control-line);border-radius:3px;background:var(--background);color:var(--text);font:800 16px var(--mono);letter-spacing:.08em;text-transform:uppercase}
 #onlineSetup .actions{margin:8px 0 10px}
 #onlineSetup button{font-size:13px;padding-inline:8px}
 #onlineStatus:not(:empty){font-size:14px;color:var(--amber)}
