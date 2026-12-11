@@ -284,7 +284,8 @@ function drawScene(frame=0){
  [12,35,131,150].forEach((x,i)=>tree(rect,x,72+i%2*8));
  for(let row=0;row<20;row++)rect(75-row,49+row,row*2+1,1,'#e0ad6d');
  rect(71,62,8,7,'#645040');
- scout(rect,76,62+(frame%2),'#f4cb75','#5e4236');
+ const presenter=(x,y,w,h,color)=>rect(71+x*1.65,46+(frame%2)+y*1.65,w*1.65,h*1.65,color);
+ scout(presenter,0,0,'#f4cb75','#5e4236');
  const players=state?.players||[];
  players.forEach((person,i)=>scout(rect,22+i*33,82-((frame+i)%3===0?3:0),colors[i]));
  if(frame%3===0){rect(100,73,3,3,'#ffd77c');rect(94,68,2,2,'#ffd77c');}

@@ -7,6 +7,7 @@ globalThis.FestivalArcadeView=(()=>{
  let game=null,frame=0,timer=0;
  function stop(){
   cancelAnimationFrame(frame);clearTimeout(timer);game=null;
+  el('miniCountdown').hidden=true;
  }
  function tick(){return Math.floor((performance.now()-game.starts)/arcade.tickMs);}
  function input(command){
@@ -134,8 +135,12 @@ globalThis.FestivalArcadeView=(()=>{
    else paintLantern(rect,challenge,simulation,current,config);
    avatar(rect,30,95,color,current);
   }
-  const seconds=time<0?'Empieza en '+Math.ceil(-time/10):Math.max(0,Math.ceil((arcade.length-time)/10))+' s';
-  el('miniClock').textContent=seconds+' · '+simulation.score+' puntos';
+  const countdown=el('miniCountdown');
+  const label=time<0?String(Math.ceil(-time/10)):time<3?'¡Ya!':'';
+  countdown.hidden=!label;
+  if(countdown.textContent!==label)countdown.textContent=label;
+  const seconds=Math.max(0,Math.ceil((arcade.length-Math.max(0,time))/10));
+  el('miniClock').textContent=time<0?'':seconds+' s · '+simulation.score+' puntos';
  }
  function finish(){
   if(!game||game.sent)return;

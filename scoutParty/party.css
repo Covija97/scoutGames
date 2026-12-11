@@ -1,4 +1,4 @@
-.stage #scene{width:100%;height:130px;object-fit:cover;object-position:center 56%;border-bottom:1px solid var(--line)}
+.stage #scene{width:100%;height:clamp(195px,32vw,280px);object-fit:cover;object-position:center 55%;border-bottom:1px solid var(--line)}
 .matchup{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:12px 0}
 .matchup span{background:#304433;border:1px solid var(--control-line);padding:4px 8px;border-radius:4px}
 .matchup .format{color:var(--amber);font:800 14px var(--mono)}
@@ -21,8 +21,15 @@
 .players li{display:flex;align-items:center;gap:6px;padding:7px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
 .players li[aria-current]{color:var(--amber)}
 .players small{margin-left:auto;white-space:nowrap}
+.mini-countdown{
+ position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);pointer-events:none;
+ min-width:1.55em;padding:.1em .2em;text-align:center;border-radius:8px;
+ border:2px solid #efcd87;background:#182920df;color:#ffe6a4;
+ box-shadow:0 4px #17241c;font:900 clamp(43px,11vw,74px)/1.1 var(--mono);
+}
 #miniControls button{flex:1 1 40%;touch-action:manipulation}
-#miniCanvas{width:min(100%,480px);margin-inline:auto;border:2px solid #5e795e;border-radius:4px}
+.mini-screen{position:relative;width:min(100%,480px);margin-inline:auto}
+#miniCanvas{display:block;width:100%;border:2px solid #5e795e;border-radius:4px}
 details{padding-top:10px;margin-top:12px;border-top:1px solid var(--line)}
 summary{cursor:pointer;font-weight:700}
 

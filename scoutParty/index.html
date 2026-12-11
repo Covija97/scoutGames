@@ -7,7 +7,7 @@
 <link rel="icon" href="../media/favicon.png">
 <link rel="stylesheet" href="../media/scout-theme.css">
 <link rel="stylesheet" href="../media/scout-games.css">
-<link rel="stylesheet" href="party.css?v=catalogo">
+<link rel="stylesheet" href="party.css?v=cuenta-atras">
 <title>Festival de patrullas · ScoutGames</title>
 <script src="../media/scout-games.js" defer></script>
 <script src="../media/scout-rooms.js" defer></script>
@@ -15,8 +15,8 @@
 <script src="art.js" defer></script>
 <script src="arcade.js?v=catalogo" defer></script>
 <script src="rules.js?v=catalogo" defer></script>
-<script src="arcade-view.js?v=catalogo" defer></script>
-<script src="game.js?v=catalogo" defer></script>
+<script src="arcade-view.js?v=cuenta-atras" defer></script>
+<script src="game.js?v=cuenta-atras" defer></script>
 </head>
 <body>
 <header><div class="wrap"><h1 class="brand"><span class="brand-icon" aria-hidden="true">◆</span> Festival de patrullas</h1><a class="back-button" href="../">Volver a ScoutGames</a></div></header>
@@ -33,7 +33,10 @@
    <div id="challenge" hidden>
     <div class="split"><h3 id="challengeTitle"></h3><strong id="miniClock" class="gold"></strong></div>
     <p id="challengeHint"></p>
-    <canvas id="miniCanvas" width="240" height="128" aria-label="Zona del minijuego"></canvas>
+    <div class="mini-screen">
+     <canvas id="miniCanvas" width="240" height="128" aria-label="Zona del minijuego"></canvas>
+     <strong id="miniCountdown" class="mini-countdown" role="status" hidden></strong>
+    </div>
     <div id="miniControls" class="actions"></div>
     <ul id="miniScores" class="players" hidden></ul>
    </div>
