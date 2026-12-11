@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#141f1a">
+<link rel="icon" type="image/png" href="../media/favicon.png">
+<link rel="stylesheet" href="../media/scout-games.css">
+<title>Rumbo al gran juego · ScoutGames</title>
+<script src="../media/scout-games.js" defer></script>
+<script src="game.js" defer></script>
+</head>
+<body>
+<header><div class="wrap"><h1>Rumbo al gran juego</h1><a class="back" href="../">← Volver a ScoutGames</a></div></header>
+<main class="wrap">
+<p class="intro">Cuatro pruebas de campamento. Juega como Rangers en solitario o pásale el dispositivo a otra persona para competir como Rangers y Lobatos.</p>
+<div class="board"><section class="panel"><canvas id="scene" width="320" height="128" aria-hidden="true"></canvas>
+<div class="pad" id="arena" hidden><div class="split"><h2 id="discipline"></h2><span id="turn" class="gold"></span></div>
+<p id="prompt"></p><p id="reference" class="memory" hidden></p><p id="picked" aria-live="polite"></p>
+<div class="actions" id="quizChoices"></div><p id="quizFeedback" role="status"></p><button id="action" class="primary" hidden></button></div></section>
+<aside class="panel pad"><h2>Elige el modo</h2><div class="actions"><button id="solo">Una persona</button><button id="duo">Dos personas</button></div>
+<section id="scoreboard" hidden><h3 style="margin-top:18px">Marcador</h3><div id="score" class="markers"></div><p id="results" role="status"></p></section></aside>
+</div>
+</main>
+</body>
+</html>
