@@ -3,12 +3,14 @@ globalThis.ScoutQuiz=(()=>{
  const prizes=[100,300,900,2500,7500,20000,55000,140000,390000,1000000];
  const refuges=[2,5];
  const tiers=[0,0,0,1,1,1,2,2,2,2];
+ const levels=['Fácil','Medio','Difícil'];
  const lifelines=['eliminate','hint','swap'];
  function draw(run){
-  const [category,prompt,answer,...rest]=run.packs[tiers[run.step]].pop();
+  const tier=tiers[run.step];
+  const [category,prompt,answer,...rest]=run.packs[tier].pop();
   const [wrong1,wrong2,wrong3,clue,explanation]=rest;
   const options=run.shuffle([answer,wrong1,wrong2,wrong3]);
-  run.question={category,prompt,options,correct:options.indexOf(answer),clue,explanation};
+  run.question={category,level:levels[tier],prompt,options,correct:options.indexOf(answer),clue,explanation};
   run.selected=null;run.removed=[];run.showHint=false;
  }
  function start(shuffle){

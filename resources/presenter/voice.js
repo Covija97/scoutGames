@@ -4,7 +4,7 @@ globalThis.FestivalVoice=(()=>{
  const fixedStyle=header.dataset.voiceStyle;
  const controls=fixedStyle?`
    <button id="presenterVoice" class="mic-toggle" type="button" aria-label="Sonido" aria-pressed="false">
-    <canvas class="pixel-mic" width="12" height="12" aria-hidden="true"></canvas>
+    <canvas class="pixel-mic" width="16" height="16" aria-hidden="true"></canvas>
    </button>`:`
    <select id="presenterVoiceStyle" aria-label="Estilo de voz de Tejo">
     <option value="personaje">Voz de personaje</option>
@@ -37,14 +37,19 @@ globalThis.FestivalVoice=(()=>{
  function paintMic(on){
   const icon=button.querySelector('canvas'),ctx=icon.getContext('2d');
   if(!ctx)return;
-  ctx.clearRect(0,0,12,12);
-  ctx.fillStyle=on?'#38291d':'#fff0cc';
-  ctx.fillRect(5,1,2,1);ctx.fillRect(4,2,4,4);ctx.fillRect(5,6,2,1);
-  ctx.fillRect(2,5,1,3);ctx.fillRect(9,5,1,3);ctx.fillRect(3,8,6,1);
-  ctx.fillRect(5,9,2,2);ctx.fillRect(3,11,6,1);
+  ctx.clearRect(0,0,16,16);
+  ctx.fillStyle=on?'#38291d':'#dccbb0';
+  ctx.fillRect(6,1,4,1);ctx.fillRect(5,2,6,6);ctx.fillRect(6,8,4,1);
+  ctx.fillRect(3,6,1,4);ctx.fillRect(12,6,1,4);ctx.fillRect(4,10,8,1);
+  ctx.fillRect(7,11,2,3);ctx.fillRect(5,14,6,1);
+  ctx.fillStyle=on?'#fff0cf':'#607e7a';
+  ctx.fillRect(6,3,4,1);ctx.fillRect(6,5,4,1);ctx.fillRect(7,7,2,1);
   if(!on){
+   for(let pixel=2;pixel<14;pixel++){
+    ctx.fillStyle='#192e26';ctx.fillRect(pixel,14-pixel,3,3);
+   }
    ctx.fillStyle='#ff947f';
-   for(let pixel=1;pixel<=10;pixel++)ctx.fillRect(pixel,11-pixel,2,2);
+   for(let pixel=2;pixel<14;pixel++)ctx.fillRect(pixel,14-pixel,2,2);
   }
  }
  function refresh(){

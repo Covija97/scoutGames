@@ -2,7 +2,8 @@
 .stage{margin-bottom:14px}
 .stage-art{height:clamp(135px,28vw,250px);position:relative;overflow:hidden;background:#21383c}
 .stage-art #scene,.stage-art #prizeCoins{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center bottom}
-.stage-art #prizeCoins{z-index:1;background:transparent;pointer-events:none}
+.stage-art #prizeCoins{background:transparent;pointer-events:none}
+.stage-art #prizeCoins.coins-falling{z-index:1}
 .stage-art .tejo{position:absolute;bottom:2%;left:clamp(20px,12%,145px);width:clamp(95px,17%,173px);background:transparent}
 .stage-prize{position:absolute;right:clamp(12px,7%,75px);top:7%;min-width:clamp(147px,32%,270px);text-align:center;padding:6px 12px;border:2px solid #9a7a48;background:#192d26ef;box-shadow:4px 4px #172521;color:var(--amber)}
 .stage-prize span,.stage-prize strong{text-shadow:0 1px #192d26,0 0 4px #192d26,1px 0 #192d26}
@@ -17,7 +18,7 @@
 .presenter{padding:9px 14px;background:#233a30;border-top:1px solid #597456}
 #presenterLine{margin:4px 0}
 #presenterVoice.mic-toggle{display:grid;min-width:44px;min-height:44px;place-items:center;padding:5px}
-.mic-toggle .pixel-mic{width:24px;height:24px;background:transparent}
+.mic-toggle .pixel-mic{width:28px;height:28px;background:transparent}
 #presenterVoiceStatus{margin:4px 0 0;font-size:.85rem}
 .quiz-board{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)}
 .play-area .round-head{margin-bottom:10px;color:var(--muted);font:700 .78rem var(--mono)}
@@ -46,6 +47,7 @@
 .lifelines h3{font-size:15px}
 .lifeline-buttons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:7px}
 .lifeline-buttons button{text-align:left;padding:7px 9px;font-size:.82rem}
+.lifeline-buttons canvas{width:36px;height:32px;margin-bottom:4px;background:transparent}
 .lifeline-buttons span{display:block;color:var(--muted);font-weight:500;line-height:1.28;margin-top:3px}
 .scoreboard h2{font-size:19px}
 .score-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:12px 0}

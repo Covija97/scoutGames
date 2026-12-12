@@ -16,6 +16,24 @@ globalThis.FestivalCharacters=(()=>{
   '...rr....rr...'
  ];
  const scarfColors={p:'#814caa',d:'#58336f',k:'#ae78cd',r:'#fff7ef'};
+ const microphone=[
+  '..dddd..',
+  '.dhslsd.',
+  'dhlslsdd',
+  'dslhlsdd',
+  'dlslsldd',
+  'dshlsddd',
+  '.dsssdd.',
+  '..dbdd..',
+  '..dgbd..',
+  '..dggd..',
+  '..dcbd..',
+  '..dbbd..',
+  '..dcbd..',
+  '..dcbd..',
+  '..dddd..'
+ ];
+ const micColors={d:'#202830',h:'#e9ead8',l:'#a8bdc2',s:'#627985',b:'#47545e',g:'#d7a45e',c:'#6d7f85'};
  function draw(rect,x,y,shirt,{host=false,scale=1,frame=0,mood='neutral',pose='idle',direction=1,talking=false}={}){
   const paint=(a,b,w,h,color)=>{
   const left=direction<0?26-a-w:a;
@@ -77,9 +95,14 @@ globalThis.FestivalCharacters=(()=>{
    paint(9,23,8,7,'#eee4d0');
    paint(18,28,3,1,'#e4ad55');paint(14,29,1,1,'#d9b677');
    paint(2,3,22,2,'#e1a95e');paint(4,0,17,3,'#a9653d');paint(8,1,7,1,'#ffe0a2');
-   paint(23,22,8,5,dark);paint(23,23,6,4,skin);paint(27,16,3,10,'#483f4a');
-   paint(25,11,7,7,dark);paint(26,12,5,4,'#abb4bc');paint(27,13,3,1,'#ecf0dd');
-   if(frame%3===0){paint(22,9,2,2,'#ffe087');paint(26,6,2,2,'#ffe087');}
+   paint(21,24,7,5,dark);paint(22,25,5,3,'#59647b');
+   const micY=talking?9:10;
+   microphone.forEach((row,top)=>[...row].forEach((pixel,left)=>{
+    if(micColors[pixel])paint(25+left,micY+top,1,1,micColors[pixel]);
+   }));
+   paint(26,micY+12,5,5,dark);paint(27,micY+13,3,3,skin);
+   paint(27,micY+13,3,1,'#ffe0a2');paint(30,micY+14,1,2,'#c77d57');
+   if(talking&&frame%3===0){paint(24,7,1,2,'#ffe087');paint(29,6,2,1,'#ffe087');}
   }
   scarf.forEach((row,top)=>[...row].forEach((pixel,left)=>{
    if(scarfColors[pixel])paint(6+left,20+top,1,1,scarfColors[pixel]);

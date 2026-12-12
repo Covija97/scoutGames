@@ -5,6 +5,14 @@ const letters=['A','B','C','D'];
 const questionHeading=el('question'),answers=el('options'),feedback=el('feedback');
 const playArea=questionHeading.closest('.play-area'),music=el('quizMusic');
 const suspenseDelay=2800;
+const soundtrack={
+ introduccion:{volume:.34},
+ eleccion:{volume:.23,loop:true},
+ suspense:{volume:.33},
+ acierto:{volume:.38},
+ fallo:{volume:.34}
+};
+let playingMusic='';
 const welcome='¡Bienvenido al claro! Tengo diez preguntas para ti. ¿Te atreves a ir a por el millón?';
 const descriptions={
  eliminate:'Retira dos respuestas falsas',
@@ -17,11 +25,19 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const amount=new Intl.NumberFormat('es-ES',{useGrouping:'always'});
 function number(value){return amount.format(value);}
 function coins(value){return number(value)+(value===1?' moneda':' monedas');}
-function stopMusic(){music.pause();music.currentTime=0;}
+function stopMusic(){
+ playingMusic='';music.onended=null;music.pause();music.currentTime=0;
+}
 function playMusic(cue){
- if(!FestivalVoice.soundEnabled()||document.hidden)return;
+ if(!FestivalVoice.soundEnabled()||document.hidden||playingMusic===cue&&!music.paused)return;
+ const {volume,loop=false}=soundtrack[cue];
+ playingMusic=cue;
  music.src='../resources/audio/'+cue+'.mp3';
- music.volume=cue==='suspense'?.33:.38;
+ music.loop=loop;music.volume=volume;
+ music.onended=()=>{
+  playingMusic='';
+  if((cue==='introduccion'||cue==='acierto')&&run?.phase==='answer')playMusic('eleccion');
+ };
  music.play().catch(()=>{});
 }
 function say(message,expression='neutral',spoken=message,phase='quiz'){
@@ -56,10 +72,11 @@ function render(){
  const holdings=isEnd?run.payout:run?.earned??0;
  renderLadder(holdings);
  const prizeCoins=el('prizeCoins');
- const label=coins(holdings)+(holdings===1?' ganada':' ganadas');
+ const shownCoins=Math.floor(holdings/ScoutPrizeCoins.value);
+ const label=coins(holdings)+(holdings===1?' ganada':' ganadas')+' · '+number(shownCoins)+(shownCoins===1?' ficha':' fichas');
  prizeCoins.setAttribute('aria-label',label);
  prizeCoins.title=label;
- ScoutQuizScene.drawPrize(prizeCoins,holdings,!reduced.matches);
+ ScoutPrizeCoins.draw(prizeCoins,holdings,!reduced.matches);
  const prizeHoldings=el('prizeHoldings');
  prizeHoldings.hidden=isEnd||holdings===0;
  if(!prizeHoldings.hidden)prizeHoldings.textContent='Ganadas · '+number(holdings);
@@ -68,7 +85,7 @@ function render(){
  const shownPrize=isEnd?run.payout:rules.prizes[run?.step??rules.prizes.length-1];
  el('prizeLabel').textContent=isEnd?'Premio final':run?'En juego':'Gran premio';
  el('stagePrize').textContent=number(shownPrize);
- el('category').textContent=isEnd?'Fin del concurso':run?.question.category||'Concurso individual';
+ el('category').textContent=isEnd?'Fin del concurso':run?run.question.level+' · '+run.question.category:'Concurso individual';
  const count=rules.prizes.length;
  el('round').textContent=run?(isEnd?run.correct+' de '+count+' aciertos':'Pregunta '+(run.step+1)+' de '+count):'';
  el('instructions').hidden=Boolean(run);
@@ -115,7 +132,7 @@ function start(){
  stopMusic();
  run=rules.start(shuffle);
  render();ask('Primera pregunta. ¡Arrancamos!');
- FestivalVoice.activate();
+ playMusic('introduccion');FestivalVoice.activate();
  questionHeading.focus({preventScroll:true});
 }
 function finish(){
@@ -148,8 +165,7 @@ el('confirm').onclick=()=>{
  playMusic('suspense');
  setTimeout(()=>{
   if(run!==locked||!rules.reveal(run))return;
-  stopMusic();
-  if(run.outcome!=='lost')playMusic('acierto');
+  playMusic(run.outcome==='lost'?'fallo':'acierto');
   if(run.phase==='end'){finish();return;}
   const message=rules.refuges.includes(run.step)?'¡Refugio alcanzado! Ya tienes '+coins(run.secured)+' a salvo.':'¡Correcto! Ya llevas '+coins(run.earned)+'.';
   render();say(message,'alegria',message+' '+run.question.explanation,'result');
@@ -158,16 +174,17 @@ el('confirm').onclick=()=>{
 };
 el('next').onclick=()=>{
  if(!rules.advance(run))return;
+ if(playingMusic!=='acierto'||music.paused)playMusic('eleccion');
  render();ask(run.step===rules.prizes.length-1?'¡Última pregunta! Nos jugamos el millón.':undefined);
  questionHeading.focus({preventScroll:true});
 };
 el('retire').onclick=()=>{
  if(!rules.askToRetire(run))return;
- render();el('cancelRetire').focus({preventScroll:true});
+ stopMusic();render();el('cancelRetire').focus({preventScroll:true});
 };
 el('cancelRetire').onclick=()=>{
  if(!rules.retire(run,false))return;
- render();el('retire').focus({preventScroll:true});
+ playMusic('eleccion');render();el('retire').focus({preventScroll:true});
 };
 el('confirmRetire').onclick=()=>{if(rules.retire(run,true))finish();};
 for(const key of rules.lifelines){
@@ -179,7 +196,15 @@ for(const key of rules.lifelines){
   else ask('He quitado dos respuestas falsas.');
  };
 }
-el('presenterVoice').addEventListener('click',()=>{if(!FestivalVoice.soundEnabled())stopMusic();});
+el('presenterVoice').addEventListener('click',()=>{
+ if(!FestivalVoice.soundEnabled())stopMusic();
+ else if(run?.phase==='answer')playMusic('eleccion');
+ else if(run?.phase==='locked')playMusic('suspense');
+});
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden)stopMusic();
+ else if(run?.phase==='answer')playMusic('eleccion');
+});
 window.addEventListener('pagehide',stopMusic);
 function drawTejo(frame=0){
  FestivalCharacters.paint(el('tejo'),'#f4cb75',{host:true,frame,mood,talking:frame>0&&FestivalVoice.talking()});
