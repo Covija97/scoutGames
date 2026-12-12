@@ -14,7 +14,7 @@ const soundtrack={
 };
 let playingMusic='';
 const welcome='¡Bienvenido al claro! Tengo diez preguntas para ti. ¿Te atreves a ir a por el millón?';
-let run=null,record=read('gran-reto-record',0);
+let run=null,record=read('gran-reto-record',0),starting=false,rankingSession=null;
 let mood='alegria',usingCard='';
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const amount=new Intl.NumberFormat('es-ES',{useGrouping:'always'});
@@ -67,17 +67,22 @@ function render(){
  renderLadder(holdings);
  const prizeCoins=el('prizeCoins');
  const totalCoins=Math.floor(holdings/ScoutPrizeCoins.value);
- const storedCoins=Math.max(0,totalCoins-ScoutPrizeCoins.capacity);
- const shownCoins=totalCoins-storedCoins;
+ const secured=run?.secured??0;
+ const safeCoins=Math.floor(secured/ScoutPrizeCoins.value);
+ const shownCoins=Math.min(totalCoins-safeCoins,ScoutPrizeCoins.capacity);
+ const storedCoins=totalCoins-shownCoins;
  const label=coins(holdings)+(holdings===1?' ganada':' ganadas')+' · '+number(shownCoins)
   +(shownCoins===1?' ficha en el montón':' fichas en el montón')
   +(storedCoins?' y '+number(storedCoins)+' en el cofre':'');
  prizeCoins.setAttribute('aria-label',label);
  prizeCoins.title=label;
- ScoutPrizeCoins.draw(prizeCoins,holdings,!reduced.matches);
+ ScoutPrizeCoins.draw(prizeCoins,holdings,!reduced.matches,secured);
  const prizeReserve=el('prizeReserve');
  prizeReserve.hidden=storedCoins===0;
- if(storedCoins)prizeReserve.textContent=number(storedCoins)+(storedCoins===1?' ficha en el cofre':' fichas en el cofre');
+ if(storedCoins){
+  prizeReserve.textContent=number(storedCoins)+(storedCoins===1?' ficha en el cofre':' fichas en el cofre');
+  if(safeCoins)prizeReserve.textContent+=' · '+number(safeCoins)+' aseguradas en el refugio';
+ }
  const prizeHoldings=el('prizeHoldings');
  prizeHoldings.hidden=isEnd||holdings===0;
  if(!prizeHoldings.hidden)prizeHoldings.textContent='Ganadas · '+number(holdings);
@@ -91,7 +96,11 @@ function render(){
  el('round').textContent=run?(isEnd?run.correct+' de '+count+' aciertos':'Pregunta '+(run.step+1)+' de '+count):'';
  el('instructions').hidden=Boolean(run);
  el('start').hidden=Boolean(run)&&!isEnd;
- el('start').textContent=isEnd?'Volver a jugar':'Empezar concurso';
+ el('start').textContent=starting?'Preparando concurso…':isEnd?'Volver a jugar':'Empezar concurso';
+ el('start').disabled=starting;
+ const score=el('finalScore');
+ score.hidden=!isEnd;
+ if(isEnd)score.textContent=number(rules.score(run))+' puntos · '+coins(run.payout)+' de premio y '+number(run.bonus)+' puntos de bonificación.';
  el('confirm').hidden=!answering&&phase!=='locked';
  el('confirm').disabled=!canAnswer||run.selected===null;
  el('confirm').textContent=phase==='locked'?'Comprobando…':'Confirmar respuesta';
@@ -132,12 +141,17 @@ function render(){
   feedback.hidden=false;
  }
 }
-function start(){
+async function start(){
+ if(starting)return;
+ starting=true;el('start').disabled=true;el('start').textContent='Preparando concurso…';
  stopMusic();
  el('quizConfetti').replaceChildren();el('tejo').classList.remove('celebrating');
- run=rules.start(shuffle);
- render();ask();
  playMusic('introduccion');FestivalVoice.activate();
+ rankingSession=await ScoutRanking.start();
+ run=rules.start(rankingSession?rules.seededShuffle(rankingSession.seed):shuffle);
+ starting=false;
+ render();ask();
+ if(playingMusic!=='introduccion')playMusic('eleccion');
  questionHeading.focus({preventScroll:true});
 }
 function celebrates(){return run?.outcome==='won'||run?.outcome==='retired';}
@@ -145,6 +159,7 @@ function finish(){
  if(run.payout>record){
   record=run.payout;write('gran-reto-record',record);
  }
+ ScoutRanking.finish(rankingSession,run);
  const endings={
   won:'¡Diez de diez! Te llevas el millón de monedas.',
   retired:'Te plantas y te llevas '+coins(run.payout)+'. ¡Buen concurso!',

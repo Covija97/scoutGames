@@ -39,7 +39,8 @@
 .retire-prompt h3{font-size:16px}
 .lifelines{margin-top:15px;padding-top:12px;border-top:1px solid var(--line)}
 .lifelines h3{font-size:15px}
-.lifeline-buttons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:min(100%,395px);gap:8px;margin-top:9px}
+.lifeline-buttons{display:flex;justify-content:center;flex-wrap:wrap;width:min(100%,395px);gap:8px;margin:9px auto 0}
+.lifeline-buttons>.lifeline-card{flex:0 1 calc((100% - 16px)/3)}
 .lifeline-card{
   position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;
   min-width:0;min-height:148px;aspect-ratio:2/3;padding:8px 9px;border:1px solid #6a5641;border-top:5px solid var(--card-color);border-radius:4px;
@@ -80,3 +81,14 @@
  .lifeline-card strong{font-size:.73rem}
  .lifeline-card span{font-size:.7rem}
 }
+.quiz-sidebar{min-width:0;display:grid;gap:14px}
+.final-score{margin:12px 0 0;padding:8px 10px;border:1px solid #977b4c;background:#253c2e;color:#ffe1a0}
+.global-ranking h2{font-size:19px}
+#rankingList{list-style:none;padding:0;margin:10px 0;display:grid;gap:4px}
+#rankingList li{display:grid;grid-template-columns:3ch 1fr auto;align-items:center;gap:8px;padding:4px 7px;background:#22372d;font:700 .88rem var(--mono)}
+#rankingList li:first-child{color:var(--amber)}
+#rankingStatus{margin:7px 0 0;font-size:.84rem}
+#rankingStatus:empty{display:none}
+#rankingForm{margin-top:9px}
+#rankingForm .actions{margin-top:5px}
+#rankingInitials{width:7ch;min-height:44px;padding:4px 7px;border:1px solid var(--control-line);background:#17291f;color:var(--text);font:800 1rem var(--mono);letter-spacing:.15em}

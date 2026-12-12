@@ -1,0 +1,5 @@
+CREATE TABLE ranking_runs (
+ token TEXT PRIMARY KEY NOT NULL,
+ seed INTEGER NOT NULL,
+ expires_at INTEGER NOT NULL
+);

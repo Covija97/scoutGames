@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#131f1a">
+<meta name="ranking-api" content="">
 <meta name="description" content="Sube hasta el millón de monedas con Tejo en un concurso scout de preguntas y comodines.">
 <title>El Gran Reto Scout · ScoutGames</title>
 <link rel="icon" href="../resources/images/favicon.png?v=rombo">
@@ -12,18 +13,19 @@
 <link rel="stylesheet" href="../resources/styles/presenter.css?v=microfono">
 <link rel="stylesheet" href="../resources/styles/card-motion.css">
 <link rel="stylesheet" href="../resources/styles/confetti.css">
-<link rel="stylesheet" href="quiz.css?v=montones">
+<link rel="stylesheet" href="quiz.css?v=ranking">
 <script src="../resources/js/scout-games.js" defer></script>
 <script src="../resources/presenter/characters.js?v=celebracion" defer></script>
 <script src="../resources/presenter/voice.js?v=microfono" defer></script>
 <script src="../resources/art/quiz-stage.js?v=escenario" defer></script>
-<script src="../resources/art/prize-coins.js?v=montones" defer></script>
+<script src="../resources/art/prize-coins.js?v=refugio" defer></script>
 <script src="../resources/js/card-flight.js" defer></script>
 <script src="../resources/js/confetti.js" defer></script>
 <script src="lifelines.js?v=cartas" defer></script>
 <script src="../resources/questions/gran-reto.js?v=parejas" defer></script>
-<script src="rules.js?v=niveles" defer></script>
-<script src="game.js?v=reaccion-final" defer></script>
+<script src="rules.js?v=puntuacion" defer></script>
+<script src="ranking.js" defer></script>
+<script src="game.js?v=ranking" defer></script>
 </head>
 <body>
 <header><div class="wrap"><h1 class="brand"><span class="brand-icon" aria-hidden="true">◆</span> El Gran Reto Scout</h1><a class="back-button" href="../">Volver a ScoutGames</a></div></header>
@@ -54,6 +56,7 @@
    <div id="options" class="options" role="group" aria-labelledby="question" hidden></div>
    <div id="lifelineLanding" class="lifeline-landing" aria-hidden="true" hidden></div>
    <p id="feedback" class="feedback" role="status" hidden></p>
+   <p id="finalScore" class="final-score" hidden></p>
    <div id="retirePrompt" class="retire-prompt" hidden>
     <h3>¿Te plantas aquí?</h3>
     <p id="retireDetails"></p>
@@ -74,7 +77,8 @@
     </div>
    </section>
   </section>
-  <aside class="panel pad scoreboard" aria-labelledby="ladderTitle">
+  <aside class="quiz-sidebar">
+   <section class="panel pad scoreboard" aria-labelledby="ladderTitle">
    <h2 id="ladderTitle">Escalera de premios</h2>
    <div class="score-summary">
     <div><span>Ganadas</span><strong id="earned">0</strong></div>
@@ -84,6 +88,19 @@
    <p id="prizeReserve" class="prize-reserve" hidden></p>
    <ol id="ladder"></ol>
    <p class="muted ladder-tip">◆ Refugio. Si fallas, conservas las monedas del último refugio alcanzado.</p>
+   </section>
+   <section class="panel pad global-ranking" aria-labelledby="rankingTitle">
+    <h2 id="rankingTitle">Ranking global</h2>
+    <ol id="rankingList" aria-label="Diez mejores puntuaciones" hidden></ol>
+    <p id="rankingStatus" class="muted" role="status"></p>
+    <form id="rankingForm" hidden>
+     <label for="rankingInitials">Tus tres iniciales</label>
+     <div class="actions">
+      <input id="rankingInitials" type="text" maxlength="3" pattern="[A-ZÑ]{3}" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+      <button type="submit" class="primary">Guardar</button>
+     </div>
+    </form>
+   </section>
   </aside>
  </div>
  <audio id="quizMusic" preload="auto" hidden></audio>
