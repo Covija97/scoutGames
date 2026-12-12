@@ -1,0 +1,18 @@
+.final-confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:3}
+.final-confetti span{
+ position:absolute;left:var(--x);top:-8px;width:5px;height:7px;background:var(--color);
+ animation:confetti-fall var(--speed) var(--delay) ease-in var(--confetti-repeats,3) both
+}
+.final-confetti span:nth-child(3n){width:7px;height:4px}
+@keyframes confetti-fall{
+ 0%{transform:translate(0,-10px) rotate(0deg);opacity:0}
+ 12%{opacity:1}
+ 85%{opacity:1}
+ 100%{transform:translate(var(--drift),340px) rotate(385deg);opacity:0}
+}
+.celebrating{animation:celebration-hop .63s ease-in-out var(--celebration-hops,8)}
+@keyframes celebration-hop{0%,100%{transform:translateY(0)}45%{transform:translateY(-13px)}}
+@media(prefers-reduced-motion:reduce){
+ .final-confetti span{animation:none;top:var(--rest)}
+ .celebrating{animation:none}
+}

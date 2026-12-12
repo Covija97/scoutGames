@@ -10,21 +10,25 @@
 <link rel="stylesheet" href="../resources/styles/scout-theme.css">
 <link rel="stylesheet" href="../resources/styles/scout-games.css">
 <link rel="stylesheet" href="../resources/styles/presenter.css">
-<link rel="stylesheet" href="quiz.css?v=gran-reto">
+<link rel="stylesheet" href="../resources/styles/card-motion.css">
+<link rel="stylesheet" href="../resources/styles/confetti.css">
+<link rel="stylesheet" href="quiz.css?v=cartas-y-confeti">
 <script src="../resources/js/scout-games.js" defer></script>
-<script src="../resources/presenter/characters.js?v=microfono" defer></script>
+<script src="../resources/presenter/characters.js?v=celebracion" defer></script>
 <script src="../resources/presenter/voice.js?v=microfono" defer></script>
 <script src="../resources/art/quiz-stage.js?v=escenario" defer></script>
-<script src="../resources/art/prize-coins.js" defer></script>
-<script src="lifelines.js" defer></script>
-<script src="../resources/questions/gran-reto.js?v=210" defer></script>
+<script src="../resources/art/prize-coins.js?v=posiciones" defer></script>
+<script src="../resources/js/card-flight.js" defer></script>
+<script src="../resources/js/confetti.js" defer></script>
+<script src="lifelines.js?v=cartas" defer></script>
+<script src="../resources/questions/gran-reto.js?v=parejas" defer></script>
 <script src="rules.js?v=niveles" defer></script>
-<script src="game.js?v=gran-reto" defer></script>
+<script src="game.js?v=cartas-y-confeti" defer></script>
 </head>
 <body>
 <header><div class="wrap"><h1 class="brand"><span class="brand-icon" aria-hidden="true">◆</span> El Gran Reto Scout</h1><a class="back-button" href="../">Volver a ScoutGames</a></div></header>
 <main class="wrap contest">
- <section class="panel stage" aria-label="Escenario del concurso">
+ <section id="quizStage" class="panel stage" aria-label="Escenario del concurso">
   <div class="stage-art">
    <canvas id="scene" width="300" height="112" data-quiz-scene aria-hidden="true"></canvas>
    <canvas id="prizeCoins" width="300" height="112" role="img" aria-label="0 monedas ganadas"></canvas>
@@ -33,6 +37,7 @@
     <span id="prizeLabel">Gran premio</span><strong id="stagePrize">1.000.000</strong>
     <div class="prize-caption"><span>monedas</span><span id="prizeHoldings" hidden></span></div>
    </div>
+   <div id="quizConfetti" class="final-confetti" aria-hidden="true"></div>
   </div>
   <div class="presenter">
    <div class="presenter-header" data-presenter-controls data-voice-style="castellano" data-voice-speed="1.22" data-voice-preference="scoutgames-gran-reto-sound"></div>
@@ -46,6 +51,7 @@
    <h2 id="question" tabindex="-1">Diez preguntas, un millón de monedas</h2>
    <p id="instructions" class="muted">Confirma una de las cuatro respuestas para subir un peldaño. Puedes usar tres comodines y plantarte para conservar todo lo ganado.</p>
    <div id="options" class="options" role="group" aria-labelledby="question" hidden></div>
+   <div id="lifelineLanding" class="lifeline-landing" aria-hidden="true" hidden></div>
    <p id="feedback" class="feedback" role="status" hidden></p>
    <div id="retirePrompt" class="retire-prompt" hidden>
     <h3>¿Te plantas aquí?</h3>
@@ -61,9 +67,9 @@
    <section id="lifelines" class="lifelines" aria-label="Comodines" hidden>
     <h3>Comodines</h3>
     <div class="lifeline-buttons">
-     <button id="eliminate" type="button"><canvas width="18" height="16" data-lifeline-art="eliminate" aria-hidden="true"></canvas><strong>Descartar dos</strong><span>Retira dos respuestas falsas</span></button>
-     <button id="hint" type="button"><canvas width="18" height="16" data-lifeline-art="hint" aria-hidden="true"></canvas><strong>Seguir el rastro</strong><span>Pídele una pista a Tejo</span></button>
-     <button id="swap" type="button"><canvas width="18" height="16" data-lifeline-art="swap" aria-hidden="true"></canvas><strong>Cambiar pregunta</strong><span>Cambia de reto sin bajar de nivel</span></button>
+     <button id="eliminate" type="button" class="lifeline-card lift-card" data-card="eliminate"><canvas width="18" height="16" data-lifeline-art="eliminate" aria-hidden="true"></canvas><strong>Descartar dos</strong><span>Retira dos respuestas falsas</span></button>
+     <button id="hint" type="button" class="lifeline-card lift-card" data-card="hint"><canvas width="18" height="16" data-lifeline-art="hint" aria-hidden="true"></canvas><strong>Seguir el rastro</strong><span>Pídele una pista a Tejo</span></button>
+     <button id="swap" type="button" class="lifeline-card lift-card" data-card="swap"><canvas width="18" height="16" data-lifeline-art="swap" aria-hidden="true"></canvas><strong>Cambiar pregunta</strong><span>Cambia de reto sin bajar de nivel</span></button>
     </div>
    </section>
   </section>

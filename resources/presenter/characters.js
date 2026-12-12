@@ -79,9 +79,10 @@ globalThis.FestivalCharacters=(()=>{
   paint(2,20,22,12,dark);paint(4,21,18,10,host?'#41485f':shirt);const stride=pose==='run'?[1,0,-1,0][frame%4]:pose==='jump'?1:0;
   paint(3-stride*2,25-stride*2,3,5,skin);paint(20+stride*2,25+stride*2,3,5,skin);
   if(pose==='cheer'){
-   paint(0,17,4,9,dark);paint(22,16,4,10,dark);
-   paint(0,15,4,4,skin);paint(22,14,4,4,skin);
-   paint(1,21,3,4,shirt);paint(22,20,3,5,shirt);
+   paint(0,17,4,9,dark);paint(0,15,4,4,skin);paint(1,21,3,4,host?'#59647b':shirt);
+   if(!host){
+    paint(22,16,4,10,dark);paint(22,14,4,4,skin);paint(22,20,3,5,shirt);
+   }
   }
   if(pose==='jump'){
    paint(6,31,5,4,dark);paint(15,30,5,5,dark);paint(3,34,8,2,dark);paint(17,33,7,2,dark);
@@ -95,8 +96,9 @@ globalThis.FestivalCharacters=(()=>{
    paint(9,23,8,7,'#eee4d0');
    paint(18,28,3,1,'#e4ad55');paint(14,29,1,1,'#d9b677');
    paint(2,3,22,2,'#e1a95e');paint(4,0,17,3,'#a9653d');paint(8,1,7,1,'#ffe0a2');
-   paint(21,24,7,5,dark);paint(22,25,5,3,'#59647b');
-   const micY=talking?9:10;
+   const cheer=pose==='cheer';
+   paint(21,cheer?20:24,7,5,dark);paint(22,cheer?21:25,5,3,'#59647b');
+   const micY=cheer?5:talking?9:10;
    microphone.forEach((row,top)=>[...row].forEach((pixel,left)=>{
     if(micColors[pixel])paint(25+left,micY+top,1,1,micColors[pixel]);
    }));

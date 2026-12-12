@@ -1,5 +1,5 @@
 'use strict';
-(()=>{
+globalThis.ScoutQuizLifelines=(()=>{
  const {painter}=ScoutGame;
  const cards={
   eliminate:[
@@ -27,4 +27,13 @@
    if(colors[pixel])rect(x,y,1,1,colors[pixel]);
   }));
  });
+ function face(button){
+  const card=document.createElement('div');
+  card.className='lifeline-card';
+  card.dataset.card=button.dataset.card;
+  card.append(...Array.from(button.children,child=>child.cloneNode(true)));
+  card.querySelector('canvas').getContext('2d').drawImage(button.querySelector('canvas'),0,0);
+  return card;
+ }
+ return {face};
 })();

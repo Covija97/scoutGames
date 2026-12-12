@@ -65,7 +65,7 @@ button.deck{min-height:110px}
 button.card+button.card{margin-left:-3px}
 button.card:hover:not([aria-disabled=true]){
  background:#fff0cd;color:#293528;border-color:var(--card-color);border-top-width:4px;
- transform:translateY(-15px);z-index:8;box-shadow:0 3px 7px #141c15ca;
+ box-shadow:0 3px 7px #141c15ca;
 }
 button.card[aria-disabled=true]{opacity:.66;cursor:default}
 .card canvas{width:38px;height:auto;background:#334b3c;border-radius:2px}
@@ -105,11 +105,7 @@ button.card[aria-disabled=true]{opacity:.66;cursor:default}
 .opening-deal :is(.camp-goals,.last-play,#discard,#rival,.table-center,#handoff,.player-actions,#turnRule){display:none}
 .opening-deal .hand{pointer-events:none}
 .opening-deal .hand{--card-height:125px}
-.card-in-flight{visibility:hidden}
-.flight-card{position:fixed;z-index:1000;pointer-events:none;margin:0;transform-origin:top left;overflow:hidden;will-change:transform,opacity}
 .flight-card.card-back{box-shadow:0 3px 6px #101c17a6}
-.flight-fallback{animation:flight-fallback .24s ease both}
-@keyframes flight-fallback{from{opacity:0}50%{opacity:1}to{opacity:0}}
 @media(max-width:600px){
  .hand.dealing-hand{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding-inline:4px;overflow:visible}
  .hand.dealing-hand .card{width:100%;margin-inline:0;padding:4px;overflow:hidden;transform:none}

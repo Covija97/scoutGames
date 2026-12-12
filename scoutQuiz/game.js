@@ -20,7 +20,7 @@ const descriptions={
  swap:'Cambia de reto sin bajar de nivel'
 };
 let run=null,record=read('gran-reto-record',0);
-let mood='alegria';
+let mood='alegria',usingCard='';
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const amount=new Intl.NumberFormat('es-ES',{useGrouping:'always'});
 function number(value){return amount.format(value);}
@@ -45,10 +45,9 @@ function say(message,expression='neutral',spoken=message,phase='quiz'){
  mood=expression;
  FestivalVoice.announce(spoken,expression,phase,run?.step);
 }
-function ask(message='Elige una respuesta y confírmala cuando estés seguro.'){
- const {prompt,options}=run.question;
- const possible=options.flatMap((text,index)=>run.removed.includes(index)?[]:[letters[index]+'. '+text+'.']);
- say(message,'neutral',[message,prompt,...possible].join(' '),'question');
+function ask(){
+ const {prompt}=run.question;
+ say(prompt,'neutral',prompt,'question');
 }
 function renderLadder(holdings){
  el('earned').textContent=number(holdings);
@@ -81,7 +80,7 @@ function render(){
  prizeHoldings.hidden=isEnd||holdings===0;
  if(!prizeHoldings.hidden)prizeHoldings.textContent='Ganadas · '+number(holdings);
  const revealed=phase==='correct'||isEnd;
- const answering=phase==='answer';
+ const answering=phase==='answer',canAnswer=answering&&!usingCard;
  const shownPrize=isEnd?run.payout:rules.prizes[run?.step??rules.prizes.length-1];
  el('prizeLabel').textContent=isEnd?'Premio final':run?'En juego':'Gran premio';
  el('stagePrize').textContent=number(shownPrize);
@@ -92,10 +91,11 @@ function render(){
  el('start').hidden=Boolean(run)&&!isEnd;
  el('start').textContent=isEnd?'Volver a jugar':'Empezar concurso';
  el('confirm').hidden=!answering&&phase!=='locked';
- el('confirm').disabled=!answering||run.selected===null;
+ el('confirm').disabled=!canAnswer||run.selected===null;
  el('confirm').textContent=phase==='locked'?'Comprobando…':'Confirmar respuesta';
  el('next').hidden=phase!=='correct';
  el('retire').hidden=!answering||run.earned===0;
+ el('retire').disabled=!canAnswer;
  el('retirePrompt').hidden=phase!=='retire';
  el('lifelines').hidden=!answering;
  answers.hidden=!showQuestion;
@@ -106,7 +106,7 @@ function render(){
  const {options,correct,clue,explanation}=run.question;
  Array.from(answers.children).forEach((button,index)=>{
   button.lastElementChild.textContent=options[index];
-  button.disabled=!answering||run.removed.includes(index);
+  button.disabled=!canAnswer||run.removed.includes(index);
   button.setAttribute('aria-pressed',String(run.selected===index));
   delete button.dataset.result;
   if(revealed&&index===correct)button.dataset.result='correct';
@@ -115,8 +115,11 @@ function render(){
  });
  for(const key of rules.lifelines){
   const button=el(key);
-  button.disabled=!answering||run.used.has(key);
-  button.lastElementChild.textContent=run.used.has(key)?'Usado':descriptions[key];
+  const used=run.used.has(key);
+  button.disabled=!canAnswer||used;
+  button.dataset.used=String(used);
+  button.dataset.using=String(key===usingCard);
+  button.lastElementChild.textContent=used?'Usado':descriptions[key];
  }
  if(revealed&&showQuestion){
   const verdict=run.outcome==='lost'?'La respuesta correcta era '+options[correct]+'.':'¡Respuesta correcta!';
@@ -130,8 +133,9 @@ function render(){
 }
 function start(){
  stopMusic();
+ el('quizConfetti').replaceChildren();el('tejo').classList.remove('celebrating');
  run=rules.start(shuffle);
- render();ask('Primera pregunta. ¡Arrancamos!');
+ render();ask();
  playMusic('introduccion');FestivalVoice.activate();
  questionHeading.focus({preventScroll:true});
 }
@@ -148,7 +152,11 @@ function finish(){
  render();
  say(endings[run.outcome],run.outcome==='lost'?'intriga':'alegria',endings[run.outcome]
   +(run.outcome==='lost'?' '+run.question.explanation:''),'end');
+ ScoutConfetti.show(el('quizConfetti'));
+ el('tejo').classList.add('celebrating');drawTejo();
  el('start').focus({preventScroll:true});
+ const stage=el('quizStage');
+ if(stage.getBoundingClientRect().top<0)stage.scrollIntoView({block:'start',behavior:reduced.matches?'instant':'smooth'});
 }
 for(const [index,letter] of letters.entries()){
  const button=document.createElement('button'),badge=document.createElement('span'),label=document.createElement('span');
@@ -175,7 +183,7 @@ el('confirm').onclick=()=>{
 el('next').onclick=()=>{
  if(!rules.advance(run))return;
  if(playingMusic!=='acierto'||music.paused)playMusic('eleccion');
- render();ask(run.step===rules.prizes.length-1?'¡Última pregunta! Nos jugamos el millón.':undefined);
+ render();ask();
  questionHeading.focus({preventScroll:true});
 };
 el('retire').onclick=()=>{
@@ -188,12 +196,21 @@ el('cancelRetire').onclick=()=>{
 };
 el('confirmRetire').onclick=()=>{if(rules.retire(run,true))finish();};
 for(const key of rules.lifelines){
- el(key).onclick=()=>{
-  if(!rules.use(run,key))return;
+ const button=el(key);
+ button.onclick=async()=>{
+  if(usingCard||button.disabled)return;
+  const from=button.getBoundingClientRect(),dock=el('lifelineLanding');
+  const face=ScoutQuizLifelines.face(button),ghost=ScoutQuizLifelines.face(button);
+  usingCard=key;dock.replaceChildren(face);dock.hidden=false;
+  render();
+  await ScoutCardFlight.fly(ghost,from,face,{land:face});
+  usingCard='';dock.hidden=true;dock.replaceChildren();
+  if(!rules.use(run,key)){render();return;}
   render();
   if(key==='hint')say('Ahí va una pista. '+run.question.clue,'intriga');
-  else if(key==='swap'){ask('Cambiamos de pregunta.');questionHeading.focus({preventScroll:true});}
-  else ask('He quitado dos respuestas falsas.');
+  else if(key==='swap')ask();
+  else say('He quitado dos respuestas falsas.');
+  questionHeading.focus({preventScroll:true});
  };
 }
 el('presenterVoice').addEventListener('click',()=>{
@@ -207,7 +224,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 window.addEventListener('pagehide',stopMusic);
 function drawTejo(frame=0){
- FestivalCharacters.paint(el('tejo'),'#f4cb75',{host:true,frame,mood,talking:frame>0&&FestivalVoice.talking()});
+ FestivalCharacters.paint(el('tejo'),'#f4cb75',{host:true,frame,mood,pose:run?.phase==='end'?'cheer':'idle',talking:frame>0&&FestivalVoice.talking()});
 }
 render();say(welcome,'alegria',welcome,'welcome');drawTejo();
 let frame=0;
