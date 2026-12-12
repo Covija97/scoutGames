@@ -1,7 +1,12 @@
 'use strict';
 globalThis.ScoutPrizeCoins=(()=>{
- const value=10,center=203,floor=94,maxFalling=44;
+ const value=10,center=198,floor=94,height=7;
  const states=new WeakMap();
+ const columns=[0,-1,1,-2,2,-3,3,-4,4];
+ const slots=[9,9,7,5,3].flatMap((width,row)=>columns.slice(0,width).map(column=>({
+  column,x:center+column*10,bottom:floor-row*height
+ })));
+ const capacity=slots.length;
  const palette={E:'#754123',B:'#b56d2e',G:'#e29b42',Y:'#ffc95f',H:'#ffe5a0',S:'#fff4c9'};
  const pattern=[
   '..EEEEE..',
@@ -22,125 +27,73 @@ globalThis.ScoutPrizeCoins=(()=>{
   if(!palette[pixel])return;
   brush.fillStyle=palette[pixel];brush.fillRect(x,y,1,1);
  }));
- function dimensions(count){
-  const scale=Math.log10(count+1);
-  return {width:8+scale*5.4,height:Math.min(28,scale*5.7)};
+ function drawCoin(ctx,x,bottom,width=sprite.width){
+  ctx.drawImage(sprite,x-Math.floor(width/2),Math.round(bottom)-height,width,height);
  }
- function ground(count,x){
-  const {width,height}=dimensions(count);
-  const position=Math.min(1,Math.abs(x-center)/width);
-  return floor-height*(1-position**1.5);
- }
- function addLayer(ctx,count,pileCount){
-  if(!count)return;
-  const {width,height}=dimensions(pileCount);
-  const visible=Math.min(46,Math.floor(count*.4)),inner=count-visible;
-  let seed=812;
-  for(let i=0;i<inner;i++){
-   seed=(Math.imul(seed,1664525)+1013904223)>>>0;
-   const level=Math.floor(i*height/inner),range=width*(1-.63*level/height);
-   const x=center+((seed>>>16)/32768-1)*range;
-   const y=floor-level-(seed%3);
-   ctx.drawImage(sprite,Math.round(x)-4,Math.round(y)-6);
-  }
-  const rows=Math.min(visible,Math.max(1,Math.floor(height/4)));
-  for(let row=0;row<rows;row++){
-   const columns=Math.floor((row+1)*visible/rows)-Math.floor(row*visible/rows);
-   const maxOffset=width*(.32+.6*(row+1)/rows);
-   for(let column=0;column<columns;column++){
-    const x=center+maxOffset*(2*(column+.5)/columns-1)+(column*5+row)%3;
-    const y=floor-height+(row+1)*height/rows-(column+row)%3;
-    ctx.drawImage(sprite,Math.round(x)-4,Math.round(y)-6);
-   }
-  }
- }
- function drawToken(ctx,coin){
-  ctx.save();ctx.translate(Math.round(coin.x),Math.round(coin.y)-3);
-  ctx.rotate(coin.angle);
-  ctx.drawImage(sprite,-4,-3);
-  ctx.restore();
+ function drawChest(ctx){
+  function rect(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(x,y,w,h);}
+  rect(245,94,24,2,'#192e29');rect(247,82,20,12,'#593d30');
+  rect(249,79,16,5,'#593d30');rect(249,83,16,9,'#a8754b');
+  rect(250,81,14,3,'#cf985b');rect(248,85,18,2,'#e6b365');
+  rect(249,84,2,9,'#d39b51');rect(263,84,2,9,'#d39b51');
+  rect(255,86,4,4,'#ffe09a');rect(256,87,2,2,'#9b6240');
  }
  function draw(canvas,amount,animate){
   const count=Math.floor(amount/value),previous=states.get(canvas);
   if(previous?.count===count)return;
   previous?.finish?.();
-  const old=previous?.count??0,history=previous?.history||new Map();
-  const bitmap=surface(canvas.width,canvas.height),pile=bitmap.getContext('2d');
-  const state={count,history,bitmap,finish:null};
+  const shown=Math.min(count,capacity),reserve=count-shown;
+  const old=Math.min(previous?.count??0,shown),state={count,finish:null};
   states.set(canvas,state);
   canvas.dataset.amount=String(amount);canvas.dataset.coins=String(count);
   const ctx=canvas.getContext('2d');
   ctx.imageSmoothingEnabled=false;
-  function paint(){
+  function paint(settled){
    ctx.clearRect(0,0,canvas.width,canvas.height);
-   ctx.drawImage(bitmap,0,0);
+   settled.forEach(({x,bottom})=>drawCoin(ctx,x,bottom));
+   if(reserve)drawChest(ctx);
   }
-  if(count<=old){
-   const saved=history.get(count);
-   if(saved)pile.drawImage(saved,0,0);
-   else addLayer(pile,count,count);
-   for(const stored of history.keys())if(stored>=count)history.delete(stored);
-   history.set(count,bitmap);paint();return;
-  }
-  if(previous)pile.drawImage(previous.bitmap,0,0);
-  if(!animate){
-   addLayer(pile,count-old,count);history.set(count,bitmap);paint();return;
-  }
-  const motionCount=Math.min(maxFalling,count-old),bulk=count-old-motionCount;
-  let packAdded=false,frame=0,resting=0,last=performance.now();
+  if(!animate||shown===old){paint(slots.slice(0,shown));return;}
+  const settled=slots.slice(0,old),lanes=new Map();
+  slots.slice(old,shown).forEach((slot,index)=>{
+   if(!lanes.has(slot.column))lanes.set(slot.column,[]);
+   const lane=lanes.get(slot.column);
+   const from=lane.length?Math.max(-height,slot.bottom-39):-height-index%4*5;
+   lane.push({slot,y:from,vy:48+index%4*9,angle:index*.45,delay:(index%9)*29});
+  });
+  let frame=0,last=performance.now();
   const started=last;
-  const falling=Array.from({length:motionCount},(_,index)=>({
-   x:center+(index*13%31)-15,y:-8-index%3*6,
-   vx:(index*73%63)-31,vy:12+index%4*7,
-   angle:index*.4,spin:(index%2?-1:1)*(3+index%5),
-   delay:index*Math.min(45,590/motionCount),settled:false
-  }));
-  function addBulk(){
-   if(packAdded)return;
-   addLayer(pile,bulk,count);packAdded=true;
-  }
-  function settle(coin){
-   if(coin.settled)return;
-   coin.settled=true;
-   drawToken(pile,coin);
-   resting++;
-  }
-  state.finish=()=>{
-   cancelAnimationFrame(frame);
-   addBulk();
-   for(const coin of falling){
-    if(coin.settled)continue;
-    coin.y=ground(old+bulk+resting,coin.x);
-    settle(coin);
-   }
-   history.set(count,bitmap);
-   state.finish=null;
-   paint();canvas.classList.remove('coins-falling');
-  };
   canvas.classList.add('coins-falling');
+  state.finish=()=>{
+   cancelAnimationFrame(frame);state.finish=null;
+   paint(slots.slice(0,shown));canvas.classList.remove('coins-falling');
+  };
   function tick(now){
-   const elapsed=now-started,dt=Math.min(.036,(now-last)/1000);
+   const dt=Math.min(.036,(now-last)/1000);
    last=now;
-   for(const coin of falling){
-    if(elapsed<coin.delay||coin.settled)continue;
-    coin.vy+=455*dt;coin.y+=coin.vy*dt;coin.x+=coin.vx*dt;coin.angle+=coin.spin*dt;
-    if(coin.x<163||coin.x>243){
-     coin.x=Math.max(163,Math.min(243,coin.x));coin.vx*=-.42;
-    }
-    const contact=ground(old+(packAdded?bulk:0)+resting,coin.x);
-    if(coin.y>=contact&&coin.vy>0){
-     coin.y=contact;
-     addBulk();
-     coin.vy*=-.41;coin.vx*=.66;coin.spin*=.48;
-     if(Math.abs(coin.vy)<19)settle(coin);
+   for(const [column,lane] of lanes){
+    const coin=lane[0];
+    if(now-started<coin.delay)continue;
+    coin.vy+=580*dt;coin.y+=coin.vy*dt;coin.angle+=dt*10;
+    if(coin.y>=coin.slot.bottom&&coin.vy>0){
+     coin.y=coin.slot.bottom;coin.vy*=-.29;
+     if(Math.abs(coin.vy)<19){
+      settled.push(coin.slot);lane.shift();
+      if(!lane.length)lanes.delete(column);
+     }
     }
    }
-   if(resting===motionCount||elapsed>2750){state.finish();return;}
-   paint();
-   for(const coin of falling)if(elapsed>=coin.delay&&!coin.settled)drawToken(ctx,coin);
+   if(!lanes.size){state.finish();return;}
+   paint(settled);
+   for(const [coin] of lanes.values()){
+    if(now-started>=coin.delay){
+     const width=Math.max(3,Math.round(sprite.width*Math.abs(Math.cos(coin.angle))));
+     drawCoin(ctx,coin.slot.x,coin.y,width);
+    }
+   }
    frame=requestAnimationFrame(tick);
   }
   frame=requestAnimationFrame(tick);
  }
- return {draw,value};
+ return {draw,value,capacity};
 })();

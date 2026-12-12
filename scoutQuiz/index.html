@@ -12,18 +12,18 @@
 <link rel="stylesheet" href="../resources/styles/presenter.css">
 <link rel="stylesheet" href="../resources/styles/card-motion.css">
 <link rel="stylesheet" href="../resources/styles/confetti.css">
-<link rel="stylesheet" href="quiz.css?v=cartas-y-confeti">
+<link rel="stylesheet" href="quiz.css?v=montones">
 <script src="../resources/js/scout-games.js" defer></script>
 <script src="../resources/presenter/characters.js?v=celebracion" defer></script>
 <script src="../resources/presenter/voice.js?v=microfono" defer></script>
 <script src="../resources/art/quiz-stage.js?v=escenario" defer></script>
-<script src="../resources/art/prize-coins.js?v=posiciones" defer></script>
+<script src="../resources/art/prize-coins.js?v=montones" defer></script>
 <script src="../resources/js/card-flight.js" defer></script>
 <script src="../resources/js/confetti.js" defer></script>
 <script src="lifelines.js?v=cartas" defer></script>
 <script src="../resources/questions/gran-reto.js?v=parejas" defer></script>
 <script src="rules.js?v=niveles" defer></script>
-<script src="game.js?v=cartas-y-confeti" defer></script>
+<script src="game.js?v=reaccion-final" defer></script>
 </head>
 <body>
 <header><div class="wrap"><h1 class="brand"><span class="brand-icon" aria-hidden="true">◆</span> El Gran Reto Scout</h1><a class="back-button" href="../">Volver a ScoutGames</a></div></header>
@@ -34,8 +34,9 @@
    <canvas id="prizeCoins" width="300" height="112" role="img" aria-label="0 monedas ganadas"></canvas>
    <canvas id="tejo" class="tejo" width="38" height="44" role="img" aria-label="Tejo con su micrófono"></canvas>
    <div class="stage-prize">
-    <span id="prizeLabel">Gran premio</span><strong id="stagePrize">1.000.000</strong>
-    <div class="prize-caption"><span>monedas</span><span id="prizeHoldings" hidden></span></div>
+    <span id="prizeLabel">Gran premio en monedas</span>
+    <strong id="stagePrize">1.000.000</strong>
+    <span id="prizeHoldings" hidden></span>
    </div>
    <div id="quizConfetti" class="final-confetti" aria-hidden="true"></div>
   </div>
@@ -80,6 +81,7 @@
     <div><span>A salvo</span><strong id="secured">0</strong></div>
     <div><span>Récord</span><strong id="record">0</strong></div>
    </div>
+   <p id="prizeReserve" class="prize-reserve" hidden></p>
    <ol id="ladder"></ol>
    <p class="muted ladder-tip">◆ Refugio. Si fallas, conservas las monedas del último refugio alcanzado.</p>
   </aside>

@@ -14,11 +14,6 @@ const soundtrack={
 };
 let playingMusic='';
 const welcome='¡Bienvenido al claro! Tengo diez preguntas para ti. ¿Te atreves a ir a por el millón?';
-const descriptions={
- eliminate:'Retira dos respuestas falsas',
- hint:'Pídele una pista a Tejo',
- swap:'Cambia de reto sin bajar de nivel'
-};
 let run=null,record=read('gran-reto-record',0);
 let mood='alegria',usingCard='';
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -71,18 +66,25 @@ function render(){
  const holdings=isEnd?run.payout:run?.earned??0;
  renderLadder(holdings);
  const prizeCoins=el('prizeCoins');
- const shownCoins=Math.floor(holdings/ScoutPrizeCoins.value);
- const label=coins(holdings)+(holdings===1?' ganada':' ganadas')+' · '+number(shownCoins)+(shownCoins===1?' ficha':' fichas');
+ const totalCoins=Math.floor(holdings/ScoutPrizeCoins.value);
+ const storedCoins=Math.max(0,totalCoins-ScoutPrizeCoins.capacity);
+ const shownCoins=totalCoins-storedCoins;
+ const label=coins(holdings)+(holdings===1?' ganada':' ganadas')+' · '+number(shownCoins)
+  +(shownCoins===1?' ficha en el montón':' fichas en el montón')
+  +(storedCoins?' y '+number(storedCoins)+' en el cofre':'');
  prizeCoins.setAttribute('aria-label',label);
  prizeCoins.title=label;
  ScoutPrizeCoins.draw(prizeCoins,holdings,!reduced.matches);
+ const prizeReserve=el('prizeReserve');
+ prizeReserve.hidden=storedCoins===0;
+ if(storedCoins)prizeReserve.textContent=number(storedCoins)+(storedCoins===1?' ficha en el cofre':' fichas en el cofre');
  const prizeHoldings=el('prizeHoldings');
  prizeHoldings.hidden=isEnd||holdings===0;
  if(!prizeHoldings.hidden)prizeHoldings.textContent='Ganadas · '+number(holdings);
  const revealed=phase==='correct'||isEnd;
  const answering=phase==='answer',canAnswer=answering&&!usingCard;
  const shownPrize=isEnd?run.payout:rules.prizes[run?.step??rules.prizes.length-1];
- el('prizeLabel').textContent=isEnd?'Premio final':run?'En juego':'Gran premio';
+ el('prizeLabel').textContent=isEnd?'Premio final en monedas':run?'Monedas en juego':'Gran premio en monedas';
  el('stagePrize').textContent=number(shownPrize);
  el('category').textContent=isEnd?'Fin del concurso':run?run.question.level+' · '+run.question.category:'Concurso individual';
  const count=rules.prizes.length;
@@ -97,7 +99,7 @@ function render(){
  el('retire').hidden=!answering||run.earned===0;
  el('retire').disabled=!canAnswer;
  el('retirePrompt').hidden=phase!=='retire';
- el('lifelines').hidden=!answering;
+ el('lifelines').hidden=!answering||run.used.size===rules.lifelines.length;
  answers.hidden=!showQuestion;
  feedback.hidden=true;
  if(!run)return;
@@ -117,9 +119,8 @@ function render(){
   const button=el(key);
   const used=run.used.has(key);
   button.disabled=!canAnswer||used;
-  button.dataset.used=String(used);
+  button.hidden=used;
   button.dataset.using=String(key===usingCard);
-  button.lastElementChild.textContent=used?'Usado':descriptions[key];
  }
  if(revealed&&showQuestion){
   const verdict=run.outcome==='lost'?'La respuesta correcta era '+options[correct]+'.':'¡Respuesta correcta!';
@@ -139,6 +140,7 @@ function start(){
  playMusic('introduccion');FestivalVoice.activate();
  questionHeading.focus({preventScroll:true});
 }
+function celebrates(){return run?.outcome==='won'||run?.outcome==='retired';}
 function finish(){
  if(run.payout>record){
   record=run.payout;write('gran-reto-record',record);
@@ -152,8 +154,11 @@ function finish(){
  render();
  say(endings[run.outcome],run.outcome==='lost'?'intriga':'alegria',endings[run.outcome]
   +(run.outcome==='lost'?' '+run.question.explanation:''),'end');
- ScoutConfetti.show(el('quizConfetti'));
- el('tejo').classList.add('celebrating');drawTejo();
+ if(celebrates()){
+  ScoutConfetti.show(el('quizConfetti'));
+  el('tejo').classList.add('celebrating');
+ }
+ drawTejo();
  el('start').focus({preventScroll:true});
  const stage=el('quizStage');
  if(stage.getBoundingClientRect().top<0)stage.scrollIntoView({block:'start',behavior:reduced.matches?'instant':'smooth'});
@@ -224,7 +229,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 window.addEventListener('pagehide',stopMusic);
 function drawTejo(frame=0){
- FestivalCharacters.paint(el('tejo'),'#f4cb75',{host:true,frame,mood,pose:run?.phase==='end'?'cheer':'idle',talking:frame>0&&FestivalVoice.talking()});
+ FestivalCharacters.paint(el('tejo'),'#f4cb75',{host:true,frame,mood,pose:celebrates()?'cheer':'idle',talking:frame>0&&FestivalVoice.talking()});
 }
 render();say(welcome,'alegria',welcome,'welcome');drawTejo();
 let frame=0;
