@@ -15,7 +15,7 @@ const soundtrack={
 let playingMusic='';
 const welcome='¡Bienvenido al claro! Tengo diez preguntas para ti. ¿Te atreves a ir a por el millón?';
 let run=null,record=read('gran-reto-record',0),starting=false,rankingSession=null;
-let mood='alegria',usingCard='';
+let mood='alegria',usingCard='',multiplayer=false;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const amount=new Intl.NumberFormat('es-ES',{useGrouping:'always'});
 function number(value){return amount.format(value);}
@@ -67,6 +67,11 @@ function render(){
  const phase=run?.phase??'welcome';
  playArea.dataset.phase=phase;
  const isEnd=phase==='end',showQuestion=Boolean(run)&&run.outcome!=='retired';
+ el('soloRecord').hidden=multiplayer;
+ el('soloRanking').hidden=multiplayer;
+ el('onlinePanel').hidden=!multiplayer;
+ el('onlineMode').hidden=multiplayer||Boolean(run)&&!isEnd;
+ el('onlineMode').disabled=starting;
  const holdings=isEnd?run.payout:run?.earned??0;
  renderLadder(holdings);
  const prizeCoins=el('prizeCoins');
@@ -95,12 +100,13 @@ function render(){
  const shownPrize=isEnd?run.payout:rules.prizes[run?.step??rules.prizes.length-1];
  el('prizeLabel').textContent=isEnd?'Premio final en monedas':run?'Monedas en juego':'Gran premio en monedas';
  el('stagePrize').textContent=number(shownPrize);
- el('category').textContent=isEnd?'Fin del concurso':run?run.question.level+' · '+run.question.category:'Concurso individual';
+ el('category').textContent=isEnd?'Fin del concurso':run?run.question.level+' · '+run.question.category:
+  multiplayer?'Multijugador online':'Concurso individual';
  const count=rules.prizes.length;
  el('round').textContent=run?(isEnd?run.correct+' de '+count+' aciertos':'Pregunta '+(run.step+1)+' de '+count):'';
- el('instructions').hidden=Boolean(run);
- el('start').hidden=Boolean(run)&&!isEnd;
- el('start').textContent=starting?'Preparando concurso…':isEnd?'Volver a jugar':'Empezar concurso';
+ el('instructions').hidden=multiplayer||Boolean(run);
+ el('start').hidden=multiplayer||Boolean(run)&&!isEnd;
+ el('start').textContent=starting?'Preparando concurso…':isEnd?'Volver a jugar':'Jugar en solitario';
  el('start').disabled=starting;
  const score=el('finalScore');
  score.hidden=!isEnd;
@@ -115,7 +121,10 @@ function render(){
  el('lifelines').hidden=!answering||run.used.size===rules.lifelines.length;
  answers.hidden=!showQuestion;
  feedback.hidden=true;
- if(!run)return;
+ if(!run){
+  questionHeading.textContent=multiplayer?'Prepara la partida':'Diez preguntas, un millón de monedas';
+  return;
+ }
  questionHeading.textContent=run.outcome==='retired'?'Te plantas con '+coins(run.payout):run.question.prompt;
  if(phase==='retire')el('retireDetails').textContent='Puedes llevarte '+coins(run.earned)+'. Si sigues y fallas, te quedas con '+coins(run.secured)+'.';
  const {options,correct,clue,explanation}=run.question;
@@ -144,25 +153,47 @@ function render(){
   feedback.hidden=false;
  }
 }
-async function start(){
- if(starting)return;
- starting=true;el('start').disabled=true;el('start').textContent='Preparando concurso…';
+function resetStage(){
  stopMusic();
  el('quizConfetti').replaceChildren();el('tejo').classList.remove('celebrating');
- playMusic('introduccion');FestivalVoice.activate();
- rankingSession=await ScoutRanking.start();
- run=rules.start(rankingSession?rules.seededShuffle(rankingSession.seed):shuffle);
- starting=false;
+}
+function beginQuiz(shuffleQuestions){
+ run=rules.start(shuffleQuestions);
  render();ask();
  if(playingMusic!=='introduccion')playMusic('eleccion');
  questionHeading.focus({preventScroll:true});
 }
+async function start(){
+ if(starting||multiplayer)return;
+ starting=true;render();
+ resetStage();
+ playMusic('introduccion');FestivalVoice.activate();
+ rankingSession=await ScoutRanking.start();
+ starting=false;
+ beginQuiz(rankingSession?rules.seededShuffle(rankingSession.seed):shuffle);
+}
+function setQuizMode(online){
+ multiplayer=online;run=null;rankingSession=null;
+ resetStage();render();
+ const message=online?'¡Vamos a jugar juntos! Crea una sala o únete con un código.':welcome;
+ say(message,'alegria',message,'welcome');drawTejo();
+}
+function startOnlineQuiz(seed){
+ resetStage();playMusic('introduccion');
+ beginQuiz(rules.seededShuffle(seed));
+}
+function reportProgress(){
+ if(multiplayer)ScoutQuizOnline.progress(run.moves);
+}
 function celebrates(){return run?.outcome==='won'||run?.outcome==='retired';}
 function finish(){
- if(run.payout>record){
-  record=run.payout;write('gran-reto-record',record);
+ if(multiplayer)reportProgress();
+ else{
+  if(run.payout>record){
+   record=run.payout;write('gran-reto-record',record);
+  }
+  ScoutRanking.finish(rankingSession,run);
  }
- ScoutRanking.finish(rankingSession,run);
  const endings={
   won:'¡Diez de diez! Te llevas el millón de monedas.',
   retired:'Te plantas y te llevas '+coins(run.payout)+'. ¡Buen concurso!',
@@ -181,7 +212,7 @@ function finish(){
   el('tejo').classList.add('celebrating');
  }
  drawTejo();
- el('start').focus({preventScroll:true});
+ if(!multiplayer)el('start').focus({preventScroll:true});
  const stage=el('quizStage');
  if(stage.getBoundingClientRect().top<0)stage.scrollIntoView({block:'start',behavior:reduced.matches?'instant':'smooth'});
 }
@@ -202,6 +233,7 @@ el('confirm').onclick=()=>{
   if(run!==locked||!rules.reveal(run))return;
   playMusic(run.outcome==='lost'?'fallo':'acierto');
   if(run.phase==='end'){finish();return;}
+  reportProgress();
   const message=rules.refuges.includes(run.step)?'¡Refugio alcanzado! Ya tienes '+coins(run.secured)+' a salvo.':'¡Correcto! Ya llevas '+coins(run.earned)+'.';
   render();say(message,'alegria',run.question.explanation+' '+message,'result');
   el('next').focus({preventScroll:true});
@@ -225,14 +257,15 @@ el('confirmRetire').onclick=()=>{if(rules.retire(run,true))finish();};
 for(const key of rules.lifelines){
  const button=el(key);
  button.onclick=async()=>{
-  if(usingCard||button.disabled)return;
+  if(!run||usingCard||button.disabled)return;
+  const currentRun=run;
   const from=button.getBoundingClientRect(),dock=el('lifelineLanding');
   const face=ScoutQuizLifelines.face(button),ghost=ScoutQuizLifelines.face(button);
   usingCard=key;dock.replaceChildren(face);dock.hidden=false;
   render();
   await ScoutCardFlight.fly(ghost,from,face,{land:face});
   usingCard='';dock.hidden=true;dock.replaceChildren();
-  if(!rules.use(run,key)){render();return;}
+  if(run!==currentRun||!rules.use(run,key)){render();return;}
   render();
   if(key==='hint')say('Ahí va una pista. '+run.question.clue,'intriga');
   else if(key==='swap')ask();

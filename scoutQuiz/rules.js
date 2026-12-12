@@ -91,7 +91,7 @@ globalThis.ScoutQuiz=(()=>{
   return true;
  }
  function score(run){return run.payout+run.bonus;}
- function replay(seed,moves){
+ function replayRun(seed,moves){
   if(!Number.isInteger(seed)||!Array.isArray(moves)||moves.length>prizes.length+lifelines.length)return null;
   const run=start(seededShuffle(seed));
   for(const move of moves){
@@ -103,7 +103,11 @@ globalThis.ScoutQuiz=(()=>{
     if(!askToRetire(run)||!retire(run,true))return null;
    }else if(!use(run,move))return null;
   }
-  return run.phase==='end'?{points:score(run),correct:run.correct}:null;
+  return run;
  }
- return {prizes,refuges,lifelines,start,select,lock,reveal,advance,use,askToRetire,retire,score,replay,seededShuffle};
+ function replay(seed,moves){
+  const run=replayRun(seed,moves);
+  return run?.phase==='end'?{points:score(run),correct:run.correct}:null;
+ }
+ return {prizes,refuges,lifelines,start,select,lock,reveal,advance,use,askToRetire,retire,score,replay,replayRun,seededShuffle};
 })();

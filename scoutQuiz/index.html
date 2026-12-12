@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#131f1a">
 <meta name="ranking-api" content="">
-<meta name="description" content="Sube hasta el millón de monedas con Tejo en un concurso scout de preguntas y comodines.">
+<meta name="description" content="Sube hasta el millón de monedas con Tejo en un concurso scout de preguntas y comodines, en solitario o en salas online de 2 a 4 personas.">
 <title>El Gran Reto Scout · ScoutGames</title>
 <link rel="icon" href="../resources/images/favicon.png?v=rombo">
 <link rel="stylesheet" href="../resources/styles/scout-theme.css">
@@ -13,8 +13,9 @@
 <link rel="stylesheet" href="../resources/styles/presenter.css?v=microfono">
 <link rel="stylesheet" href="../resources/styles/card-motion.css">
 <link rel="stylesheet" href="../resources/styles/confetti.css">
-<link rel="stylesheet" href="quiz.css?v=ranking">
+<link rel="stylesheet" href="quiz.css?v=multijugador">
 <script src="../resources/js/scout-games.js" defer></script>
+<script src="../resources/js/scout-rooms.js" defer></script>
 <script src="../resources/presenter/characters.js?v=celebracion" defer></script>
 <script src="../resources/presenter/voice.js?v=microfono" defer></script>
 <script src="../resources/art/quiz-stage.js?v=escenario" defer></script>
@@ -23,9 +24,10 @@
 <script src="../resources/js/confetti.js" defer></script>
 <script src="lifelines.js?v=cartas" defer></script>
 <script src="../resources/questions/gran-reto.js?v=parejas" defer></script>
-<script src="rules.js?v=puntuacion" defer></script>
+<script src="rules.js?v=multijugador" defer></script>
 <script src="ranking.js" defer></script>
-<script src="game.js?v=resultado" defer></script>
+<script src="game.js?v=multijugador" defer></script>
+<script src="online.js?v=1" defer></script>
 </head>
 <body>
 <header><div class="wrap"><h1 class="brand"><span class="brand-icon" aria-hidden="true">◆</span> El Gran Reto Scout</h1><a class="back-button" href="../">Volver a ScoutGames</a></div></header>
@@ -63,11 +65,30 @@
     <div class="actions"><button id="cancelRetire" type="button">Seguir jugando</button><button id="confirmRetire" type="button" class="primary">Quedarme las monedas</button></div>
    </div>
    <div class="actions game-actions">
-    <button id="start" type="button" class="primary">Empezar concurso</button>
+    <button id="start" type="button" class="primary">Jugar en solitario</button>
+    <button id="onlineMode" type="button">Multijugador online</button>
     <button id="confirm" type="button" class="primary" hidden disabled>Confirmar respuesta</button>
     <button id="retire" type="button" hidden>Plantarme</button>
     <button id="next" type="button" class="primary" hidden>Siguiente pregunta</button>
    </div>
+   <section id="onlinePanel" class="quiz-room" aria-labelledby="onlineTitle" hidden>
+    <div class="split"><h3 id="onlineTitle">Partida online</h3><button id="leaveRoom" type="button">Volver a solitario</button></div>
+    <div id="roomSetup">
+     <p class="muted">De 2 a 4 personas. Partís de las mismas preguntas, jugáis a vuestro ritmo y gana quien consiga más puntos. Podéis usar comodines o plantaros.</p>
+     <label for="roomAlias">Alias (opcional)</label>
+     <input id="roomAlias" maxlength="18" placeholder="Ej. Zorro" autocomplete="off">
+     <div class="actions"><button id="createRoom" class="primary" type="button">Crear sala</button></div>
+     <form id="joinForm">
+      <label for="roomInput">Código de sala</label>
+      <div class="room-controls"><input id="roomInput" maxlength="6" placeholder="A1B2C3" autocomplete="off" autocapitalize="characters" spellcheck="false" required><button id="joinRoom" type="submit">Unirse</button></div>
+     </form>
+    </div>
+    <div id="roomLobby" hidden>
+     <div class="split"><span>Código <strong id="roomCode"></strong></span><button id="copyRoom" type="button">Copiar código</button></div>
+     <div class="actions" id="roomStartActions" hidden><button id="startRoom" class="primary" type="button">Empezar partida</button></div>
+    </div>
+    <p id="onlineStatus" class="muted" role="status"></p>
+   </section>
    <section id="lifelines" class="lifelines" aria-label="Comodines" hidden>
     <h3>Comodines</h3>
     <div class="lifeline-buttons">
@@ -78,18 +99,23 @@
    </section>
   </section>
   <aside class="quiz-sidebar">
+   <section id="roomStandings" class="panel pad room-standings" aria-labelledby="roomStandingsTitle" hidden>
+    <h2 id="roomStandingsTitle">Marcador de la sala</h2>
+    <p id="roomWinner" role="status" hidden></p>
+    <ol id="roomPlayers"></ol>
+   </section>
    <section class="panel pad scoreboard" aria-labelledby="ladderTitle">
    <h2 id="ladderTitle">Escalera de premios</h2>
    <div class="score-summary">
     <div><span>Ganadas</span><strong id="earned">0</strong></div>
     <div><span>A salvo</span><strong id="secured">0</strong></div>
-    <div><span>Récord</span><strong id="record">0</strong></div>
+    <div id="soloRecord"><span>Récord</span><strong id="record">0</strong></div>
    </div>
    <p id="prizeReserve" class="prize-reserve" hidden></p>
    <ol id="ladder"></ol>
    <p class="muted ladder-tip">◆ Refugio. Si fallas, conservas las monedas del último refugio alcanzado.</p>
    </section>
-   <section class="panel pad global-ranking" aria-labelledby="rankingTitle">
+   <section id="soloRanking" class="panel pad global-ranking" aria-labelledby="rankingTitle">
     <h2 id="rankingTitle">Ranking global</h2>
     <ol id="rankingList" aria-label="Diez mejores puntuaciones" hidden></ol>
     <p id="rankingStatus" class="muted" role="status"></p>
