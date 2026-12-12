@@ -6,19 +6,19 @@
 <meta name="theme-color" content="#131f1a">
 <meta name="description" content="Sube hasta el millón de monedas con Tejo en un concurso scout de preguntas y comodines.">
 <title>El Gran Reto Scout · ScoutGames</title>
-<link rel="icon" href="../resources/images/favicon.png">
+<link rel="icon" href="../resources/images/favicon.png?v=rombo">
 <link rel="stylesheet" href="../resources/styles/scout-theme.css">
 <link rel="stylesheet" href="../resources/styles/scout-games.css">
 <link rel="stylesheet" href="../resources/styles/presenter.css">
-<link rel="stylesheet" href="quiz.css?v=resources">
+<link rel="stylesheet" href="quiz.css?v=monedas">
 <script src="../resources/js/scout-games.js" defer></script>
 <script src="../resources/presenter/characters.js?v=voz-de-personaje" defer></script>
 <script src="../resources/presenter/character-voice.js?v=2" defer></script>
-<script src="../resources/presenter/voice.js?v=avisos-de-sala" defer></script>
-<script src="../resources/art/quiz-stage.js" defer></script>
+<script src="../resources/presenter/voice.js?v=velocidad" defer></script>
+<script src="../resources/art/quiz-stage.js?v=monedas" defer></script>
 <script src="../resources/questions/gran-reto.js" defer></script>
 <script src="rules.js" defer></script>
-<script src="game.js" defer></script>
+<script src="game.js?v=monedas" defer></script>
 </head>
 <body>
 <header><div class="wrap"><h1 class="brand"><span class="brand-icon" aria-hidden="true">◆</span> El Gran Reto Scout</h1><a class="back-button" href="../">Volver a ScoutGames</a></div></header>
@@ -27,10 +27,14 @@
   <div class="stage-art">
    <canvas id="scene" width="300" height="112" data-quiz-scene aria-hidden="true"></canvas>
    <canvas id="tejo" class="tejo" width="38" height="44" role="img" aria-label="Tejo con su micrófono"></canvas>
-   <div class="stage-prize"><span id="prizeLabel">Gran premio</span><strong id="stagePrize">1.000.000</strong><span>monedas</span></div>
+   <div class="stage-prize">
+    <canvas id="prizeCoins" width="160" height="64" role="img" aria-label="0 monedas ganadas"></canvas>
+    <span id="prizeLabel">Gran premio</span><strong id="stagePrize">1.000.000</strong><span>monedas</span>
+    <span id="prizeHoldings" hidden></span>
+   </div>
   </div>
   <div class="presenter">
-   <div class="presenter-header" data-presenter-controls></div>
+   <div class="presenter-header" data-presenter-controls data-voice-speed="1.22"></div>
    <p id="presenterLine">¡Bienvenido al claro! Tengo diez preguntas para ti. ¿Te atreves a ir a por el millón?</p>
    <p id="presenterVoiceStatus" class="muted" role="status" hidden></p>
   </div>

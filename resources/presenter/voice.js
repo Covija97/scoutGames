@@ -18,6 +18,7 @@ globalThis.FestivalVoice=(()=>{
  const replay=document.getElementById('presenterReplay');
  const player=document.getElementById('presenterAudio');
  const sampleRate=16000;
+ const speed=Number(header.dataset.voiceSpeed)||1;
  const spanishRate={neutral:1,alegria:1.04,intriga:1.04,sorpresa:1.04};
  const preference='scoutgames-festival-voice',stylePreference=preference+'-style';
  let enabled=true,active=false,current=null,synthesizer=null,loading=null;
@@ -85,7 +86,7 @@ globalThis.FestivalVoice=(()=>{
    clip=playing;
    player.onended=clearClip;
    player.onerror=()=>playbackError(ticket,player.error);
-   player.src=url;player.playbackRate=rate;
+   player.src=url;player.playbackRate=rate*speed;
    player.play().then(()=>{
     if(clip!==playing)return;
     active=true;refresh();status.hidden=true;

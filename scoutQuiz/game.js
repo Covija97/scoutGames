@@ -25,8 +25,8 @@ function ask(message='Elige una respuesta y confírmala cuando estés seguro.'){
  const possible=options.flatMap((text,index)=>run.removed.includes(index)?[]:[letters[index]+'. '+text+'.']);
  say(message,'neutral',[message,prompt,...possible].join(' '),'question');
 }
-function renderLadder(){
- el('earned').textContent=number(run?.phase==='end'?run.payout:run?.earned??0);
+function renderLadder(holdings){
+ el('earned').textContent=number(holdings);
  el('secured').textContent=number(run?.secured??0);
  el('record').textContent=number(record);
  el('ladder').replaceChildren(...Array.from(rules.prizes).reverse().map((prize,index)=>{
@@ -41,9 +41,18 @@ function renderLadder(){
  }));
 }
 function render(){
- renderLadder();
  const phase=run?.phase??'welcome';
  const isEnd=phase==='end',showQuestion=Boolean(run)&&run.outcome!=='retired';
+ const holdings=isEnd?run.payout:run?.earned??0;
+ renderLadder(holdings);
+ const prizeCoins=el('prizeCoins');
+ const label=coins(holdings)+(holdings===1?' ganada':' ganadas');
+ prizeCoins.setAttribute('aria-label',label);
+ prizeCoins.title=label;
+ ScoutQuizScene.drawPrize(prizeCoins,holdings);
+ const prizeHoldings=el('prizeHoldings');
+ prizeHoldings.hidden=isEnd||holdings===0;
+ if(!prizeHoldings.hidden)prizeHoldings.textContent='Ganadas · '+number(holdings);
  const revealed=phase==='correct'||isEnd;
  const answering=phase==='answer';
  const shownPrize=isEnd?run.payout:rules.prizes[run?.step??rules.prizes.length-1];
@@ -91,7 +100,6 @@ function render(){
   feedback.textContent='Pista de Tejo. '+clue;
   feedback.hidden=false;
  }
- ScoutQuizScene.draw(el('scene'),Math.floor(run.correct/3));
 }
 function start(){
  FestivalVoice.activate();
