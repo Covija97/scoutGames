@@ -98,8 +98,7 @@
  };
  el('roomInput').oninput=event=>{event.target.value=event.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);};
  el('copyRoom').onclick=async()=>{
-  try{await navigator.clipboard.writeText(code);roomStatus('Código copiado: '+code+'.');}
-  catch{roomStatus('Comparte este código: '+code+'.');}
+  roomStatus((await ScoutGame.copyText(code)?'Código copiado: ':'Comparte este código: ')+code+'.');
  };
  el('leaveRoom').onclick=()=>exit('Has salido de la sala.');
  el('startRoom').onclick=()=>{

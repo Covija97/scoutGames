@@ -100,8 +100,7 @@ el('create').onclick=()=>enter(true);
 el('joinForm').onsubmit=event=>{event.preventDefault();enter(false);};
 el('code').oninput=e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);};
 el('copy').onclick=async()=>{
- try{await navigator.clipboard.writeText(code);status('Código copiado: '+code+'.');}
- catch{status('Comparte este código: '+code+'.');}
+ status((await ScoutGame.copyText(code)?'Código copiado: ':'Comparte este código: ')+code+'.');
 };
 el('leave').onclick=()=>exit('Has salido de la sala.');
 rooms.addEventListener('open',event=>{

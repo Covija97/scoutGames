@@ -1,4 +1,4 @@
-import createModule from './vendor/pico/svoxpico.js';
+import createModule from '../vendor/pico/svoxpico.js';
 
 const resources=['es-ES_ta.bin','es-ES_zl0_sg.bin'];
 const idle=200,busy=201,pcm16=1,softReset=0x10,bufferSize=8192;
@@ -11,7 +11,7 @@ export async function createSpanishVoice(){
  const [pico,...files]=await Promise.all([
   createModule(),
   ...resources.map(async name=>{
-   const response=await fetch(new URL('./vendor/pico/'+name,import.meta.url));
+   const response=await fetch(new URL('../vendor/pico/'+name,import.meta.url));
    if(!response.ok)throw new Error('Pico: '+name+' ('+response.status+')');
    return new Uint8Array(await response.arrayBuffer());
   })

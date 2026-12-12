@@ -239,8 +239,8 @@ el('create').onclick=()=>enter(true);
 el('joinForm').onsubmit=event=>{event.preventDefault();enter(false);};
 el('code').oninput=event=>{event.target.value=event.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);};
 el('copy').onclick=async()=>{
- try {await navigator.clipboard.writeText(state.code);status('Código copiado: '+state.code+'.');}
- catch {status('Comparte este código: '+state.code+'.');}
+ const {code}=state;
+ status((await ScoutGame.copyText(code)?'Código copiado: ':'Comparte este código: ')+code+'.');
 };
 el('leave').onclick=()=>exit('Has salido de la sala.');
 rooms.addEventListener('open',event=>{

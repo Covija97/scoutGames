@@ -1,5 +1,17 @@
 'use strict';
 globalThis.FestivalVoice=(()=>{
+ const header=document.querySelector('[data-presenter-controls]');
+ header.innerHTML=`
+  <strong>Tejo · Presentador</strong>
+  <div class="presenter-audio">
+   <select id="presenterVoiceStyle" aria-label="Estilo de voz de Tejo">
+    <option value="personaje">Voz de personaje</option>
+    <option value="castellano">Voz en castellano</option>
+   </select>
+   <button id="presenterVoice" type="button" aria-label="Voz del presentador" aria-pressed="false">Activar voz</button>
+   <button id="presenterReplay" type="button" aria-label="Repetir el diálogo de Tejo" hidden>Repetir</button>
+  </div>
+  <audio id="presenterAudio" preload="none" hidden></audio>`;
  const button=document.getElementById('presenterVoice');
  const status=document.getElementById('presenterVoiceStatus');
  const style=document.getElementById('presenterVoiceStyle');
@@ -142,7 +154,6 @@ globalThis.FestivalVoice=(()=>{
   current={text,mood,phase,round};
   if((active||clip)&&!document.hidden)play(current,{queue});
  }
- button.hidden=false;style.hidden=false;
  replay.onclick=()=>{
   if(active&&current)play(current,{gesture:true});
  };

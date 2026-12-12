@@ -1,0 +1,4 @@
+.presenter-header{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap}
+.presenter-header>strong{color:var(--amber);font:800 14px var(--mono)}
+.presenter-audio{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.presenter-audio button,.presenter-audio select{padding:4px 8px;font-size:12px}

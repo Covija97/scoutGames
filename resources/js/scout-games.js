@@ -41,5 +41,27 @@ globalThis.ScoutGame = (() => {
  function write(key,value) {
   try {localStorage.setItem('scoutgames-'+key,JSON.stringify(value));} catch {}
  }
- return {el,shuffle,buttons,painter,tree,scout,read,write};
+ async function copyText(text) {
+  try {
+   await navigator.clipboard.writeText(text);
+   return true;
+  } catch {
+   return false;
+  }
+ }
+ async function qrCanvas(text) {
+  const {default:encoder}=await import('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/+esm');
+  const qr=encoder(0,'M');
+  qr.addData(text);qr.make();
+  const cells=qr.getModuleCount(),size=5,margin=4;
+  const canvas=document.createElement('canvas');
+  canvas.width=canvas.height=(cells+margin*2)*size;
+  const rect=painter(canvas);
+  rect(0,0,canvas.width,canvas.height,'#ffffff');
+  for(let y=0;y<cells;y++)for(let x=0;x<cells;x++){
+   if(qr.isDark(y,x))rect((margin+x)*size,(margin+y)*size,size,size,'#17281f');
+  }
+  return canvas;
+ }
+ return {el,shuffle,buttons,painter,tree,scout,read,write,copyText,qrCanvas};
 })();

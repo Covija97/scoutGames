@@ -4,24 +4,25 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#131f1a">
 <meta name="description" content="Torneo de minijuegos de campamento para 2 a 4 personas online.">
-<link rel="icon" href="../media/favicon.png">
-<link rel="stylesheet" href="../media/scout-theme.css">
-<link rel="stylesheet" href="../media/scout-games.css">
-<link rel="stylesheet" href="party.css?v=voz-de-personaje">
+<link rel="icon" href="../resources/images/favicon.png">
+<link rel="stylesheet" href="../resources/styles/scout-theme.css">
+<link rel="stylesheet" href="../resources/styles/scout-games.css">
+<link rel="stylesheet" href="../resources/styles/presenter.css">
+<link rel="stylesheet" href="party.css?v=resources">
 <title>La Ruleta Scout · ScoutGames</title>
-<script src="../media/scout-games.js" defer></script>
-<script src="../media/scout-rooms.js" defer></script>
+<script src="../resources/js/scout-games.js" defer></script>
+<script src="../resources/js/scout-rooms.js" defer></script>
 <script src="catalog.js?v=40-pruebas" defer></script>
-<script src="characters.js?v=voz-de-personaje" defer></script>
+<script src="../resources/presenter/characters.js?v=voz-de-personaje" defer></script>
 <script src="podium.js?v=pedestales" defer></script>
 <script src="sky.js?v=bosque-ilustrado" defer></script>
 <script src="art.js?v=40-pruebas" defer></script>
 <script src="arcade.js?v=40-pruebas" defer></script>
 <script src="rules.js?v=ruleta-mixta" defer></script>
 <script src="arcade-view.js?v=voz-de-personaje" defer></script>
-<script src="character-voice.js?v=2" defer></script>
-<script src="voice.js?v=avisos-de-sala" defer></script>
-<script src="game.js?v=la-ruleta-scout" defer></script>
+<script src="../resources/presenter/character-voice.js?v=2" defer></script>
+<script src="../resources/presenter/voice.js?v=avisos-de-sala" defer></script>
+<script src="game.js?v=resources" defer></script>
 </head>
 <body>
 <header><div class="wrap"><h1 class="brand"><span class="brand-icon" aria-hidden="true">◆</span> La Ruleta Scout</h1><a class="back-button" href="../">Volver a ScoutGames</a></div></header>
@@ -39,18 +40,7 @@
     <div id="confetti" class="final-confetti" aria-hidden="true"></div>
    </div>
    <div id="presenter" class="presenter">
-    <div class="presenter-header">
-     <strong>Tejo · Presentador</strong>
-     <div class="presenter-audio">
-      <select id="presenterVoiceStyle" aria-label="Estilo de voz de Tejo" hidden>
-       <option value="personaje">Voz de personaje</option>
-       <option value="castellano">Voz en castellano</option>
-      </select>
-      <button id="presenterVoice" type="button" aria-label="Voz del presentador" aria-pressed="false" hidden>Activar voz</button>
-      <button id="presenterReplay" type="button" aria-label="Repetir el diálogo de Tejo" hidden>Repetir</button>
-     </div>
-    </div>
-    <audio id="presenterAudio" preload="none" hidden></audio>
+    <div class="presenter-header" data-presenter-controls></div>
     <p id="presenterTitle" class="presenter-title" hidden></p>
     <p id="presenterLine">¡Bienvenidos a La Ruleta Scout! Preparad vuestro apodo y entrad en una sala.</p>
     <p id="presenterReady" class="presenter-ready" hidden>Pulsad «Listo» cuando estéis preparados.</p>

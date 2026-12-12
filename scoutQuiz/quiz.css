@@ -7,10 +7,6 @@
 .stage-prize span{display:block;color:#ecd5a8;font-size:clamp(11px,2.4vw,14px)}
 .stage-prize strong{font:900 clamp(22px,6vw,51px)/1.2 var(--mono)}
 .presenter{padding:9px 14px;background:#233a30;border-top:1px solid #597456}
-.presenter-header{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap}
-.presenter-header>strong{color:var(--amber);font-family:var(--mono)}
-.presenter-controls{display:flex;flex-wrap:wrap;gap:6px}
-.presenter-controls select,.presenter-controls button{font-size:.77rem;padding:4px 8px}
 #presenterLine{margin:4px 0}
 #presenterVoiceStatus{margin:4px 0 0;font-size:.85rem}
 .quiz-board{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)}

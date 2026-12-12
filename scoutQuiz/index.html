@@ -6,16 +6,17 @@
 <meta name="theme-color" content="#131f1a">
 <meta name="description" content="Sube hasta el millón de monedas con Tejo en un concurso scout de preguntas y comodines.">
 <title>El Gran Reto Scout · ScoutGames</title>
-<link rel="icon" href="../media/favicon.png">
-<link rel="stylesheet" href="../media/scout-theme.css">
-<link rel="stylesheet" href="../media/scout-games.css">
-<link rel="stylesheet" href="quiz.css">
-<script src="../media/scout-games.js" defer></script>
-<script src="../scoutParty/characters.js?v=voz-de-personaje" defer></script>
-<script src="../scoutParty/character-voice.js?v=2" defer></script>
-<script src="../scoutParty/voice.js?v=avisos-de-sala" defer></script>
-<script src="scene.js" defer></script>
-<script src="questions.js" defer></script>
+<link rel="icon" href="../resources/images/favicon.png">
+<link rel="stylesheet" href="../resources/styles/scout-theme.css">
+<link rel="stylesheet" href="../resources/styles/scout-games.css">
+<link rel="stylesheet" href="../resources/styles/presenter.css">
+<link rel="stylesheet" href="quiz.css?v=resources">
+<script src="../resources/js/scout-games.js" defer></script>
+<script src="../resources/presenter/characters.js?v=voz-de-personaje" defer></script>
+<script src="../resources/presenter/character-voice.js?v=2" defer></script>
+<script src="../resources/presenter/voice.js?v=avisos-de-sala" defer></script>
+<script src="../resources/art/quiz-stage.js" defer></script>
+<script src="../resources/questions/gran-reto.js" defer></script>
 <script src="rules.js" defer></script>
 <script src="game.js" defer></script>
 </head>
@@ -29,17 +30,7 @@
    <div class="stage-prize"><span id="prizeLabel">Gran premio</span><strong id="stagePrize">1.000.000</strong><span>monedas</span></div>
   </div>
   <div class="presenter">
-   <div class="presenter-header"><strong>Tejo · Presentador</strong>
-    <div class="presenter-controls">
-     <select id="presenterVoiceStyle" aria-label="Estilo de voz de Tejo" hidden>
-      <option value="personaje">Voz de personaje</option>
-      <option value="castellano">Voz en castellano</option>
-     </select>
-     <button id="presenterVoice" type="button" aria-label="Voz del presentador" aria-pressed="false" hidden>Activar voz</button>
-     <button id="presenterReplay" type="button" aria-label="Repetir el diálogo de Tejo" hidden>Repetir</button>
-    </div>
-   </div>
-   <audio id="presenterAudio" preload="none" hidden></audio>
+   <div class="presenter-header" data-presenter-controls></div>
    <p id="presenterLine">¡Bienvenido al claro! Tengo diez preguntas para ti. ¿Te atreves a ir a por el millón?</p>
    <p id="presenterVoiceStatus" class="muted" role="status" hidden></p>
   </div>

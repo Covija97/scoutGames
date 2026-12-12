@@ -1,5 +1,5 @@
 'use strict';
-const {el,shuffle,painter}=ScoutGame;
+const {el,shuffle}=ScoutGame;
 const {start,action,view,formatFor}=CampParty;
 const rooms=createScoutRooms('scoutgames-festival-v8-',3);
 const arcade=FestivalArcadeView;
@@ -297,8 +297,7 @@ el('create').onclick=()=>enter(true);
 el('joinForm').onsubmit=event=>{event.preventDefault();enter(false);};
 el('code').oninput=e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);};
 el('copy').onclick=async()=>{
- try{await navigator.clipboard.writeText(code);status('Código copiado: '+code+'.');}
- catch{status('Comparte este código: '+code+'.');}
+ status((await ScoutGame.copyText(code)?'Código copiado: ':'Comparte este código: ')+code+'.');
 };
 el('leave').onclick=()=>exit('Has salido de la sala.');
 el('readyButton').onclick=()=>{FestivalVoice.activate();request('ready');};
@@ -320,21 +319,17 @@ el('inviteQr').ontoggle=async()=>{
  const room=code,url=inviteLink(),canvas=el('qrCanvas');
  canvas.hidden=true;el('qrStatus').textContent='Generando QR…';
  try{
-  const {default:encoder}=await import('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/+esm');
+  const image=await ScoutGame.qrCanvas(url);
   if(room!==code)return;
-  const qr=encoder(0,'M');qr.addData(url);qr.make();
-  const cells=qr.getModuleCount(),size=5,margin=4;
-  canvas.width=canvas.height=(cells+margin*2)*size;
-  const rect=painter(canvas);rect(0,0,canvas.width,canvas.height,'#ffffff');
-  for(let y=0;y<cells;y++)for(let x=0;x<cells;x++)if(qr.isDark(y,x))rect((margin+x)*size,(margin+y)*size,size,size,'#17281f');
+  canvas.width=image.width;canvas.height=image.height;
+  canvas.getContext('2d').drawImage(image,0,0);
   qrCode=room;canvas.hidden=false;el('qrStatus').textContent='Escanea para abrir la sala '+room+'.';
  }catch{el('qrStatus').textContent='El QR no ha cargado. Puedes copiar el enlace.';}
 };
 el('copyLink').onclick=async()=>{
  if(!code)return;
  const url=inviteLink();
- try{await navigator.clipboard.writeText(url);el('qrStatus').textContent='Enlace copiado.';}
- catch{el('qrStatus').textContent=url;}
+ el('qrStatus').textContent=await ScoutGame.copyText(url)?'Enlace copiado.':url;
 };
 rooms.addEventListener('open',event=>{
  if(role==='guest'){guestHost=event.detail;rooms.send(guestHost,{type:'hello',name:nickname});}
