@@ -59,6 +59,10 @@ function renderLadder(holdings){
   row.append(step,reward,label);return row;
  }));
 }
+function answerVerdict(){
+ const {options,correct}=run.question;
+ return run.outcome==='lost'?'La respuesta correcta era '+options[correct]+'.':'¡Respuesta correcta!';
+}
 function render(){
  const phase=run?.phase??'welcome';
  playArea.dataset.phase=phase;
@@ -132,9 +136,8 @@ function render(){
   button.dataset.using=String(key===usingCard);
  }
  if(revealed&&showQuestion){
-  const verdict=run.outcome==='lost'?'La respuesta correcta era '+options[correct]+'.':'¡Respuesta correcta!';
   const payout=isEnd?' Premio final: '+coins(run.payout)+'.':'';
-  feedback.textContent=verdict+' '+explanation+payout;
+  feedback.textContent=answerVerdict()+' '+explanation+payout;
   feedback.hidden=false;
  }else if(answering&&run.showHint){
   feedback.textContent='Pista de Tejo. '+clue;
@@ -168,8 +171,11 @@ function finish(){
  };
  render();
  const message=endings[run.outcome];
- const spoken=run.outcome==='retired'?message:run.question.explanation+' '+message;
- say(message,run.outcome==='lost'?'intriga':'alegria',spoken,'end');
+ const lost=run.outcome==='lost';
+ let spoken=message;
+ if(lost)spoken=answerVerdict()+' '+run.question.explanation+' '+message;
+ else if(run.outcome==='won')spoken=run.question.explanation+' '+message;
+ say(message,lost?'intriga':'alegria',spoken,'end');
  if(celebrates()){
   ScoutConfetti.show(el('quizConfetti'));
   el('tejo').classList.add('celebrating');
