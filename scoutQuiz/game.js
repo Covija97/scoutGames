@@ -167,8 +167,9 @@ function finish(){
    'Esta vez no era. ¿Te apetece probar otra ruta?'
  };
  render();
- say(endings[run.outcome],run.outcome==='lost'?'intriga':'alegria',endings[run.outcome]
-  +(run.outcome==='lost'?' '+run.question.explanation:''),'end');
+ const message=endings[run.outcome];
+ const spoken=run.outcome==='retired'?message:run.question.explanation+' '+message;
+ say(message,run.outcome==='lost'?'intriga':'alegria',spoken,'end');
  if(celebrates()){
   ScoutConfetti.show(el('quizConfetti'));
   el('tejo').classList.add('celebrating');
@@ -196,7 +197,7 @@ el('confirm').onclick=()=>{
   playMusic(run.outcome==='lost'?'fallo':'acierto');
   if(run.phase==='end'){finish();return;}
   const message=rules.refuges.includes(run.step)?'¡Refugio alcanzado! Ya tienes '+coins(run.secured)+' a salvo.':'¡Correcto! Ya llevas '+coins(run.earned)+'.';
-  render();say(message,'alegria',message+' '+run.question.explanation,'result');
+  render();say(message,'alegria',run.question.explanation+' '+message,'result');
   el('next').focus({preventScroll:true});
  },suspenseDelay);
 };
