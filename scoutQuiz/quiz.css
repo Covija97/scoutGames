@@ -13,8 +13,6 @@
 .stage-prize #prizeHoldings{width:fit-content;margin:2px auto 0;padding:0 5px;background:#1a2e25e8;color:#ffe1a0;font-weight:700}
 .presenter{padding:9px 14px;background:#233a30;border-top:1px solid #597456}
 #presenterLine{margin:4px 0}
-#presenterVoice.mic-toggle{display:grid;min-width:44px;min-height:44px;place-items:center;padding:5px}
-.mic-toggle .pixel-mic{width:28px;height:28px;background:transparent}
 #presenterVoiceStatus{margin:4px 0 0;font-size:.85rem}
 .quiz-board{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)}
 .play-area .round-head{margin-bottom:10px;color:var(--muted);font:700 .78rem var(--mono)}

@@ -201,6 +201,7 @@ function announceRecap(revealed){
  say('El podio sigue vacío de puntos. ¡La próxima prueba puede ser vuestra!','intriga');
 }
 function render(){
+ el('tejo').classList.toggle('celebrating',state?.phase==='finished');
  el('entry').hidden=Boolean(state);el('room').hidden=!state;
  el('next').hidden=true;el('readyButton').hidden=true;el('challenge').hidden=true;
  el('round').textContent=state?.round?'Ronda '+state.round+'/'+state.total:'';
@@ -379,7 +380,8 @@ function say(line,mood='neutral',title=''){
 }
 function drawScene(frame=0){
  FestivalSky.draw(el('scene'),podium.altitude(),frame);
- paint(el('tejo'),'#f4cb75',{host:true,frame,mood:el('presenter').dataset.mood,talking:frame>0&&FestivalVoice.talking()});
+ paint(el('tejo'),'#f4cb75',{host:true,frame,mood:el('presenter').dataset.mood,
+  pose:state?.phase==='finished'?'cheer':'idle',talking:frame>0&&FestivalVoice.talking()});
  podium.paintFinal(frame);
 }
 drawScene();renderCatalog();render();

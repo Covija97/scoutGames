@@ -2,3 +2,5 @@
 .presenter-header>strong{color:var(--amber);font:800 14px var(--mono)}
 .presenter-audio{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .presenter-audio button,.presenter-audio select{padding:4px 8px;font-size:12px}
+#presenterVoice.mic-toggle{display:grid;min-width:44px;min-height:44px;place-items:center;padding:5px}
+.mic-toggle .pixel-mic{width:28px;height:28px;background:transparent}

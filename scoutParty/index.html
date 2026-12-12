@@ -7,7 +7,7 @@
 <link rel="icon" href="../resources/images/favicon.png?v=rombo">
 <link rel="stylesheet" href="../resources/styles/scout-theme.css">
 <link rel="stylesheet" href="../resources/styles/scout-games.css">
-<link rel="stylesheet" href="../resources/styles/presenter.css">
+<link rel="stylesheet" href="../resources/styles/presenter.css?v=microfono">
 <link rel="stylesheet" href="../resources/styles/confetti.css">
 <link rel="stylesheet" href="party.css?v=confeti-compartido">
 <title>La Ruleta Scout · ScoutGames</title>
@@ -22,9 +22,8 @@
 <script src="arcade.js?v=40-pruebas" defer></script>
 <script src="rules.js?v=ruleta-mixta" defer></script>
 <script src="arcade-view.js?v=voz-de-personaje" defer></script>
-<script src="../resources/presenter/character-voice.js?v=2" defer></script>
-<script src="../resources/presenter/voice.js?v=avisos-de-sala" defer></script>
-<script src="game.js?v=resources" defer></script>
+<script src="../resources/presenter/voice.js?v=microfono" defer></script>
+<script src="game.js?v=tejo" defer></script>
 </head>
 <body>
 <header><div class="wrap"><h1 class="brand"><span class="brand-icon" aria-hidden="true">◆</span> La Ruleta Scout</h1><a class="back-button" href="../">Volver a ScoutGames</a></div></header>
@@ -42,7 +41,7 @@
     <div id="confetti" class="final-confetti" aria-hidden="true"></div>
    </div>
    <div id="presenter" class="presenter">
-    <div class="presenter-header" data-presenter-controls></div>
+    <div class="presenter-header" data-presenter-controls data-voice-style="castellano" data-voice-speed="1.22"></div>
     <p id="presenterTitle" class="presenter-title" hidden></p>
     <p id="presenterLine">¡Bienvenidos a La Ruleta Scout! Preparad vuestro apodo y entrad en una sala.</p>
     <p id="presenterReady" class="presenter-ready" hidden>Pulsad «Listo» cuando estéis preparados.</p>
