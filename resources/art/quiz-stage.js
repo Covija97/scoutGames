@@ -51,41 +51,67 @@ globalThis.ScoutQuizScene=(()=>{
   {value:10,width:10,edge:'#795039',face:'#b77e4f',shine:'#e0b07c'},
   {value:1,width:8,edge:'#674637',face:'#a56f48',shine:'#dea675'}
  ];
- const pilePositions=[[13,54],[147,54],[28,59],[132,59],[11,61],[149,61],[42,62],[118,62],[54,63],[106,63],[67,63],[93,63]];
- function drawPrize(canvas,total){
-  if(canvas.dataset.amount===String(total))return;
-  canvas.dataset.amount=String(total);
-  const ctx=canvas.getContext('2d');
-  if(!ctx)return;
-  ctx.clearRect(0,0,canvas.width,canvas.height);
-  if(total===0)return;
-  const glow=ctx.createLinearGradient(0,0,0,64);
-  glow.addColorStop(0,'#dfa04b00');
-  glow.addColorStop(1,'#dfa04b'+Math.floor(10+5*Math.log10(total)).toString(16).padStart(2,'0'));
-  ctx.fillStyle=glow;ctx.fillRect(0,0,160,64);
-  const rect=(x,y,w,h,color)=>{ctx.fillStyle=color;ctx.fillRect(x,y,w,h);};
-  let remaining=total,pile=0;
-  for(const {value,width,edge,face,shine} of coins){
-   let count=Math.floor(remaining/value);
-   remaining%=value;
+ const pilePositions=[[187,95],[203,95],[219,95],[192,89],[210,89],[233,95],[176,95],[197,83],[218,83],[182,88],[229,88],[210,77]];
+ const piles=new WeakMap();
+ function tokens(total){
+  const result=[];
+  let pile=0;
+  for(const coin of coins){
+   let count=Math.floor(total/coin.value);
+   total%=coin.value;
    while(count){
     const stack=Math.min(count,5),[x,y]=pilePositions[pile++];
-    const left=x-Math.floor(width/2);
-    rect(left-1,y,width+2,2,'#192b25');
-    for(let layer=0;layer<stack;layer++){
-     const top=y-5-layer*4;
-     rect(left+2,top,width-4,5,edge);
-     rect(left,top+1,width,3,edge);
-     rect(left+1,top+1,width-2,2,face);
-     rect(left+3,top,width-6,1,shine);
-     rect(left+2,top+1,2,1,shine);
-    }
+    for(let i=0;i<stack;i++)result.push({coin,x,y:y-i*4});
     count-=stack;
    }
   }
-  for(const [x,y] of [[10,23],[150,19],[32,30],[128,26]].slice(0,Math.floor(Math.log10(total))-1)){
-   rect(x-2,y,5,1,'#edc473');rect(x,y-2,1,5,'#edc473');
+  return result;
+ }
+ function coinSprite(rect,coin,x,y){
+  const {width,edge,face,shine}=coin,left=Math.round(x-width/2),top=Math.round(y-5);
+  rect(left+2,top,width-4,5,edge);
+  rect(left,top+1,width,3,edge);
+  rect(left+1,top+1,width-2,2,face);
+  rect(left+3,top,width-6,1,shine);
+  rect(left+2,top+1,2,1,shine);
+ }
+ function drawPrize(canvas,total,animate=false){
+  const previous=piles.get(canvas);
+  if(previous?.total===total)return;
+  if(previous)cancelAnimationFrame(previous.frame);
+  const old=previous?.total??0,state={total,frame:0};
+  piles.set(canvas,state);canvas.dataset.amount=String(total);
+  const ctx=canvas.getContext('2d');
+  if(!ctx)return;
+  const settled=tokens(total);
+  const rect=(x,y,w,h,color)=>{ctx.fillStyle=color;ctx.fillRect(x,y,w,h);};
+  function paint(displayed){
+   ctx.clearRect(0,0,canvas.width,canvas.height);
+   displayed.forEach(({coin,x,y})=>coinSprite(rect,coin,x,y));
   }
+  if(!animate||total<=old){paint(settled);return;}
+  const base=tokens(old);
+  const falling=tokens(total-old).map(({coin},index)=>{
+   const landing=settled[index%settled.length];
+   return {coin,x:landing.x,y:landing.y,delay:index*36,offset:(index%2?-1:1)*(8+index%4*4)};
+  });
+  const start=performance.now(),fallTime=475,bounceTime=130;
+  const duration=falling.at(-1).delay+fallTime+bounceTime;
+  function drop(now){
+   const elapsed=now-start;
+   if(elapsed>=duration){paint(settled);state.frame=0;return;}
+   paint(base);
+   for(const {coin,x,y,delay,offset} of falling){
+    const age=elapsed-delay;
+    if(age<0)continue;
+    const fall=Math.min(1,age/fallTime);
+    const bounce=age<fallTime?0:Math.min(1,(age-fallTime)/bounceTime);
+    const altitude=-5+(y+5)*fall**2-5*Math.sin(bounce*Math.PI);
+    coinSprite(rect,coin,x+offset*(1-fall),altitude);
+   }
+   state.frame=requestAnimationFrame(drop);
+  }
+  state.frame=requestAnimationFrame(drop);
  }
  document.querySelectorAll('[data-quiz-scene]').forEach(canvas=>draw(canvas,canvas.dataset.quizScene==='cover'));
  return {drawPrize};

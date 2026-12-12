@@ -1,16 +1,20 @@
 'use strict';
 globalThis.FestivalVoice=(()=>{
  const header=document.querySelector('[data-presenter-controls]');
- header.innerHTML=`
-  <strong>Tejo · Presentador</strong>
-  <div class="presenter-audio">
+ const fixedStyle=header.dataset.voiceStyle;
+ const controls=fixedStyle?`
+   <button id="presenterVoice" class="mic-toggle" type="button" aria-label="Sonido" aria-pressed="false">
+    <canvas class="pixel-mic" width="12" height="12" aria-hidden="true"></canvas>
+   </button>`:`
    <select id="presenterVoiceStyle" aria-label="Estilo de voz de Tejo">
     <option value="personaje">Voz de personaje</option>
     <option value="castellano">Voz en castellano</option>
    </select>
    <button id="presenterVoice" type="button" aria-label="Voz del presentador" aria-pressed="false">Activar voz</button>
-   <button id="presenterReplay" type="button" aria-label="Repetir el diálogo de Tejo" hidden>Repetir</button>
-  </div>
+   <button id="presenterReplay" type="button" aria-label="Repetir el diálogo de Tejo" hidden>Repetir</button>`;
+ header.innerHTML=`
+  <strong>Tejo · Presentador</strong>
+  <div class="presenter-audio">${controls}</div>
   <audio id="presenterAudio" preload="none" hidden></audio>`;
  const button=document.getElementById('presenterVoice');
  const status=document.getElementById('presenterVoiceStatus');
@@ -20,18 +24,39 @@ globalThis.FestivalVoice=(()=>{
  const sampleRate=16000;
  const speed=Number(header.dataset.voiceSpeed)||1;
  const spanishRate={neutral:1,alegria:1.04,intriga:1.04,sorpresa:1.04};
- const preference='scoutgames-festival-voice',stylePreference=preference+'-style';
+ const preference=header.dataset.voicePreference||'scoutgames-festival-voice';
+ const stylePreference=preference+'-style';
  let enabled=true,active=false,current=null,synthesizer=null,loading=null;
- let generation=0,clip=null,tail=null;
+ let generation=0,clip=null,tail=null,retryVoice=false;
  try{
   enabled=localStorage.getItem(preference)!=='off';
-  if(localStorage.getItem(stylePreference)==='castellano')style.value='castellano';
+  if(style&&localStorage.getItem(stylePreference)==='castellano')style.value='castellano';
  }catch{}
 
+ function selectedStyle(){return fixedStyle||style.value;}
+ function paintMic(on){
+  const icon=button.querySelector('canvas'),ctx=icon.getContext('2d');
+  if(!ctx)return;
+  ctx.clearRect(0,0,12,12);
+  ctx.fillStyle=on?'#38291d':'#fff0cc';
+  ctx.fillRect(5,1,2,1);ctx.fillRect(4,2,4,4);ctx.fillRect(5,6,2,1);
+  ctx.fillRect(2,5,1,3);ctx.fillRect(9,5,1,3);ctx.fillRect(3,8,6,1);
+  ctx.fillRect(5,9,2,2);ctx.fillRect(3,11,6,1);
+  if(!on){
+   ctx.fillStyle='#ff947f';
+   for(let pixel=1;pixel<=10;pixel++)ctx.fillRect(pixel,11-pixel,2,2);
+  }
+ }
  function refresh(){
-  button.setAttribute('aria-pressed',String(active));
-  button.textContent=active?'Silenciar voz':'Activar voz';
-  replay.hidden=!active;
+  const on=fixedStyle?enabled:active;
+  button.setAttribute('aria-pressed',String(on));
+  if(fixedStyle){
+   button.title=retryVoice?'Reintentar audio':on?'Silenciar audio':'Activar audio';
+   paintMic(on);
+  }else{
+   button.textContent=active?'Silenciar voz':'Activar voz';
+   replay.hidden=!active;
+  }
  }
  function clearClip(){
   if(!clip)return;
@@ -54,10 +79,11 @@ globalThis.FestivalVoice=(()=>{
  }
  function playbackError(ticket,error){
   if(generation!==ticket)return;
-  stop();active=false;refresh();
+  stop();active=false;retryVoice=Boolean(fixedStyle);refresh();
+  const control=fixedStyle?'el micrófono':'«Activar voz»';
   status.textContent=error?.name==='NotAllowedError'?
-   'El navegador ha bloqueado el audio. Permite el sonido para esta página y vuelve a pulsar «Activar voz».':
-   'El audio de Tejo se ha interrumpido. Pulsa «Activar voz» para reintentarlo.';
+   'El navegador ha bloqueado el audio. Permite el sonido para esta página y vuelve a pulsar '+control+'.':
+   'El audio de Tejo se ha interrumpido. Pulsa '+control+' para reintentarlo.';
   status.hidden=false;
  }
  function wav(samples){
@@ -89,7 +115,7 @@ globalThis.FestivalVoice=(()=>{
    player.src=url;player.playbackRate=rate*speed;
    player.play().then(()=>{
     if(clip!==playing)return;
-    active=true;refresh();status.hidden=true;
+    active=true;retryVoice=false;refresh();status.hidden=true;
    }).catch(error=>{
     if(clip===playing)playbackError(ticket,error);
    });
@@ -116,14 +142,15 @@ globalThis.FestivalVoice=(()=>{
   const ticket=generation;
   const speak=()=>{
    if(ticket!==generation)return;
-   if(style.value!=='castellano')return output(character(entry),ticket);
+   if(selectedStyle()!=='castellano')return output(character(entry),ticket);
    const rate=spanishRate[entry.mood]??spanishRate.neutral;
    if(synthesizer)return output(narration(entry.text),ticket,rate);
-   const greeting=gesture?output(character({text:'¡Hola!',mood:entry.mood}),ticket):null;
+   const greeting=gesture?output(fixedStyle?new Float32Array(sampleRate/10):character({text:'¡Hola!',mood:entry.mood}),ticket):null;
    return Promise.all([greeting,loadVoice()]).then(()=>{
     if(ticket===generation)return output(narration(entry.text),ticket,rate);
-   }).catch(()=>{
+   }).catch(error=>{
     if(ticket!==generation)return;
+    if(fixedStyle){playbackError(ticket,error);return;}
     style.value='personaje';
     return output(character(entry),ticket);
    });
@@ -155,25 +182,27 @@ globalThis.FestivalVoice=(()=>{
   current={text,mood,phase,round};
   if((active||clip)&&!document.hidden)play(current,{queue});
  }
- replay.onclick=()=>{
+ if(replay)replay.onclick=()=>{
   if(active&&current)play(current,{gesture:true});
  };
- style.onchange=()=>{
+ if(style)style.onchange=()=>{
   try{localStorage.setItem(stylePreference,style.value);}catch{}
   if(style.value==='castellano')loadVoice().catch(()=>{});
   if(active&&current)play(current,{gesture:true});
  };
  button.onclick=()=>{
-  enabled=!active;
+  enabled=fixedStyle?retryVoice||!enabled:!active;
+  retryVoice=false;
   try{localStorage.setItem(preference,enabled?'on':'off');}catch{}
-  if(enabled){activate();return;}
+  if(enabled){refresh();activate();return;}
   active=false;stop();status.hidden=true;refresh();
  };
- if(style.value==='castellano')loadVoice().catch(()=>{});
+ if(selectedStyle()==='castellano')loadVoice().catch(()=>{});
+ refresh();
  window.addEventListener('pagehide',stop);
  document.addEventListener('visibilitychange',()=>{
   if(document.hidden){stop();return;}
   if(active&&current)play(current);
  });
- return {activate,announce,talking};
+ return {activate,announce,talking,soundEnabled:()=>enabled};
 })();

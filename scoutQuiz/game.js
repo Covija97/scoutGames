@@ -3,6 +3,8 @@ const {el,shuffle,read,write}=ScoutGame;
 const rules=ScoutQuiz;
 const letters=['A','B','C','D'];
 const questionHeading=el('question'),answers=el('options'),feedback=el('feedback');
+const playArea=questionHeading.closest('.play-area'),music=el('quizMusic');
+const suspenseDelay=2800;
 const welcome='¡Bienvenido al claro! Tengo diez preguntas para ti. ¿Te atreves a ir a por el millón?';
 const descriptions={
  eliminate:'Retira dos respuestas falsas',
@@ -15,6 +17,13 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const amount=new Intl.NumberFormat('es-ES',{useGrouping:'always'});
 function number(value){return amount.format(value);}
 function coins(value){return number(value)+(value===1?' moneda':' monedas');}
+function stopMusic(){music.pause();music.currentTime=0;}
+function playMusic(cue){
+ if(!FestivalVoice.soundEnabled()||document.hidden)return;
+ music.src='../resources/audio/'+cue+'.mp3';
+ music.volume=cue==='suspense'?.33:.38;
+ music.play().catch(()=>{});
+}
 function say(message,expression='neutral',spoken=message,phase='quiz'){
  el('presenterLine').textContent=message;
  mood=expression;
@@ -42,6 +51,7 @@ function renderLadder(holdings){
 }
 function render(){
  const phase=run?.phase??'welcome';
+ playArea.dataset.phase=phase;
  const isEnd=phase==='end',showQuestion=Boolean(run)&&run.outcome!=='retired';
  const holdings=isEnd?run.payout:run?.earned??0;
  renderLadder(holdings);
@@ -49,7 +59,7 @@ function render(){
  const label=coins(holdings)+(holdings===1?' ganada':' ganadas');
  prizeCoins.setAttribute('aria-label',label);
  prizeCoins.title=label;
- ScoutQuizScene.drawPrize(prizeCoins,holdings);
+ ScoutQuizScene.drawPrize(prizeCoins,holdings,!reduced.matches);
  const prizeHoldings=el('prizeHoldings');
  prizeHoldings.hidden=isEnd||holdings===0;
  if(!prizeHoldings.hidden)prizeHoldings.textContent='Ganadas · '+number(holdings);
@@ -102,9 +112,10 @@ function render(){
  }
 }
 function start(){
- FestivalVoice.activate();
+ stopMusic();
  run=rules.start(shuffle);
  render();ask('Primera pregunta. ¡Arrancamos!');
+ FestivalVoice.activate();
  questionHeading.focus({preventScroll:true});
 }
 function finish(){
@@ -134,13 +145,16 @@ el('confirm').onclick=()=>{
  if(!rules.lock(run))return;
  const locked=run;
  render();say('Veamos…','intriga');
+ playMusic('suspense');
  setTimeout(()=>{
   if(run!==locked||!rules.reveal(run))return;
+  stopMusic();
+  if(run.outcome!=='lost')playMusic('acierto');
   if(run.phase==='end'){finish();return;}
   const message=rules.refuges.includes(run.step)?'¡Refugio alcanzado! Ya tienes '+coins(run.secured)+' a salvo.':'¡Correcto! Ya llevas '+coins(run.earned)+'.';
   render();say(message,'alegria',message+' '+run.question.explanation,'result');
   el('next').focus({preventScroll:true});
- },reduced.matches?0:700);
+ },suspenseDelay);
 };
 el('next').onclick=()=>{
  if(!rules.advance(run))return;
@@ -165,6 +179,8 @@ for(const key of rules.lifelines){
   else ask('He quitado dos respuestas falsas.');
  };
 }
+el('presenterVoice').addEventListener('click',()=>{if(!FestivalVoice.soundEnabled())stopMusic();});
+window.addEventListener('pagehide',stopMusic);
 function drawTejo(frame=0){
  FestivalCharacters.paint(el('tejo'),'#f4cb75',{host:true,frame,mood,talking:frame>0&&FestivalVoice.talking()});
 }

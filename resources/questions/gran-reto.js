@@ -1,5 +1,5 @@
 'use strict';
-// Each entry contains a category, a question, the correct answer, three distractors, a clue and an explanation.
+// Cada entrada contiene una categoría, una pregunta, la respuesta correcta, tres distractores, una pista y una explicación.
 globalThis.ScoutQuizQuestions=[
  [
   ['Campamento','¿Qué instrumento señala el norte magnético?','Una brújula','Un termómetro','Un cronómetro','Una linterna','Su aguja gira aunque no mires el cielo.','La aguja de una brújula se orienta respecto al campo magnético terrestre.'],
